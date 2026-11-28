@@ -82,6 +82,16 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - A1: the 3 open order limit is enforced by querying `byStudent` and queueing each student's requests inside one task. With several ECS tasks, or `byStudent` lag, parallel requests can still exceed 3. Accepted as a known limitation (see README).
 - A1: Cognito access tokens carry no `email` claim. The frontend should send the ID token, or `studentEmail` will be empty.
 
+## Notes for Phase B and C (from A2)
+
+- Cognito app client: no client secret, allow `USER_PASSWORD_AUTH` and refresh tokens.
+- User pool: require verification before an email change takes effect, and decide how to stop a change to a non-college address. The sign-up check only runs at sign-up.
+- Lambdas: code root `lambdas/`, handler `src/<name>/index.handler`, runtime `nodejs24.x`, arm64.
+- Notifier event source needs `ReportBatchItemFailures`. `WS_ENDPOINT` is the stage's management URL.
+- WebSocket authorizer identity source is the `token` query string. Keep the query string out of access logs.
+- Frontend upload: write `config.json` from stack outputs and leave out `config.local.json`.
+- C3: confirm the message body that EventBridge Pipes sends matches what the notifier parses.
+
 ## Progress log (add one line per session)
 
 - 2026-11-28: Repo cloned. AWS CLI logged in. Docker running. Node 24 installed after finding node@20 disabled and nodejs20.x deprecated. Phase 0 prompt in progress. Budgets not yet created.
