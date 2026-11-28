@@ -1,0 +1,25 @@
+# CodeBuild (ARM64): lint, test, then build and push both service images.
+version: 0.2
+
+env:
+  shell: bash
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 24
+    commands:
+      - npm run install:all
+  pre_build:
+    commands:
+      - npm run lint
+      - npm test
+      - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "${MENU_REPO_URI%%/*}"
+  build:
+    commands:
+      - bash scripts/build-images.sh
+
+artifacts:
+  files:
+    - imagedefinitions-menu.json
+    - imagedefinitions-order.json

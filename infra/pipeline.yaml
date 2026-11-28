@@ -1,0 +1,385 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  cafe-pipeline stack. A push to GitHub runs lint and tests, builds and pushes
+  the ARM64 images, deploys both ECS services and publishes the frontend.
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: Kanishapradhan13/aws_final
+    AllowedPattern: '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+'
+  BranchName:
+    Type: String
+    Default: main
+
+Resources:
+  # Created in PENDING state: a person must approve it once in the console.
+  GitHubConnection:
+    Type: AWS::CodeConnections::Connection
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      ConnectionName: cafe-github
+      ProviderType: GitHub
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketName: !Sub cafe-artifacts-${AWS::AccountId}-${AWS::Region}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - {ObjectOwnership: BucketOwnerEnforced}
+      LifecycleConfiguration:
+        Rules:
+          - {Id: expire-artifacts, Status: Enabled, ExpirationInDays: 7}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  BuildLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/codebuild/cafe-build
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  FrontendLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/codebuild/cafe-frontend
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  BuildRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-codebuild-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: codebuild.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: cafe-codebuild
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # The log group ARN ends in ":*" to cover its log streams only.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt BuildLogGroup.Arn
+              # "/*" means the objects in the artifact bucket.
+              - Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion, s3:PutObject]
+                Resource: !Sub ${ArtifactBucket.Arn}/*
+              # Wildcard resource required: ecr:GetAuthorizationToken does not
+              # support resource-level permissions. It only returns a login token.
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:CompleteLayerUpload
+                  - ecr:PutImage
+                Resource:
+                  - !ImportValue cafe-menu-repo-arn
+                  - !ImportValue cafe-order-repo-arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  FrontendRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-frontend-deploy-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: codebuild.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: cafe-frontend-deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt FrontendLogGroup.Arn
+              - Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion]
+                Resource: !Sub ${ArtifactBucket.Arn}/*
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub
+                  - arn:${AWS::Partition}:s3:::${Bucket}
+                  - Bucket: !ImportValue cafe-site-bucket
+              # "/*" means the objects in the site bucket.
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject]
+                Resource: !Sub
+                  - arn:${AWS::Partition}:s3:::${Bucket}/*
+                  - Bucket: !ImportValue cafe-site-bucket
+              - Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub
+                  - arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Id}
+                  - Id: !ImportValue cafe-distribution-id
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  BuildProject:
+    Type: AWS::CodeBuild::Project
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-build
+      ServiceRole: !GetAtt BuildRole.Arn
+      Artifacts: {Type: CODEPIPELINE}
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: infra/buildspec.yml
+      Environment:
+        Type: ARM_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/amazonlinux-aarch64-standard:3.0
+        # Needed to run Docker inside the build.
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - Name: MENU_REPO_URI
+            Value: !ImportValue cafe-menu-repo-uri
+          - Name: ORDER_REPO_URI
+            Value: !ImportValue cafe-order-repo-uri
+      TimeoutInMinutes: 20
+      LogsConfig:
+        CloudWatchLogs: {Status: ENABLED, GroupName: !Ref BuildLogGroup}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  FrontendProject:
+    Type: AWS::CodeBuild::Project
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-frontend-deploy
+      ServiceRole: !GetAtt FrontendRole.Arn
+      Artifacts: {Type: CODEPIPELINE}
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: infra/buildspec-frontend.yml
+      Environment:
+        Type: ARM_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/amazonlinux-aarch64-standard:3.0
+        EnvironmentVariables:
+          - Name: SITE_BUCKET
+            Value: !ImportValue cafe-site-bucket
+          - Name: DISTRIBUTION_ID
+            Value: !ImportValue cafe-distribution-id
+          - Name: WS_URL
+            Value: !ImportValue cafe-ws-url
+          - Name: USER_POOL_ID
+            Value: !ImportValue cafe-user-pool-id
+          - Name: CLIENT_ID
+            Value: !ImportValue cafe-user-pool-client-id
+      TimeoutInMinutes: 10
+      LogsConfig:
+        CloudWatchLogs: {Status: ENABLED, GroupName: !Ref FrontendLogGroup}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  PipelineRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-codepipeline-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: codepipeline.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: cafe-codepipeline
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetBucketVersioning
+                Resource: !GetAtt ArtifactBucket.Arn
+              # "/*" means the objects in the artifact bucket.
+              - Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion, s3:PutObject]
+                Resource: !Sub ${ArtifactBucket.Arn}/*
+              # Both service prefixes name the same permission on this connection.
+              - Effect: Allow
+                Action:
+                  - codeconnections:UseConnection
+                  - codestar-connections:UseConnection
+                Resource: !GetAtt GitHubConnection.ConnectionArn
+              - Effect: Allow
+                Action: [codebuild:StartBuild, codebuild:BatchGetBuilds]
+                Resource:
+                  - !GetAtt BuildProject.Arn
+                  - !GetAtt FrontendProject.Arn
+              - Effect: Allow
+                Action: [ecs:DescribeServices, ecs:UpdateService]
+                Resource:
+                  - !Sub
+                    - arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service/${Cluster}/${Service}
+                    - Cluster: !ImportValue cafe-cluster-name
+                      Service: !ImportValue cafe-menu-service-name
+                  - !Sub
+                    - arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service/${Cluster}/${Service}
+                    - Cluster: !ImportValue cafe-cluster-name
+                      Service: !ImportValue cafe-order-service-name
+              # The final "*" is the task id. Limited to the cafe cluster.
+              - Effect: Allow
+                Action: ecs:DescribeTasks
+                Resource: !Sub
+                  - arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task/${Cluster}/*
+                  - Cluster: !ImportValue cafe-cluster-name
+              # Wildcard resource required: ListTasks only accepts a container
+              # instance as its resource, which Fargate does not have. The
+              # condition limits it to the cafe cluster.
+              - Effect: Allow
+                Action: ecs:ListTasks
+                Resource: '*'
+                Condition:
+                  ArnEquals:
+                    ecs:cluster: !Sub
+                      - arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:cluster/${Cluster}
+                      - Cluster: !ImportValue cafe-cluster-name
+              # Wildcard resource required: DescribeTaskDefinition does not
+              # support resource-level permissions. It is read only.
+              - Effect: Allow
+                Action: ecs:DescribeTaskDefinition
+                Resource: '*'
+              # "*" is the revision number of the two cafe task families.
+              - Effect: Allow
+                Action: ecs:RegisterTaskDefinition
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/cafe-menu:*
+                  - !Sub arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/cafe-order:*
+              - Effect: Allow
+                Action: ecs:TagResource
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/cafe-menu:*
+                  - !Sub arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/cafe-order:*
+                Condition:
+                  StringEquals: {'ecs:CreateAction': RegisterTaskDefinition}
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource:
+                  - !ImportValue cafe-ecs-execution-role-arn
+                  - !ImportValue cafe-menu-task-role-arn
+                  - !ImportValue cafe-order-task-role-arn
+                Condition:
+                  StringEquals: {'iam:PassedToService': ecs-tasks.amazonaws.com}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  Pipeline:
+    Type: AWS::CodePipeline::Pipeline
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-pipeline
+      # V2 is billed per action minute instead of a monthly fee.
+      PipelineType: V2
+      ExecutionMode: SUPERSEDED
+      RoleArn: !GetAtt PipelineRole.Arn
+      ArtifactStore: {Type: S3, Location: !Ref ArtifactBucket}
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: GitHub
+              Namespace: SourceVariables
+              ActionTypeId: {Category: Source, Owner: AWS, Provider: CodeStarSourceConnection, Version: '1'}
+              Configuration:
+                ConnectionArn: !GetAtt GitHubConnection.ConnectionArn
+                FullRepositoryId: !Ref GitHubRepo
+                BranchName: !Ref BranchName
+                OutputArtifactFormat: CODE_ZIP
+                DetectChanges: true
+              OutputArtifacts:
+                - {Name: Source}
+        - Name: Build
+          Actions:
+            - Name: TestBuildPush
+              ActionTypeId: {Category: Build, Owner: AWS, Provider: CodeBuild, Version: '1'}
+              Configuration:
+                ProjectName: !Ref BuildProject
+                EnvironmentVariables: '[{"name":"COMMIT_ID","value":"#{SourceVariables.CommitId}","type":"PLAINTEXT"}]'
+              InputArtifacts:
+                - {Name: Source}
+              OutputArtifacts:
+                - {Name: Images}
+        - Name: Deploy
+          Actions:
+            - Name: MenuService
+              RunOrder: 1
+              ActionTypeId: {Category: Deploy, Owner: AWS, Provider: ECS, Version: '1'}
+              Configuration:
+                ClusterName: !ImportValue cafe-cluster-name
+                ServiceName: !ImportValue cafe-menu-service-name
+                FileName: imagedefinitions-menu.json
+              InputArtifacts:
+                - {Name: Images}
+            - Name: OrderService
+              RunOrder: 1
+              ActionTypeId: {Category: Deploy, Owner: AWS, Provider: ECS, Version: '1'}
+              Configuration:
+                ClusterName: !ImportValue cafe-cluster-name
+                ServiceName: !ImportValue cafe-order-service-name
+                FileName: imagedefinitions-order.json
+              InputArtifacts:
+                - {Name: Images}
+            # After the services, so the page never runs ahead of the API.
+            - Name: Frontend
+              RunOrder: 2
+              ActionTypeId: {Category: Build, Owner: AWS, Provider: CodeBuild, Version: '1'}
+              Configuration:
+                ProjectName: !Ref FrontendProject
+              InputArtifacts:
+                - {Name: Source}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+Outputs:
+  PipelineName:
+    Value: !Ref Pipeline
+    Export: {Name: cafe-pipeline-name}
+  ConnectionArn:
+    Value: !GetAtt GitHubConnection.ConnectionArn
+    Export: {Name: cafe-github-connection-arn}
+  ArtifactBucketName:
+    Value: !Ref ArtifactBucket
+    Export: {Name: cafe-artifact-bucket}

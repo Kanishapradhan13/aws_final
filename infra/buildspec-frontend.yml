@@ -1,0 +1,10 @@
+# CodeBuild: upload the frontend with its generated config.json and clear the cache.
+version: 0.2
+
+env:
+  shell: bash
+
+phases:
+  build:
+    commands:
+      - bash scripts/publish-frontend.sh
