@@ -1,0 +1,12 @@
+commit-msg hook test in a fresh scratch repo, 20261128-221103
+Test input lines are described by label, not quoted.
+installer run: ok
+hook executable: yes
+co-author line naming Claude: removed (expected removed)
+lower-case co-author line naming Anthropic: removed (expected removed)
+generated-with line, plain: removed (expected removed)
+generated-with line, linked: removed (expected removed)
+session link line: removed (expected removed)
+ordinary body line: kept (expected kept)
+human co-author line: kept (expected kept)
+installed hook in this clone matches installer output: yes
