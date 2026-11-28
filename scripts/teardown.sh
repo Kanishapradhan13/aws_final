@@ -104,6 +104,13 @@ for family in cafe-menu cafe-order; do
     aws ecs deregister-task-definition --task-definition "$arn" >/dev/null
     log "deregistered ${arn##*/}"
   done
+  # A deregistered revision stays listed until it is deleted too.
+  list=$(aws ecs list-task-definitions --family-prefix "$family" --status INACTIVE --query taskDefinitionArns --output text)
+  for arn in $list; do
+    [ "$arn" != None ] || continue
+    aws ecs delete-task-definitions --task-definitions "$arn" >/dev/null
+    log "deleted ${arn##*/}"
+  done
 done
 
 step "Left over resources tagged Project=cafe (the list can lag by a few minutes)"

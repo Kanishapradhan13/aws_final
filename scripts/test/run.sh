@@ -80,6 +80,7 @@ check "four buckets were emptied" test "$(calls 's3 rm s3://cafe-')" = 4
 check "the trail is stopped before its bucket is emptied" bash -c 'a=$(grep -n "cloudtrail stop-logging --name cafe-trail" "$0" | head -1 | cut -d: -f1); b=$(grep -n "s3 rm s3://cafe-trail-logs" "$0" | head -1 | cut -d: -f1); [ -n "$a" ] && [ "$a" -lt "$b" ]' "$FAKE_AWS_STATE/calls.log"
 check "both repositories were emptied" test "$(calls 'batch-delete-image')" = 2
 check "task definitions were deregistered" test "$(calls 'deregister-task-definition')" = 2
+check "and the inactive revisions deleted" test "$(calls 'delete-task-definitions')" = 2
 check "budgets are not touched by default" test "$(calls 'cafe-budgets')" = 0
 check "running it again is harmless" scripts/teardown.sh
 
