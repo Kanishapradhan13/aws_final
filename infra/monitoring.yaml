@@ -1,5 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: cafe-monitoring stack. Six alarms that email the admin topic, and one dashboard.
+Description: >-
+  cafe-monitoring stack. Six alarms that email the admin topic, one dashboard and
+  a CloudTrail trail with its log bucket.
 
 Resources:
   Api5xxAlarm:
@@ -232,6 +234,78 @@ Resources:
       TreatMissingData: breaching
       AlarmActions:
         - !ImportValue cafe-admin-topic-arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  # ---------- Audit trail ----------
+  TrailBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketName: !Sub cafe-trail-logs-${AWS::AccountId}-${AWS::Region}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - {ObjectOwnership: BucketOwnerEnforced}
+      LifecycleConfiguration:
+        Rules:
+          - {Id: expire-logs, Status: Enabled, ExpirationInDays: 30}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  # The two permissions CloudTrail needs, for this one trail only.
+  TrailBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    DeletionPolicy: Delete
+    Properties:
+      Bucket: !Ref TrailBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CloudTrailChecksBucket
+            Effect: Allow
+            Principal: {Service: cloudtrail.amazonaws.com}
+            Action: s3:GetBucketAcl
+            Resource: !GetAtt TrailBucket.Arn
+            Condition:
+              StringEquals:
+                aws:SourceArn: !Sub arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/cafe-trail
+          - Sid: CloudTrailWritesLogs
+            Effect: Allow
+            Principal: {Service: cloudtrail.amazonaws.com}
+            Action: s3:PutObject
+            # "*" is the log file name. Limited to this account's CloudTrail folder.
+            Resource: !Sub ${TrailBucket.Arn}/AWSLogs/${AWS::AccountId}/*
+            Condition:
+              StringEquals:
+                s3:x-amz-acl: bucket-owner-full-control
+                aws:SourceArn: !Sub arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/cafe-trail
+
+  # Records management events in this region. The account is shared, so this
+  # includes what others do in it.
+  Trail:
+    Type: AWS::CloudTrail::Trail
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    DependsOn: TrailBucketPolicy
+    Properties:
+      TrailName: cafe-trail
+      S3BucketName: !Ref TrailBucket
+      IsLogging: true
+      IsMultiRegionTrail: false
+      # Includes IAM and STS, whose events are recorded in us-east-1.
+      IncludeGlobalServiceEvents: true
+      EnableLogFileValidation: true
+      EventSelectors:
+        - {IncludeManagementEvents: true, ReadWriteType: All}
       Tags:
         - {Key: Project, Value: cafe}
 

@@ -109,12 +109,22 @@ elif (service, operation) == ('cloudformation', 'delete-stack'):
     users = [n for n, s in stacks.items() if n != name and mine & set(s['imports'])]
     if users:
         fail(f'Export of {name} is in use by {users}')
-    del stacks[name]
-    save(stacks)
+    flag = os.path.join(STATE, 'failed-once-' + name)
+    always = name == os.environ.get('FAKE_AWS_DELETE_ALWAYS_FAILS')
+    if always or (name == os.environ.get('FAKE_AWS_DELETE_FAILS_ONCE') and not os.path.exists(flag)):
+        open(flag, 'w')
+    else:
+        del stacks[name]
+        save(stacks)
+elif (service, operation) == ('cloudformation', 'wait'):
+    if args[2] == 'stack-delete-complete' and opt('--stack-name') in stacks:
+        fail('Waiter StackDeleteComplete failed')
 elif (service, operation) == ('cloudformation', 'describe-stack-resources'):
     name = opt('--stack-name')
-    if 'S3::Bucket' in query:
-        print({'cafe-data': 'cafe-code-x', 'cafe-edge': 'cafe-site-x', 'cafe-pipeline': 'cafe-artifacts-x'}.get(name, ''))
+    if 'CloudTrail::Trail' in query:
+        print('cafe-trail' if name == 'cafe-monitoring' else '')
+    elif 'S3::Bucket' in query:
+        print({'cafe-monitoring': 'cafe-trail-logs-x', 'cafe-data': 'cafe-code-x', 'cafe-edge': 'cafe-site-x', 'cafe-pipeline': 'cafe-artifacts-x'}.get(name, ''))
     elif name == 'cafe-compute':
         print('cafe-menu-service\tcafe-order-service')
 elif (service, operation) == ('ecr', 'describe-images'):

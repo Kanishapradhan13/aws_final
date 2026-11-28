@@ -65,18 +65,34 @@ empty_repositories() {
   done
 }
 
+# Stop a trail first, so that it does not keep writing into the bucket being emptied.
+stop_trails() {
+  local trail list
+  list=$(resources "$1" AWS::CloudTrail::Trail)
+  for trail in $list; do
+    [ "$trail" != None ] || continue
+    require_cafe "$trail"
+    log "stopping trail $trail"
+    aws cloudtrail stop-logging --name "$trail" || log "could not stop $trail; continuing"
+  done
+}
+
 started=$(date +%s)
 for short in $present; do
   name=cafe-$short
   step "Deleting $name"
-  # Emptied just before deletion, so the pipeline (deleted first) cannot refill them.
-  empty_buckets "$name"
-  empty_repositories "$name"
-  aws cloudformation delete-stack --stack-name "$name"
-  if ! aws cloudformation wait stack-delete-complete --stack-name "$name"; then
+  stop_trails "$name"
+  # Tried twice: a log file already on its way can land in a bucket just emptied.
+  for attempt in 1 2; do
+    # Emptied just before deletion, so the pipeline (deleted first) cannot refill them.
+    empty_buckets "$name"
+    empty_repositories "$name"
+    aws cloudformation delete-stack --stack-name "$name"
+    aws cloudformation wait stack-delete-complete --stack-name "$name" && break
     show_failures "$name"
-    die "$name was not deleted. Fix the cause and run this script again."
-  fi
+    [ "$attempt" = 1 ] || die "$name was not deleted. Fix the cause and run this script again."
+    log "trying $name once more"
+  done
   log "$name deleted"
 done
 

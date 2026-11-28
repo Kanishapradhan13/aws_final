@@ -72,11 +72,24 @@ check "without the exact phrase nothing happens" bash -c '! echo yes | scripts/t
 check "no delete or empty call was made" test "$(grep -cE 'delete-stack |s3 rm|batch-delete' "$FAKE_AWS_STATE/calls.log")" = 0
 check "with the phrase every stack is deleted in a valid order" bash -c 'echo "delete cafe" | scripts/teardown.sh'
 check "no stacks remain" test "$(stacks)" = ""
-check "three buckets were emptied" test "$(calls 's3 rm s3://cafe-')" = 3
+check "four buckets were emptied" test "$(calls 's3 rm s3://cafe-')" = 4
+check "the trail is stopped before its bucket is emptied" bash -c 'a=$(grep -n "cloudtrail stop-logging --name cafe-trail" "$0" | head -1 | cut -d: -f1); b=$(grep -n "s3 rm s3://cafe-trail-logs" "$0" | head -1 | cut -d: -f1); [ -n "$a" ] && [ "$a" -lt "$b" ]' "$FAKE_AWS_STATE/calls.log"
 check "both repositories were emptied" test "$(calls 'batch-delete-image')" = 2
 check "task definitions were deregistered" test "$(calls 'deregister-task-definition')" = 2
 check "budgets are not touched by default" test "$(calls 'cafe-budgets')" = 0
 check "running it again is harmless" scripts/teardown.sh
+
+echo "== teardown.sh when a deletion fails"
+fresh retry
+ADMIN_EMAIL=admin@example.invalid deploy all
+: >"$FAKE_AWS_STATE/calls.log"
+check "a deletion that fails once is retried and succeeds" bash -c 'echo "delete cafe" | FAKE_AWS_DELETE_FAILS_ONCE=cafe-monitoring scripts/teardown.sh'
+check "the bucket was emptied again before the retry" test "$(calls 's3 rm s3://cafe-trail-logs')" = 2
+check "no stacks remain after the retry" test "$(stacks)" = ""
+fresh stuck
+ADMIN_EMAIL=admin@example.invalid deploy all
+check "a deletion that keeps failing stops the run" bash -c '! echo "delete cafe" | FAKE_AWS_DELETE_ALWAYS_FAILS=cafe-monitoring scripts/teardown.sh'
+check "and the other stacks are left in place" test "$(stacks | wc -w | tr -d ' ')" = 9
 
 echo "== a failed stack stops the run"
 fresh broken
