@@ -1,0 +1,145 @@
+$ docker compose --progress plain up --build -d --wait menu-service order-service
+commit 536961a, 20261128-223125
+ Image cafe-order-service:local Building 
+ Image cafe-menu-service:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.22kB done
+#1 DONE 0.0s
+
+#2 [order-service internal] load build definition from Dockerfile
+#2 transferring dockerfile: 516B 0.0s done
+#2 DONE 0.1s
+
+#3 [menu-service internal] load build definition from Dockerfile
+#3 transferring dockerfile: 539B 0.0s done
+#3 DONE 0.1s
+
+#4 [menu-service internal] load metadata for docker.io/library/node:24-alpine
+#4 DONE 2.5s
+
+#5 [order-service internal] load .dockerignore
+#5 transferring context: 103B 0.0s done
+#5 DONE 0.0s
+
+#6 [menu-service internal] load .dockerignore
+#6 transferring context: 103B done
+#6 DONE 0.0s
+
+#7 [order-service internal] load build context
+#7 transferring context: 452B done
+#7 DONE 0.0s
+
+#8 [menu-service internal] load build context
+#8 transferring context: 452B done
+#8 DONE 0.0s
+
+#9 [menu-service 1/6] FROM docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+#9 resolve docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 0.0s done
+#9 resolve docker.io/library/node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 0.0s done
+#9 DONE 0.0s
+
+#10 [menu-service 3/6] COPY package.json package-lock.json ./
+#10 CACHED
+
+#11 [menu-service 5/6] COPY src ./src
+#11 CACHED
+
+#12 [menu-service 4/6] RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+#12 CACHED
+
+#13 [menu-service 6/6] COPY scripts ./scripts
+#13 CACHED
+
+#14 [menu-service 2/6] WORKDIR /app
+#14 CACHED
+
+#15 [order-service 3/5] COPY package.json package-lock.json ./
+#15 CACHED
+
+#16 [order-service 4/5] RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+#16 CACHED
+
+#17 [order-service 5/5] COPY src ./src
+#17 CACHED
+
+#18 [menu-service] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:65ae87cc173d96682b78280e11fdce235dfd23a7f478b1891e35731d0bbc3114 done
+#18 exporting config sha256:aac70e73152b94c3703da4b9bdd9c556b1fca42f6ccb3f59e118e0b85e01ddd0 done
+#18 exporting attestation manifest sha256:f1b94955ae6293f5709b74d146a52435b71f50303de2fe64ba692ccef64b2841
+#18 exporting attestation manifest sha256:f1b94955ae6293f5709b74d146a52435b71f50303de2fe64ba692ccef64b2841 0.1s done
+#18 exporting manifest list sha256:22704ee2029f0b239b85c7fc04faba19a4e49de1e2cce945be8c160bcc6da60d 0.0s done
+#18 naming to docker.io/library/cafe-menu-service:local 0.0s done
+#18 unpacking to docker.io/library/cafe-menu-service:local
+#18 unpacking to docker.io/library/cafe-menu-service:local 0.1s done
+#18 DONE 0.4s
+
+#19 [order-service] exporting to image
+#19 exporting layers 0.0s done
+#19 exporting manifest sha256:7962de783ce0aac188e822c30caefa189cd60e197c464832c6aad5e5c9c6b8aa done
+#19 exporting config sha256:8252985217723ee6e44a887b092743db2151c12f5c07bb46054ef1defcfc4185 done
+#19 exporting attestation manifest sha256:86a95002134e093304e9316af92a9ca951db52475c0ac616a1316ecd99a4c936 0.1s done
+#19 exporting manifest list sha256:4dff831f86bde332a82e32c8299298de8096cc21402ba686a50b73ef461e968f 0.1s done
+#19 naming to docker.io/library/cafe-order-service:local 0.0s done
+#19 unpacking to docker.io/library/cafe-order-service:local 0.1s done
+#19 DONE 0.5s
+
+#20 [order-service] resolving provenance for metadata file
+#20 DONE 0.0s
+
+#21 [menu-service] resolving provenance for metadata file
+#21 DONE 0.0s
+ Image cafe-menu-service:local Built 
+ Image cafe-order-service:local Built 
+ Network cafe-local_default Creating 
+ Network cafe-local_default Created 
+ Container cafe-local-dynamodb-1 Creating 
+ Container cafe-local-dynamodb-1 Created 
+ Container cafe-local-init-db-1 Creating 
+ Container cafe-local-init-db-1 Created 
+ Container cafe-local-menu-service-1 Creating 
+ Container cafe-local-order-service-1 Creating 
+ Container cafe-local-menu-service-1 Created 
+ Container cafe-local-order-service-1 Created 
+ Container cafe-local-dynamodb-1 Starting 
+ Container cafe-local-dynamodb-1 Started 
+ Container cafe-local-init-db-1 Starting 
+ Container cafe-local-init-db-1 Started 
+ Container cafe-local-init-db-1 Waiting 
+ Container cafe-local-init-db-1 Waiting 
+ Container cafe-local-init-db-1 Exited 
+ Container cafe-local-init-db-1 Exited 
+ Container cafe-local-menu-service-1 Starting 
+ Container cafe-local-order-service-1 Starting 
+ Container cafe-local-menu-service-1 Started 
+ Container cafe-local-order-service-1 Started 
+ Container cafe-local-menu-service-1 Waiting 
+ Container cafe-local-dynamodb-1 Waiting 
+ Container cafe-local-init-db-1 Waiting 
+ Container cafe-local-order-service-1 Waiting 
+ Container cafe-local-init-db-1 Exited 
+ Container cafe-local-dynamodb-1 Healthy 
+ Container cafe-local-order-service-1 Healthy 
+ Container cafe-local-menu-service-1 Healthy 
+exit code: 0
+
+$ docker compose ps -a
+SERVICE         STATUS                     PORTS
+dynamodb        Up 36 seconds              127.0.0.1:18431->8000/tcp
+init-db         Exited (0) 6 seconds ago   
+menu-service    Up 5 seconds (healthy)     127.0.0.1:18433->3000/tcp
+order-service   Up 5 seconds (healthy)     127.0.0.1:18432->3000/tcp
+
+$ docker compose logs init-db
+created cafe-menu
+created cafe-orders
+created cafe-connections
+enabled TTL on cafe-connections
+created cafe-summaries
+TABLENAMES	cafe-connections
+TABLENAMES	cafe-menu
+TABLENAMES	cafe-orders
+TABLENAMES	cafe-summaries
+
+cafe-order-service: arch=arm64 user=node
+cafe-menu-service: arch=arm64 user=node

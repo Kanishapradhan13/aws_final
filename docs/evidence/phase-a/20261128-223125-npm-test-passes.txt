@@ -1,0 +1,26 @@
+$ npm test --
+commit 536961a, 20261128-223125
+
+> cafe-ordering@1.0.0 test
+> npm test --prefix services/menu && npm test --prefix services/order
+
+
+> cafe-menu-service@1.0.0 test
+> jest
+
+Test Suites: 1 passed, 1 total
+Tests:       28 passed, 28 total
+Snapshots:   0 total
+Time:        1.481 s
+Ran all test suites.
+
+> cafe-order-service@1.0.0 test
+> jest
+
+
+Test Suites: 4 passed, 4 total
+Tests:       75 passed, 75 total
+Snapshots:   0 total
+Time:        2.338 s
+Ran all test suites.
+exit code: 0
