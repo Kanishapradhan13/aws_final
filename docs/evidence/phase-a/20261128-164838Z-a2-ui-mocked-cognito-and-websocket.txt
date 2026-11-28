@@ -1,0 +1,32 @@
+$ npm run ui:check
+commit 0d4caa3, 20261128-164838Z
+
+> cafe-ordering@1.0.0 ui:check
+> node scripts/check-ui-mocked.js
+
+== Sign up, confirm and sign in
+PASS  the sign-up Lambda message is shown without the Cognito prefix
+PASS  SignUp, ConfirmSignUp, InitiateAuth are called in order (SignUp,SignUp,ConfirmSignUp,InitiateAuth)
+PASS  InitiateAuth uses USER_PASSWORD_AUTH
+PASS  the API gets the ID token, not the access token
+PASS  tokens are kept in sessionStorage only
+== WebSocket
+PASS  the socket connects with ?token= the ID token
+PASS  no polling while the socket is up
+PASS  a pushed order.status shows the banner without polling (123 ms)
+PASS  a late older status is ignored
+PASS  polling resumes when the socket drops
+PASS  the socket reconnects on its own
+PASS  the page goes live again
+PASS  a reload stays signed in
+PASS  sign out clears the session
+PASS  a wrong password gives a plain message
+== Token refresh
+PASS  an expiring ID token is refreshed with REFRESH_TOKEN_AUTH
+== Staff account created by an admin
+PASS  first sign-in sets a new password
+PASS  a pushed order.created appears on the board without polling
+PASS  no uncaught page errors
+
+Result: 19 passed, 0 failed
+exit code: 0

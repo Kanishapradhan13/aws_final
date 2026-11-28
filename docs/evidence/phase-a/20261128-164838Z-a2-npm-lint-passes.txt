@@ -1,0 +1,19 @@
+$ npm run lint
+commit 0d4caa3, 20261128-164838Z
+
+> cafe-ordering@1.0.0 lint
+> npm run lint --prefix services/menu && npm run lint --prefix services/order && npm run lint --prefix lambdas
+
+
+> cafe-menu-service@1.0.0 lint
+> eslint .
+
+
+> cafe-order-service@1.0.0 lint
+> eslint .
+
+
+> cafe-lambdas@1.0.0 lint
+> eslint .
+
+exit code: 0

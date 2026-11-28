@@ -10,3 +10,14 @@
 | phase-a/20261128-223125-npm-lint-passes.txt | ESLint passes for both services | Code quality: lint |
 | phase-a/20261128-223125-compose-up-build-healthy.txt | Compose builds ARM64 non-root images, creates the four tables, services are healthy | Phase A: runs in docker compose; ARM64 |
 | phase-a/20261128-223125-local-smoke-order-rules.txt | curl run: pickup code, server prices, 4th open order rejected, student gets 403, status only moves forward | Phase A: order checkpoint and business rules |
+| phase-a/20261128-164838Z-a2-npm-test-passes.txt | 183 unit tests pass: both services and all 6 Lambdas | Phase A: npm test passes |
+| phase-a/20261128-164838Z-a2-npm-lint-passes.txt | ESLint passes for both services and the Lambdas | Code quality: lint |
+| phase-a/20261128-164838Z-a2-compose-up-healthy.txt | Local stack builds and is healthy | Phase A: runs in docker compose |
+| phase-a/20261128-164838Z-a2-local-smoke.txt | API checkpoint still passes after A2 | Phase A: order checkpoint and business rules |
+| phase-a/20261128-164838Z-a2-ui-mocked-cognito-and-websocket.txt | Page behaviour for sign-up, sign-in, refresh and WebSocket, with Cognito, API and socket faked in the browser | Frontend: auth and live updates (mocked, not AWS) |
+| phase-a/20261128-164950Z-ui-checkpoint-log.txt | Browser checkpoint log: order, Ready banner by polling, menu management, escaping, staff only | Phase A: browser checkpoint |
+| phase-a/20261128-164950Z-ui-student-menu-with-prices-and-sold-out.png | Menu with Nu prices and a sold-out item on a phone-sized screen | Student page: menu |
+| phase-a/20261128-164950Z-ui-student-order-placed-with-pickup-code.png | Order placed, pickup code shown large | Student page: ordering |
+| phase-a/20261128-164950Z-ui-staff-board-new-order.png | Staff board shows the new order | Staff page: live board |
+| phase-a/20261128-164950Z-ui-student-ready-banner-through-polling.png | Green Ready banner received through polling | Student page: Ready alert (polling fallback) |
+| phase-a/20261128-164950Z-ui-staff-board-order-ready.png | Order in the Ready column | Staff page: moving orders |

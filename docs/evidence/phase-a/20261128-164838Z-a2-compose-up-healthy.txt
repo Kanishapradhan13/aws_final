@@ -1,0 +1,10 @@
+$ docker compose --progress quiet up --build -d --wait menu-service order-service
+commit 0d4caa3, 20261128-164838Z
+exit code: 0
+
+$ docker compose ps -a
+SERVICE         STATUS                     PORTS
+dynamodb        Up 24 seconds              127.0.0.1:18431->8000/tcp
+init-db         Exited (0) 6 seconds ago   
+menu-service    Up 5 seconds (healthy)     127.0.0.1:18433->3000/tcp
+order-service   Up 5 seconds (healthy)     127.0.0.1:18432->3000/tcp

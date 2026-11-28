@@ -26,7 +26,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 | # | Phase | Goal | Checkpoint to pass | Status |
 | --- | --- | --- | --- | --- |
 | 0 | Prepare | Tools, repo layout, settings, CLAUDE.md rules, budget alerts | All tools found (node 24, docker, aws, sam, cfn-lint, git). Budgets `cafe-warning` and `cafe-cap` exist. No Co-Authored-By in `git log -1 --format=full`. | Done |
-| A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | In progress: A1 done (menu-service, order-service, local checkpoint). Lambdas and frontend not started |
+| A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | Done locally (A1 services, A2 Lambdas, frontend, dev server). Cognito, WebSocket and Lambdas not yet run on AWS |
 | B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Not started |
 | C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Not started |
 | C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Not started |
@@ -100,3 +100,4 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - 2026-11-28: Added `scripts/setup-hooks.sh`. Phase 0 done except deploying the `cafe-budgets` stack.
 - 2026-11-28: Deployed `cafe-budgets` with one alert email and confirmed both budgets. Phase 0 done.
 - 2026-11-28: Phase A1 done: both services, Dockerfiles, docker compose, smoke script. 103 unit tests, lint and 38 smoke checks pass locally. Local ports 18431 (DynamoDB), 18432 (order), 18433 (menu).
+- 2026-11-28: Phase A2 done: 6 Lambdas, frontend, dev server, browser scripts. 183 unit tests, lint, 38 API smoke checks, 26 local browser checks and 19 mocked Cognito and WebSocket checks pass. College domain set to `rub.edu.bt`.

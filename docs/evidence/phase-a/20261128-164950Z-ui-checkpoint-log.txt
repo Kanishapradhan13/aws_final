@@ -1,0 +1,43 @@
+UI checkpoint on the local stack, 20261128-164950Z
+commit 0d4caa3, poll interval 3000 ms
+== Staff marks an item sold out
+== Student menu
+PASS  menu shows prices in Nu
+PASS  sold-out item cannot be added
+PASS  student has no staff link
+PASS  empty states are shown
+PASS  mobile page has no sideways scroll
+      saved 20261128-164950Z-ui-student-menu-with-prices-and-sold-out.png
+== Student places an order
+PASS  cart total is 2 x 80 + 20
+PASS  pickup code is shown (A-008)
+PASS  pickup code is large (70.2px)
+      saved 20261128-164950Z-ui-student-order-placed-with-pickup-code.png
+== Staff board
+PASS  new order reaches the open staff board by polling
+      saved 20261128-164950Z-ui-staff-board-new-order.png
+PASS  staff moves the order to Preparing
+PASS  banner stays hidden before Ready
+== Ready, seen by the student through polling
+PASS  green banner appears within the polling interval (2848 ms after the staff click)
+PASS  banner names the pickup code
+PASS  banner is green (rgb(23, 112, 58))
+PASS  beep plays once (two tones) (2 tones)
+PASS  one browser notification while the tab is hidden (1)
+      saved 20261128-164950Z-ui-student-ready-banner-through-polling.png
+      saved 20261128-164950Z-ui-staff-board-order-ready.png
+PASS  reload keeps the sign-in and shows the banner again
+== Collected
+PASS  collected order leaves the board
+PASS  banner clears after collection
+== Menu management and escaping
+PASS  staff can add an item
+PASS  markup in a name is shown as text
+PASS  staff can change a price
+PASS  staff can mark an item sold out
+PASS  staff can delete an item
+== Access
+PASS  a student sees Staff only on the staff page
+PASS  no uncaught page errors
+
+Result: 26 passed, 0 failed
