@@ -1,0 +1,7 @@
+Phase 0 tool versions, 20261128-220851
+node: v24.22.3
+docker: Docker version 29.2.0, build 0b9d198
+aws: aws-cli/2.36.28 Python/3.14.6 Darwin/27.0.0 exe/arm64
+sam: SAM CLI, version 1.174.1
+cfn-lint: cfn-lint 1.61.0
+git: git version 2.50.1 (Apple Git-155)

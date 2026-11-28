@@ -29,7 +29,7 @@ Daily summary: EventBridge Scheduler (8:00 pm, time zone Asia/Thimphu) invokes t
 
 Delivery: GitHub push to main, CodePipeline (through CodeConnections), CodeBuild (lint, tests, Docker build, push to ECR tagged with the commit ID), then an ECS rolling deploy. CloudWatch has logs, a dashboard and 6 alarms (API errors, API latency, unhealthy tasks, DLQ messages, Lambda errors, missed daily summary). X-Ray runs through an ADOT sidecar and is the first thing to cut if time is short. CloudTrail, KMS default encryption, IAM and SSM Parameter Store complete the security and config story.
 
-The nine CloudFormation stacks are: network, data, auth, alb, compute, events, edge, pipeline, monitoring.
+The nine CloudFormation stacks are: network, data, auth, alb, compute, events, edge, pipeline, monitoring. Separately, `cafe-budgets` (`infra/budgets.yaml`) holds the cost alerts. It is the only stack deployed in Phase 0.
 
 ## Data model (defaults, adjust only if needed and tell the human)
 

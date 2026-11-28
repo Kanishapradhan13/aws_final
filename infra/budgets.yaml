@@ -1,0 +1,113 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  cafe-budgets stack. Two account-wide monthly cost budgets with email alerts.
+  Deploy with --stack-name cafe-budgets --tags Project=cafe.
+
+# Email addresses are parameters with no default so they are never committed.
+Parameters:
+  AlertEmail1:
+    Type: String
+    AllowedPattern: '[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
+  AlertEmail2:
+    Type: String
+    AllowedPattern: '[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
+  AlertEmail3:
+    Type: String
+    AllowedPattern: '[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
+
+Resources:
+  # No cost filter: the budgets cover the whole shared account.
+  # Credits and refunds are excluded so that spend paid for by class credits
+  # still counts towards the alerts.
+  WarningBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: cafe-warning
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 30
+          Unit: USD
+        CostTypes:
+          IncludeCredit: false
+          IncludeRefund: false
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail1
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail2
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail3
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail1
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail2
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail3
+      ResourceTags:
+        - Key: Project
+          Value: cafe
+
+  CapBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: cafe-cap
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 60
+          Unit: USD
+        CostTypes:
+          IncludeCredit: false
+          IncludeRefund: false
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail1
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail2
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail3
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail1
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail2
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail3
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail1
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail2
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail3

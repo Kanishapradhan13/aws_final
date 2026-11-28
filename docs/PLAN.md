@@ -1,0 +1,85 @@
+# DSO303 Cafe Ordering: Build Plan and Progress Log
+
+Keep this file as the single source of truth for the order of work. If anything in a chat seems to disagree with it, this file wins. Update the status column and the log as each phase finishes.
+
+## Project facts
+
+| Item | Value |
+| --- | --- |
+| Project | Campus Cafe Food Ordering System on AWS (DSO303 final, 35% of module) |
+| Team | Kanisa Pradhan, Namgyel Wangchuk, Tenzin Namgay |
+| Repo | https://github.com/Kanishapradhan13/aws_final |
+| AWS account | 589045388436 (IAM user in use: Namgyel) |
+| Region | us-east-1 |
+| Resource prefix and tag | `cafe-` and `Project=cafe` |
+| Budget | $200 credits, hard cap $60. Budgets `cafe-warning` $30 and `cafe-cap` $60, alerts at 80% and 100% actual, plus 100% forecast on `cafe-cap` |
+| Runtime | Node.js 24, Lambda `nodejs24.x`, ARM64 everywhere (Apple Silicon Mac) |
+| Frontend | Plain HTML, CSS and JavaScript, no build step |
+| Commits | No Co-Authored-By or any AI attribution. A commit-msg hook strips it. |
+
+## Architecture in one paragraph
+
+Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link, internal ALB, then menu-service and order-service on ECS Fargate (public subnets, no NAT). order-service makes one DynamoDB write to `cafe-orders`. Streams, EventBridge Pipes, SQS FIFO (with DLQ) and the Notifier Lambda push live updates over an API Gateway WebSocket API to the right student and the staff board. EventBridge Scheduler runs the daily summary Lambda at 8 pm Asia/Thimphu, which emails the admin through SNS. CodePipeline and CodeBuild deploy on push. CloudFormation (9 stacks) defines everything. CloudWatch, X-Ray, CloudTrail, KMS, IAM and SSM cover monitoring and security. Full detail is in CLAUDE.md.
+
+## Phases in order
+
+| # | Phase | Goal | Checkpoint to pass | Status |
+| --- | --- | --- | --- | --- |
+| 0 | Prepare | Tools, repo layout, settings, CLAUDE.md rules, budget alerts | All tools found (node 24, docker, aws, sam, cfn-lint, git). Budgets `cafe-warning` and `cafe-cap` exist. No Co-Authored-By in `git log -1 --format=full`. | In progress |
+| A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | Not started |
+| B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Not started |
+| C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Not started |
+| C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Not started |
+| C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Not started |
+| C4 | Deploy layer 4 | Daily summary Lambda, Scheduler, SNS | Manual invoke sends the email and writes a row to `cafe-summaries` | Not started |
+| C5 | Deploy layer 5 | pipeline and monitoring | Push to main redeploys on its own. All 6 alarms exist. | Not started |
+| D | Prove and document | Load test, rebuild test, security check, evidence, README, technical docs, final diagram | 100 users scale ECS 1 to 4 tasks and 95% of requests under 500 ms. `teardown.sh` then `deploy.sh` rebuilds from code. | Not started |
+| E | Present | Live demo, recorded backup, evidence slides | Demo works from a fresh browser: sign up, order, Ready, banner | Not started |
+| F | Tear down | Run `teardown.sh`, confirm nothing named `cafe-` remains | Console shows no `cafe-` resources | Not started |
+
+## Rules for every phase
+
+1. Do only the phase we are on. Never jump ahead.
+2. Run the checkpoint and show real output before calling the phase done.
+3. Commit when a checkpoint passes. Small commits, clear messages, no AI attribution.
+4. Save proof into `docs/evidence/<phase>/` and update `docs/evidence/EVIDENCE.md`.
+5. Only touch `cafe-` resources. The AWS account is shared.
+6. Before ending any session, state what is running and its daily cost.
+7. Switch Claude Code out of auto mode before Phase C so it asks before creating or deleting AWS resources.
+
+## Things only a human can do
+
+- Keep AWS login working in the terminal (`aws login`, then `aws sts get-caller-identity`).
+- Approve the GitHub connection in the AWS console during C5.
+- Confirm SNS email subscriptions (admin summary and alarms).
+- Confirm the college email domain (default `cst.edu.bt`).
+- Take console screenshots (CloudWatch dashboard, CodePipeline run, ECS scaling graph).
+- Tell Namgyel his IAM user is being used, or switch to your own login.
+
+## Cut list if time runs short
+
+Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to 0 at 10 pm. Never cut: the order path, the event path, the pipeline, CloudFormation.
+
+## Decisions already made (do not reopen without a reason)
+
+- WebSocket in-app alerts for students. SNS email only for the admin summary and alarms.
+- No NAT Gateway, EKS, RDS, EC2 or Secrets Manager.
+- Two public subnets in two AZs, because an ALB requires it. This replaces the "no Availability Zones" answer in the old Reference Guide.
+- Node.js 24 not 20, because the Lambda `nodejs20.x` runtime was deprecated on April 30, 2026.
+- ARM64 for Fargate, Lambdas and CodeBuild.
+- Slides use the `cafe-` prefix, so the build uses `cafe-`, not `canteen-`.
+- 9 CloudFormation stacks to match slide 3: network, data, auth, alb, compute, events, edge, pipeline, monitoring.
+- Evidence is captured as we go into `docs/evidence/`.
+
+## Known loose ends
+
+- The Word proposal doc is outdated (it still describes SNS email to students). Slides, JSON diagram and Reference Guide are the source of truth.
+- The exported diagram has overlapping labels, unclean step numbers and no second AZ. Fix before the final report.
+- Reference Guide "Decision 7" and "No Availability Zones" answer must be rewritten for two AZs.
+- Reference Guide and diagram still say `canteen-`. Update to `cafe-`.
+
+## Progress log (add one line per session)
+
+- 2026-11-28: Repo cloned. AWS CLI logged in. Docker running. Node 24 installed after finding node@20 disabled and nodejs20.x deprecated. Phase 0 prompt in progress. Budgets not yet created.
+- 2026-11-28: Installed SAM CLI 1.174.1 and cfn-lint 1.61.0. Wrote `infra/budgets.yaml` (passes cfn-lint and sam validate). Activated the `Project` cost allocation tag. Budgets stack not deployed: waiting for alert emails.
+- 2026-11-28: Chose budgets `cafe-warning` $30 and `cafe-cap` $60. Added and tested the local commit-msg hook (`.git/hooks`, not shared through git, so each clone needs its own).

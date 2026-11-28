@@ -1,0 +1,3 @@
+cfn-lint and sam validate on infra/budgets.yaml (template only, not deployed), 20261128-220851
+cfn-lint: passed
+/Users/kanisha13/Desktop/awsfinal/aws_final/infra/budgets.yaml is a valid SAM Template
