@@ -28,6 +28,8 @@ Resources:
   # still counts towards the alerts.
   WarningBudget:
     Type: AWS::Budgets::Budget
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties:
       Budget:
         BudgetName: cafe-warning
@@ -82,6 +84,8 @@ Resources:
 
   CapBudget:
     Type: AWS::Budgets::Budget
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties:
       Budget:
         BudgetName: cafe-cap
@@ -148,3 +152,6 @@ Resources:
               - SubscriptionType: EMAIL
                 Address: !Ref AlertEmail3
               - !Ref AWS::NoValue
+      ResourceTags:
+        - Key: Project
+          Value: cafe
