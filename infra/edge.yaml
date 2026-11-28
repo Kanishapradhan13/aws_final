@@ -1,0 +1,210 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  cafe-edge stack. Private site bucket, HTTP API with a Cognito JWT authorizer
+  and the CloudFront distribution in front of both.
+
+# W6001 is ignored on purpose: this stack repeats the user pool and client ids in
+# its outputs so that everything the frontend needs is listed in one place.
+Metadata:
+  cfn-lint:
+    config:
+      ignore_checks: [W6001]
+
+Parameters:
+  ThrottleRateLimit:
+    Type: Number
+    Default: 50
+    MinValue: 1
+    MaxValue: 1000
+    Description: Steady requests per second the API allows. Beyond this it returns 429.
+  ThrottleBurstLimit:
+    Type: Number
+    Default: 100
+    MinValue: 1
+    MaxValue: 2000
+  WebSocketUrl:
+    Type: String
+    Default: ''
+    Description: >-
+      Only echoed as an output. The events stack is deployed later, so deploy.sh
+      passes its URL in afterwards.
+
+Conditions:
+  HasWebSocketUrl: !Not [!Equals [!Ref WebSocketUrl, '']]
+
+Resources:
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketName: !Sub cafe-site-${AWS::AccountId}-${AWS::Region}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - {ObjectOwnership: BucketOwnerEnforced}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    DeletionPolicy: Delete
+    Properties:
+      OriginAccessControlConfig:
+        Name: cafe-site-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    DeletionPolicy: Delete
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            # "/*" means the objects in this bucket, read by this distribution only.
+            Resource: !Sub ${SiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-http-api
+      ProtocolType: HTTP
+      Tags:
+        Project: cafe
+
+  JwtAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref HttpApi
+      Name: cafe-cognito-jwt
+      AuthorizerType: JWT
+      IdentitySource:
+        - $request.header.Authorization
+      JwtConfiguration:
+        Audience:
+          - !ImportValue cafe-user-pool-client-id
+        Issuer: !Sub
+          - https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${PoolId}
+          - PoolId: !ImportValue cafe-user-pool-id
+
+  AlbIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: HTTP_PROXY
+      IntegrationMethod: ANY
+      ConnectionType: VPC_LINK
+      ConnectionId: !ImportValue cafe-vpclink-id
+      IntegrationUri: !ImportValue cafe-alb-listener-arn
+      PayloadFormatVersion: '1.0'
+
+  ApiRoute:
+    Type: AWS::ApiGatewayV2::Route
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: ANY /api/{proxy+}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${AlbIntegration}
+
+  # The $default stage keeps the path unchanged, so services see /api/...
+  ApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DeletionPolicy: Delete
+    DependsOn: ApiRoute
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ThrottleRateLimit
+        ThrottlingBurstLimit: !Ref ThrottleBurstLimit
+      Tags:
+        Project: cafe
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    DeletionPolicy: Delete
+    Properties:
+      DistributionConfig:
+        Comment: cafe-site
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        # Includes edge locations in Asia.
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: cafe-site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig: {OriginAccessIdentity: ''}
+          - Id: cafe-api
+            DomainName: !Sub ${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        DefaultCacheBehavior:
+          TargetOriginId: cafe-site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          # AWS managed policy "CachingOptimized".
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: cafe-api
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            Compress: true
+            # AWS managed policy "CachingDisabled".
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            # AWS managed policy "AllViewerExceptHostHeader": forwards the
+            # Authorization header while API Gateway still gets its own Host.
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+        # No custom error pages: they would also replace the API's 403 and 404.
+      Tags:
+        - {Key: Project, Value: cafe}
+
+Outputs:
+  CloudFrontUrl:
+    Value: !Sub https://${Distribution.DomainName}
+    Export: {Name: cafe-cloudfront-url}
+  ApiUrl:
+    Value: !GetAtt HttpApi.ApiEndpoint
+    Export: {Name: cafe-api-url}
+  ApiId:
+    Value: !Ref HttpApi
+    Export: {Name: cafe-api-id}
+  WebSocketUrl:
+    Value: !If [HasWebSocketUrl, !Ref WebSocketUrl, not deployed yet]
+  UserPoolId:
+    Value: !ImportValue cafe-user-pool-id
+  UserPoolClientId:
+    Value: !ImportValue cafe-user-pool-client-id
+  SiteBucketName:
+    Value: !Ref SiteBucket
+    Export: {Name: cafe-site-bucket}
+  DistributionId:
+    Value: !Ref Distribution
+    Export: {Name: cafe-distribution-id}
