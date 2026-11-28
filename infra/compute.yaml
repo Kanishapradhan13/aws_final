@@ -256,10 +256,16 @@ Resources:
         OperatingSystemFamily: LINUX
       ExecutionRoleArn: !GetAtt ExecutionRole.Arn
       TaskRoleArn: !GetAtt MenuTaskRole.Arn
+      Volumes:
+        - Name: tmp
       ContainerDefinitions:
         - Name: menu-service
           Image: !Sub ${MenuRepository.RepositoryUri}:${ImageTag}
           Essential: true
+          # Nothing can be changed inside the container except /tmp.
+          ReadonlyRootFilesystem: true
+          MountPoints:
+            - {SourceVolume: tmp, ContainerPath: /tmp}
           PortMappings:
             - {ContainerPort: 3000, Protocol: tcp}
           Environment:
@@ -405,10 +411,16 @@ Resources:
         OperatingSystemFamily: LINUX
       ExecutionRoleArn: !GetAtt ExecutionRole.Arn
       TaskRoleArn: !GetAtt OrderTaskRole.Arn
+      Volumes:
+        - Name: tmp
       ContainerDefinitions:
         - Name: order-service
           Image: !Sub ${OrderRepository.RepositoryUri}:${ImageTag}
           Essential: true
+          # Nothing can be changed inside the container except /tmp.
+          ReadonlyRootFilesystem: true
+          MountPoints:
+            - {SourceVolume: tmp, ContainerPath: /tmp}
           PortMappings:
             - {ContainerPort: 3000, Protocol: tcp}
           Environment:

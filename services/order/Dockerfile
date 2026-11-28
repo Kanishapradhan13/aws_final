@@ -12,6 +12,10 @@ RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 COPY src ./src
 
+# The only writable place when the root filesystem is read only. Declared as a
+# volume so that ECS keeps the image's permissions on it.
+VOLUME ["/tmp"]
+
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \

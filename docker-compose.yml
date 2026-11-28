@@ -11,6 +11,10 @@ x-local-env: &local-env
 
 x-service: &service
   platform: linux/arm64
+  # As in ECS: nothing but /tmp can be written.
+  read_only: true
+  tmpfs:
+    - /tmp
   depends_on:
     init-db:
       condition: service_completed_successfully
