@@ -11,7 +11,8 @@
  *   node scripts/loadtest.js cleanup   delete the load test users
  *
  * Settings (environment): USERS 100, DURATION 300 s, RAMP 30 s, THINK_MIN 3 s,
- * THINK_MAX 7 s, ORDER_CHANCE 0.3, OUT (file for the raw results as JSON).
+ * THINK_MAX 7 s, ORDER_CHANCE 0.3, ACCOUNTS (virtual users may share accounts;
+ * default one each), OUT (file for the raw results as JSON).
  *
  * Each student signs in once, then repeats: read the menu, sometimes place an
  * order, check their orders, pausing between steps. Staff move every order to
@@ -27,6 +28,7 @@ net.setDefaultAutoSelectFamilyAttemptTimeout(3000);
 const REGION = 'us-east-1';
 const num = (name, fallback) => Number(process.env[name] ?? fallback);
 const USERS = num('USERS', 100);
+const ACCOUNTS = Math.min(num('ACCOUNTS', USERS), USERS);
 const STAFF = 3;
 const STAFF_WORKERS = 12;
 const DURATION = num('DURATION', 300);
@@ -74,7 +76,7 @@ async function setup() {
   const pool = await exported('cafe-user-pool-id');
   const secret = password();
   const wanted = [
-    ...Array.from({ length: USERS }, (_, i) => [student(i + 1), 'student']),
+    ...Array.from({ length: ACCOUNTS }, (_, i) => [student(i + 1), 'student']),
     ...Array.from({ length: STAFF }, (_, i) => [staffer(i + 1), 'staff']),
   ];
   let done = 0;
@@ -153,6 +155,7 @@ async function run() {
   const results = [];
   const signIns = [];
   const queue = [];
+  const tokens = new Map();
   const started = Date.now();
   const end = started + DURATION * 1000;
   let placed = 0;
@@ -198,7 +201,10 @@ async function run() {
 
   async function studentLoop(i) {
     await sleep((RAMP * i) / USERS);
-    const token = await signIn(student(i + 1));
+    // One sign-in per account, shared by the virtual users that use it.
+    const email = student((i % ACCOUNTS) + 1);
+    if (!tokens.has(email)) tokens.set(email, signIn(email));
+    const token = await tokens.get(email);
     let open = 0;
     const think = () => sleep(between(THINK_MIN, THINK_MAX));
     while (Date.now() < end) {
@@ -209,7 +215,7 @@ async function run() {
       if (open < 3 && available.length && Math.random() < ORDER_CHANCE) {
         const item = available[Math.floor(Math.random() * available.length)];
         const res = await call(token, 'POST /orders', 'POST', '/orders', { items: [{ itemId: item.itemId, qty: 1 }] });
-        if (res.status === 201) {
+        if (res.status === 201 && res.data) {
           placed += 1;
           open += 1;
           queue.push({ orderId: res.data.orderId, steps: ['Preparing', 'Ready', 'Collected'], due: Date.now() + between(3, 8) * 1000 });
@@ -218,7 +224,8 @@ async function run() {
       }
       if (Date.now() >= end) break;
       const mine = await call(token, 'GET /orders/mine', 'GET', '/orders/mine');
-      if (mine.status === 200) open = mine.data.orders.filter((o) => o.status !== 'Collected').length;
+      // A response cut off on the way has a status but no body.
+      if (mine.data?.orders) open = mine.data.orders.filter((o) => o.status !== 'Collected').length;
       await think();
     }
   }
@@ -247,7 +254,7 @@ async function run() {
   }
 
   console.log(`Load test of ${url} at ${new Date().toISOString()}`);
-  console.log(`${USERS} students and ${STAFF} staff, ${DURATION} s, ramp ${RAMP} s, think ${THINK_MIN} to ${THINK_MAX} s, order chance ${ORDER_CHANCE}`);
+  console.log(`${USERS} students (${ACCOUNTS} accounts) and ${STAFF} staff, ${DURATION} s, ramp ${RAMP} s, think ${THINK_MIN} to ${THINK_MAX} s, order chance ${ORDER_CHANCE}`);
   const staffTokens = [];
   for (let i = 1; i <= STAFF; i += 1) staffTokens.push(await signIn(staffer(i)));
   signIns.length = 0;
@@ -278,7 +285,7 @@ async function run() {
   const routes = [...new Set(results.map((r) => r.route))].sort();
   const summary = {
     started: new Date(started).toISOString(),
-    settings: { USERS, DURATION, RAMP, THINK_MIN, THINK_MAX, ORDER_CHANCE },
+    settings: { USERS, ACCOUNTS, DURATION, RAMP, THINK_MIN, THINK_MAX, ORDER_CHANCE },
     signIns: { succeeded: signIns.length, failedUsers: outcomes.filter((o) => o === 'failed').length, ...(() => {
       const ms = signIns.map((s) => s.ms).sort((a, b) => a - b);
       return { p50: percentile(ms, 50), p95: percentile(ms, 95), retried: signIns.filter((s) => s.attempts > 1).length };

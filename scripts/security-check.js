@@ -44,7 +44,10 @@ console.log(`Security check, ${new Date().toISOString()}\nSite ${site}`);
 section('Network: the only way in is CloudFront and API Gateway');
 const alb = aws('elbv2', 'describe-load-balancers', '--names', 'cafe-alb').LoadBalancers[0];
 check(alb.Scheme === 'internal', `the load balancer is ${alb.Scheme}`);
-const albIps = execFileSync('dig', ['+short', alb.DNSName], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+const albNics = aws('ec2', 'describe-network-interfaces', '--filters', 'Name=description,Values=ELB app/cafe-alb/*').NetworkInterfaces;
+check(albNics.length > 0 && albNics.every((n) => !n.Association?.PublicIp), `its ${albNics.length} network interfaces have no public address`);
+// A public resolver: some home routers drop answers that contain private addresses.
+const albIps = execFileSync('dig', ['+short', '@8.8.8.8', alb.DNSName], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
 check(albIps.length > 0 && albIps.every((ip) => /^10\./.test(ip)), `its DNS name resolves only to private addresses: ${albIps.join(', ')}`);
 let code = http(`http://${alb.DNSName}/api/menu`);
 check(code === '000', `request to the load balancer from the internet: ${code} (no connection)`);

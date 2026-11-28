@@ -60,6 +60,17 @@ scripts/check-dlq-aws.sh             # poisoned message to the dead letter queue
 scripts/teardown.sh                  # asks you to type "delete cafe"; keeps cafe-budgets
 ```
 
+## Load test and security check
+
+```sh
+export LOAD_PASSWORD="Aa1-$(openssl rand -hex 16)"   # throwaway, kept only in this shell
+node scripts/loadtest.js setup && node scripts/loadtest.js run && node scripts/loadtest.js watch
+node scripts/loadtest.js cleanup
+node scripts/security-check.js                       # reads only
+```
+
+Results are in [docs/LOADTEST.md](docs/LOADTEST.md) and findings in [docs/SECURITY.md](docs/SECURITY.md).
+
 ## Run locally
 
 Needs Node 24, Docker, curl and jq. Nothing here uses AWS.
