@@ -33,7 +33,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 | C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Done: banner 825 ms in the browser, DLQ and alarm verified. Receipt of the alarm email still to be confirmed by a person |
 | C4 | Deploy layer 4 | Daily summary Lambda, Scheduler, SNS | Manual invoke sends the email and writes a row to `cafe-summaries` | Done: two manual runs, totals match, both emails shown as delivered by SNS metrics. Receipt still to be confirmed by a person |
 | C5 | Deploy layer 5 | pipeline and monitoring | Push to main redeploys on its own. All 6 alarms exist. | Done: a push to main redeployed both services and the frontend, all 6 alarms exist |
-| D | Prove and document | Load test, rebuild test, security check, evidence, README, technical docs, final diagram | 100 users scale ECS 1 to 4 tasks and 95% of requests under 500 ms. `teardown.sh` then `deploy.sh` rebuilds from code. | Not started |
+| D | Prove and document | Load test, rebuild test, security check, evidence, README, technical docs, final diagram | 100 users scale ECS 1 to 4 tasks and 95% of requests under 500 ms. `teardown.sh` then `deploy.sh` rebuilds from code. | Part 1 done: image findings fixed, load test run, security check run. Load checkpoint only partly met (see docs/LOADTEST.md). Rebuild test and documents still to do |
 | E | Present | Live demo, recorded backup, evidence slides | Demo works from a fresh browser: sign up, order, Ready, banner | Not started |
 | F | Tear down | Run `teardown.sh`, confirm nothing named `cafe-` remains | Console shows no `cafe-` resources | Not started |
 
@@ -101,18 +101,19 @@ Validation cannot prove these. Check each at its layer:
 - Use `scripts/check-drift.sh` for drift. Raw CloudFormation detection reports `DailySummarySchedule` as DELETED because it looks outside its schedule group; the script rechecks it.
 - Test scripts that run on this machine need a longer Node connect timeout (round trip to us-east-1 is about 300 ms).
 - C5 (confirmed): CodeBuild and the ECS deploy action have the permissions they need. First full run took about 4.5 minutes.
-- Every push to `main`, including documentation only changes, rebuilds and redeploys. Consider excluding `docs/**` in the pipeline trigger.
+- Pushes that only change `docs/**` do not start the pipeline (added in D1).
 - After a pipeline deployment, `check-drift.sh` reports the two services' task definitions as drifted. That is expected: the ECS deploy action registers new revisions. Running `deploy.sh layer2` brings the stack back in line with the current commit.
 - C4 (confirmed): `cafe-summary-missed` returned to OK about 25 seconds after the first successful run.
 - Each summary run sends an email, including a manual run or a scheduler retry. The saved row is overwritten, so totals never double.
 - The account allows only 10 concurrent Lambda runs. The notifier is capped at 3.
 - Cognito's built-in email sender is limited to about 50 messages a day. Create demo users with `scripts/create-test-users.sh`.
-- Phase D: raise `THROTTLE_RATE` and `THROTTLE_BURST` for the 100 user load test.
+- D1 load test: not met as written. 100 users stay on 1 task; `menu` reached 4 and `order` 3 under heavier load; p95 was 21 ms on the server and 856 ms from Bhutan for 100 users.
+- Open from D1: 502s under overload (check the Node keep-alive timeout), cache the menu, limit order history, add security headers, TLS only bucket policies and a read only root filesystem.
 - X-Ray: the sidecar can be turned on, but the services are not instrumented, so no traces would appear yet.
 - `cafe-alb` cannot be deleted alone (other stacks import from it). CLAUDE.md suggests doing so; use teardown or scale to 0 instead.
 
 - C2 (confirmed): tasks start with the table names injected from Parameter Store.
-- Open: the ECR scan reports 1 critical (zlib) and 4 high (openssl) findings in both images. A newer zlib is available in Alpine; decide whether to add a package upgrade to the Dockerfiles.
+- Fixed in D1: the image scan findings, by `apk upgrade` in both Dockerfiles.
 - The services are stopped from 22:00 to 07:00 Thimphu time, so no ordering works then. Check this before any demo.
 
 ## Progress log (add one line per session)
@@ -132,3 +133,4 @@ Validation cannot prove these. Check each at its layer:
 - 2026-11-29: Phase C4: added `scripts/check-drift.sh` (8 stacks in sync). Ran the daily summary twice: 14 orders, Nu 460, one DATE# row, alarm back to OK. 63 script tests pass. About $1.10 a day.
 - 2026-11-29: Phase C5: GitHub connection approved. This commit triggers the first full pipeline run.
 - 2026-11-29: Phase C5: deployed cafe-pipeline, connection approved. Push of ea4223d ran all stages successfully; both services moved to revision 2 and stayed healthy, frontend synced and invalidated. Smoke 10 of 10, browser 9 of 9, events 19 of 19. About $1.10 a day plus about $0.03 a push.
+- 2026-11-29: Phase D part 1: images have no scan findings, docs only pushes skip the pipeline, three load runs, security check 83 pass, 16 findings, 0 fail. About $1.06 spent since the first deployment (estimate).

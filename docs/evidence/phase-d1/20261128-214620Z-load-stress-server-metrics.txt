@@ -1,0 +1,52 @@
+Server side measurements, stress run, 200 users, 2026-11-28T23:15:34Z
+window 2026-11-28T22:01:00Z to 2026-11-28T22:14:00Z (UTC)
+API Gateway Latency ms           : p50 7.982699913097211  p95 106.10657418773658  p99 344.12596950746087
+API Gateway IntegrationLatency ms: p50 6.88735889432803  p95 104.55694002915426  p99 342.67083771419084
+ALB TargetResponseTime menu (s)     : p50 0.006876310056477035  p95 0.1625872424870812  p99 0.4711232063625164
+ALB TargetResponseTime order (s)     : p50 0.004740427382057173  p95 0.06155508836879412  p99 0.17043598067412483
+API requests 153834.0, 4xx 12.0, 5xx 4.0; target 5xx 0, ALB 5xx 4.0
+
+ECS CPU and memory per minute (%): minute | menu avg/max cpu | order avg/max cpu | menu mem | order mem
+04:01 | 11/31 | 4/11 | 17 | 18
+04:02 | 95/97 | 79/88 | 20 | 21
+04:03 | 70/85 | 67/76 | 22 | 22
+04:04 | 61/99 | 57/93 | 22 | 23
+04:05 | 49/80 | 41/54 | 22 | 23
+04:06 | 58/68 | 64/68 | 22 | 23
+04:07 | 49/59 | 58/70 | 22 | 23
+04:08 | 41/78 | 40/59 | 13 | 15
+04:09 | 45/54 | 45/53 | 18 | 20
+04:10 | 39/45 | 44/51 | 18 | 20
+04:11 | 33/49 | 42/58 | 18 | 20
+04:12 | 39/55 | 42/59 | 18 | 20
+04:13 | 25/45 | 33/54 | 17 | 20
+
+Lambda during the window:
+  cafe-notifier invocations 13416.0 errors 0.0 throttles 0.0
+  cafe-ws-connect invocations 0 errors 0 throttles 0
+  cafe-signup invocations 30.0 errors 0.0 throttles 0.0
+dead letter queue messages now: 0
+scaling activities:
+  menu 04:07:40 Setting desired count to 2. (Successful)
+  menu 04:31:40 Setting desired count to 1. (Successful)
+  menu 04:43:40 Setting desired count to 2. (Successful)
+  menu 04:46:40 Setting desired count to 4. (Successful)
+  menu 05:08:40 Setting desired count to 3. (Successful)
+  menu 05:11:40 Setting desired count to 2. (Successful)
+  menu 05:14:40 Setting desired count to 1. (Successful)
+  order 04:07:45 Setting desired count to 2. (Successful)
+  order 04:31:16 Setting desired count to 1. (Successful)
+  order 04:43:45 Setting desired count to 2. (Successful)
+  order 04:45:45 Setting desired count to 3. (Successful)
+  order 05:07:16 Setting desired count to 2. (Successful)
+  order 05:10:16 Setting desired count to 1. (Successful)
+
+healthy targets per minute (minute=count)
+  menu: 01=1 02=1 03=1 04=1 05=1 06=1 07=1 08=2 09=2 10=2 11=2 12=2 13=2
+  order: 01=1 02=1 03=1 04=1 05=1 06=1 07=1 08=2 09=2 10=2 11=2 12=2 13=2
+
+scaling activities, including scale in (local time, UTC+6)
+  menu 04:07:40 Setting desired count to 2. (Successful)
+  menu 04:31:40 Setting desired count to 1. (Successful)
+  order 04:07:45 Setting desired count to 2. (Successful)
+  order 04:31:16 Setting desired count to 1. (Successful)

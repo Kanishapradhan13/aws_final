@@ -1,0 +1,677 @@
+{
+ "summary": {
+  "started": "2026-11-28T22:01:30.837Z",
+  "settings": {
+   "USERS": 200,
+   "DURATION": 720,
+   "RAMP": 30,
+   "THINK_MIN": 0,
+   "THINK_MAX": 0.2,
+   "ORDER_CHANCE": 0.05
+  },
+  "signIns": {
+   "succeeded": 200,
+   "failedUsers": 3,
+   "p50": 596,
+   "p95": 989,
+   "retried": 0
+  },
+  "all": {
+   "requests": 155837,
+   "ok": 153264,
+   "throttled429": 0,
+   "conflict409": 12,
+   "server5xx": 4,
+   "network": 2557,
+   "other4xx": 0,
+   "p50": 717,
+   "p95": 1643,
+   "p99": 3293,
+   "max": 15354
+  },
+  "afterRamp": {
+   "requests": 151357,
+   "ok": 148784,
+   "throttled429": 0,
+   "conflict409": 12,
+   "server5xx": 4,
+   "network": 2557,
+   "other4xx": 0,
+   "p50": 725,
+   "p95": 1655,
+   "p99": 3328,
+   "max": 15354
+  },
+  "routes": {
+   "GET /menu": {
+    "requests": 71242,
+    "ok": 70067,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 3,
+    "network": 1172,
+    "other4xx": 0,
+    "p50": 719,
+    "p95": 1642,
+    "p99": 3255,
+    "max": 15354
+   },
+   "GET /orders/mine": {
+    "requests": 71149,
+    "ok": 70058,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 1,
+    "network": 1090,
+    "other4xx": 0,
+    "p50": 719,
+    "p95": 1652,
+    "p99": 3417,
+    "max": 15344
+   },
+   "PATCH /orders/{id}/status": {
+    "requests": 10072,
+    "ok": 9771,
+    "throttled429": 0,
+    "conflict409": 12,
+    "server5xx": 0,
+    "network": 289,
+    "other4xx": 0,
+    "p50": 691,
+    "p95": 1579,
+    "p99": 2914,
+    "max": 15261
+   },
+   "POST /orders": {
+    "requests": 3374,
+    "ok": 3368,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 0,
+    "network": 6,
+    "other4xx": 0,
+    "p50": 715,
+    "p95": 1625,
+    "p99": 2900,
+    "max": 15087
+   }
+  },
+  "every30s": [
+   {
+    "from": 0,
+    "perSecond": 149,
+    "p95": 760,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 30,
+    "perSecond": 315,
+    "p95": 971,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 60,
+    "perSecond": 292,
+    "p95": 1043,
+    "throttled429": 0,
+    "errors": 2
+   },
+   {
+    "from": 90,
+    "perSecond": 240,
+    "p95": 1722,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 120,
+    "perSecond": 227,
+    "p95": 1813,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 150,
+    "perSecond": 345,
+    "p95": 902,
+    "throttled429": 0,
+    "errors": 212
+   },
+   {
+    "from": 180,
+    "perSecond": 128,
+    "p95": 4623,
+    "throttled429": 0,
+    "errors": 2133
+   },
+   {
+    "from": 210,
+    "perSecond": 175,
+    "p95": 5635,
+    "throttled429": 0,
+    "errors": 212
+   },
+   {
+    "from": 240,
+    "perSecond": 171,
+    "p95": 1681,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 270,
+    "perSecond": 227,
+    "p95": 1081,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 300,
+    "perSecond": 154,
+    "p95": 1966,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 330,
+    "perSecond": 163,
+    "p95": 1829,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 360,
+    "perSecond": 196,
+    "p95": 1480,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 390,
+    "perSecond": 207,
+    "p95": 1635,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 420,
+    "perSecond": 214,
+    "p95": 1963,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 450,
+    "perSecond": 247,
+    "p95": 1357,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 480,
+    "perSecond": 208,
+    "p95": 1614,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 510,
+    "perSecond": 231,
+    "p95": 1175,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 540,
+    "perSecond": 231,
+    "p95": 1158,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 570,
+    "perSecond": 187,
+    "p95": 2153,
+    "throttled429": 0,
+    "errors": 1
+   },
+   {
+    "from": 600,
+    "perSecond": 219,
+    "p95": 2210,
+    "throttled429": 0,
+    "errors": 1
+   },
+   {
+    "from": 630,
+    "perSecond": 180,
+    "p95": 2808,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 660,
+    "perSecond": 236,
+    "p95": 1464,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 690,
+    "perSecond": 252,
+    "p95": 1105,
+    "throttled429": 0,
+    "errors": 0
+   }
+  ],
+  "orders": {
+   "placed": 3368,
+   "collected": 3368
+  },
+  "peakTasks": {
+   "menu": 2,
+   "order": 2
+  },
+  "errorRatePercent": 1.643
+ },
+ "timeline": [
+  {
+   "at": "2026-11-28T22:01:35.511Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:02:11.740Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:02:28.398Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:02:45.882Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:03:04.509Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:03:21.845Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:03:40.202Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:03:58.208Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:04:15.476Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:05:02.041Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:05:18.977Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:05:39.382Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:05:58.949Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:06:18.625Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:06:37.608Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:06:58.178Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:07:17.192Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:07:36.458Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:08:01.576Z",
+   "menu": {
+    "desired": 2,
+    "running": 1
+   },
+   "order": {
+    "desired": 2,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:08:22.804Z",
+   "menu": {
+    "desired": 2,
+    "running": 1
+   },
+   "order": {
+    "desired": 2,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T22:08:45.275Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:09:03.743Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:09:22.060Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:09:40.579Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:10:00.575Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:10:19.020Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:10:37.268Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:10:55.562Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:11:16.015Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:11:34.153Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:11:51.678Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:12:11.803Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:12:31.030Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:12:48.837Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:13:07.576Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  },
+  {
+   "at": "2026-11-28T22:13:26.273Z",
+   "menu": {
+    "desired": 2,
+    "running": 2
+   },
+   "order": {
+    "desired": 2,
+    "running": 2
+   }
+  }
+ ]
+}

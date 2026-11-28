@@ -1,0 +1,3 @@
+Network share of latency, measured from the load generator, 2026-11-28T21:46:45Z
+static-file (sent with no-cache, so CloudFront rechecks S3 in us-east-1): request time on an open connection, 30 samples: median 685 ms, p95 759 ms
+API request refused with 401, no app work (CloudFront to us-east-1 and back): request time on an open connection, 30 samples: median 289 ms, p95 691 ms

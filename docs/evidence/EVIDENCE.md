@@ -74,3 +74,23 @@
 | phase-c5/20261128-205450Z-frontend-synced-and-invalidated.txt | Site objects updated, invalidation of /* completed, served files match the commit | Layer 5: frontend through the pipeline |
 | phase-c5/20261128-205450Z-live-site-and-smoke-after-deploy.txt | Smoke, browser and WebSocket checks pass after the deployment | Deployment did not break the app |
 | phase-c5/20261128-205450Z-alarms-and-drift-after-deploy.txt | All 6 alarms OK; expected task definition drift | Layer 5 checkpoint: 6 alarms exist |
+| phase-d1/20261128-214620Z-cost-estimate-since-first-deployment.txt | Estimated spend from recorded usage | Cost control |
+| phase-d1/20261128-214620Z-ecr-scan-before-and-after.txt | Findings before, none after apk upgrade; tasks run the new images | D1: image vulnerabilities fixed |
+| phase-d1/20261128-214620Z-load-network-baseline.txt | Latency that is network alone, from the load generator | Load test: context |
+| phase-d1/20261128-214620Z-load-realistic-100-users.txt | 100 users, 5 minutes: 7,252 requests, 0 errors, 0 429 | Phase D: load test with 100 users |
+| phase-d1/20261128-214620Z-load-realistic-raw.json | Raw results and task count timeline, realistic run | Phase D: load test data |
+| phase-d1/20261128-214620Z-load-realistic-server-metrics.txt | Server p95 21 ms and CPU for the realistic run | Phase D: p95 under 500 ms |
+| phase-d1/20261128-214620Z-load-scale-500-browsing-users.txt | Menu service scaled from 1 to 4 tasks, order to 3 | Phase D: ECS scaling 1 to 4 |
+| phase-d1/20261128-214620Z-load-scale-in.txt | Services back to 1 task after the stress run | Phase D: scale in |
+| phase-d1/20261128-214620Z-load-scale-raw.json | Raw results of the scaling run | Phase D: load test data |
+| phase-d1/20261128-214620Z-load-scale-server-metrics.txt | p95 615 ms before and 12 ms after scaling; 502s and alarms | Phase D: p95 and errors under overload |
+| phase-d1/20261128-214620Z-load-scale-test-scale-in.txt | Services back to 1 task | Phase D: scale in |
+| phase-d1/20261128-214620Z-load-scale-test-throttle-changed-and-restored.txt | Throttle raised for the scaling run and restored to 50/100 | Load test: settings restored |
+| phase-d1/20261128-214620Z-load-scale-test-users-deleted.txt | Test users removed | Clean up |
+| phase-d1/20261128-214620Z-load-stress-200-users.txt | 200 user stress run, scaled to 2 tasks | Phase D: scaling |
+| phase-d1/20261128-214620Z-load-stress-raw.json | Raw results of the stress run | Phase D: load test data |
+| phase-d1/20261128-214620Z-load-stress-server-metrics.txt | Server metrics and scaling activity, stress run | Phase D: scaling |
+| phase-d1/20261128-214620Z-load-stress-throttle-changed-and-restored.txt | Throttle raised for the stress run and restored | Load test: settings restored |
+| phase-d1/20261128-214620Z-load-test-users-deleted.txt | Test users removed | Clean up |
+| phase-d1/20261128-214620Z-pipeline-run-and-trigger-filter.txt | The batched push and the script fix deployed; trigger excludes docs/** | D1: pipeline |
+| phase-d1/20261128-214620Z-security-check.txt | 83 pass, 16 findings, 0 fail across network, S3, IAM, encryption, audit and secrets | Phase D: security check |

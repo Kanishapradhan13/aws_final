@@ -1,0 +1,19 @@
+Estimated spend from 2026-11-28 18:35 to 2026-11-28 23:36 UTC, us-east-1 list prices, free tiers ignored
+
+Load balancer hours              4.8 h x $0.0225                                            $  0.1079
+Load balancer capacity units     1.73 LCU-hours x $0.008                                    $  0.0138
+Fargate ARM tasks                12.4 task-hours x $0.009875                                $  0.1223
+Public IPv4 addresses            12.4 address-hours x $0.005                                $  0.0619
+CodeBuild ARM small              8 builds, 8 minutes x $0.0034                              $  0.0272
+CodePipeline action minutes      42 x $0.002 (before any free allowance)                    $  0.0840
+HTTP API requests                459,528 x $1.00 per million                                $  0.4595
+DynamoDB reads                   587,582 units x $0.125 per million                         $  0.0734
+DynamoDB writes                  53,466 units x $0.625 per million                          $  0.0334
+Log ingestion                    0.124 GB x $0.50                                           $  0.0619
+Lambda requests                  16,743 x $0.20 per million (duration not counted)          $  0.0033
+Alarms                           16 alarm metrics x $0.10 a month, pro rata                 $  0.0105
+TOTAL                                                                                       $    1.06
+
+Not counted: S3, ECR, SQS, Pipes, SNS, CloudFront, Cognito, CloudTrail storage and data transfer (small or within free allowances).
+cafe-cap actual 3.292 forecast none updated 2026-11-29T03:26:09.473000+06:00
+cafe-warning actual 3.292 forecast none updated 2026-11-29T03:23:31.572000+06:00

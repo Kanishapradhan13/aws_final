@@ -1,0 +1,392 @@
+{
+ "summary": {
+  "started": "2026-11-28T21:49:09.233Z",
+  "settings": {
+   "USERS": 100,
+   "DURATION": 300,
+   "RAMP": 30,
+   "THINK_MIN": 3,
+   "THINK_MAX": 7,
+   "ORDER_CHANCE": 0.3
+  },
+  "signIns": {
+   "succeeded": 100,
+   "failedUsers": 0,
+   "p50": 580,
+   "p95": 1255,
+   "retried": 0
+  },
+  "all": {
+   "requests": 7252,
+   "ok": 7252,
+   "throttled429": 0,
+   "conflict409": 0,
+   "server5xx": 0,
+   "network": 0,
+   "other4xx": 0,
+   "p50": 313,
+   "p95": 856,
+   "p99": 1401,
+   "max": 2349
+  },
+  "afterRamp": {
+   "requests": 6965,
+   "ok": 6965,
+   "throttled429": 0,
+   "conflict409": 0,
+   "server5xx": 0,
+   "network": 0,
+   "other4xx": 0,
+   "p50": 312,
+   "p95": 847,
+   "p99": 1425,
+   "max": 2349
+  },
+  "routes": {
+   "GET /menu": {
+    "requests": 2304,
+    "ok": 2304,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 0,
+    "network": 0,
+    "other4xx": 0,
+    "p50": 315,
+    "p95": 867,
+    "p99": 1490,
+    "max": 2154
+   },
+   "GET /orders/mine": {
+    "requests": 2244,
+    "ok": 2244,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 0,
+    "network": 0,
+    "other4xx": 0,
+    "p50": 311,
+    "p95": 843,
+    "p99": 1328,
+    "max": 2349
+   },
+   "PATCH /orders/{id}/status": {
+    "requests": 2003,
+    "ok": 2003,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 0,
+    "network": 0,
+    "other4xx": 0,
+    "p50": 310,
+    "p95": 797,
+    "p99": 1310,
+    "max": 2228
+   },
+   "POST /orders": {
+    "requests": 701,
+    "ok": 701,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 0,
+    "network": 0,
+    "other4xx": 0,
+    "p50": 318,
+    "p95": 963,
+    "p99": 1406,
+    "max": 2029
+   }
+  },
+  "every30s": [
+   {
+    "from": 0,
+    "perSecond": 10,
+    "p95": 931,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 30,
+    "perSecond": 25,
+    "p95": 1268,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 60,
+    "perSecond": 25,
+    "p95": 1605,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 90,
+    "perSecond": 26,
+    "p95": 681,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 120,
+    "perSecond": 25,
+    "p95": 667,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 150,
+    "perSecond": 27,
+    "p95": 657,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 180,
+    "perSecond": 26,
+    "p95": 660,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 210,
+    "perSecond": 27,
+    "p95": 662,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 240,
+    "perSecond": 27,
+    "p95": 683,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 270,
+    "perSecond": 26,
+    "p95": 809,
+    "throttled429": 0,
+    "errors": 0
+   }
+  ],
+  "orders": {
+   "placed": 701,
+   "collected": 701
+  },
+  "peakTasks": {
+   "menu": 1,
+   "order": 1
+  },
+  "errorRatePercent": 0
+ },
+ "timeline": [
+  {
+   "at": "2026-11-28T21:49:14.140Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:49:31.637Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:49:50.298Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:50:07.142Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:50:24.181Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:50:41.176Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:50:57.806Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:51:14.499Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:51:31.189Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:51:47.997Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:52:04.785Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:52:21.513Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:52:38.199Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:52:54.843Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:53:11.483Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:53:28.232Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:53:44.958Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:54:01.787Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-28T21:54:18.498Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+Load test of https://d195usxgoze6we.cloudfront.net at 2026-11-28T22:37:09.887Z
+500 students (25 accounts) and 3 staff, 840 s, ramp 45 s, think 0 to 0.3 s, order chance 0
+22:37:15  menu desired 1 running 1   order desired 1 running 1   requests so far 0
+22:37:31  menu desired 1 running 1   order desired 1 running 1   requests so far 3467
+22:37:50  menu desired 1 running 1   order desired 1 running 1   requests so far 9767
+22:38:08  menu desired 1 running 1   order desired 1 running 1   requests so far 16348
+22:38:26  menu desired 1 running 1   order desired 1 running 1   requests so far 23290
+22:38:46  menu desired 1 running 1   order desired 1 running 1   requests so far 30387
+22:39:04  menu desired 1 running 1   order desired 1 running 1   requests so far 37611
+22:39:31  menu desired 1 running 1   order desired 1 running 1   requests so far 47132
+22:39:53  menu desired 1 running 1   order desired 1 running 1   requests so far 54439
+22:40:11  menu desired 1 running 1   order desired 1 running 1   requests so far 61900
+22:40:48  menu desired 1 running 1   order desired 1 running 1   requests so far 75414
+22:41:07  menu desired 1 running 1   order desired 1 running 1   requests so far 82344
+22:41:24  menu desired 1 running 1   order desired 1 running 1   requests so far 89292
+22:41:44  menu desired 1 running 1   order desired 1 running 1   requests so far 96242
+22:42:10  menu desired 1 running 1   order desired 1 running 1   requests so far 106090
+22:42:30  menu desired 1 running 1   order desired 1 running 1   requests so far 112045
+22:42:48  menu desired 1 running 1   order desired 1 running 1   requests so far 119229
+22:43:06  menu desired 1 running 1   order desired 1 running 1   requests so far 125979
+22:43:25  menu desired 1 running 1   order desired 1 running 1   requests so far 131983
+22:43:43  menu desired 2 running 1   order desired 1 running 1   requests so far 138966
+22:44:01  menu desired 2 running 1   order desired 2 running 1   requests so far 146365
+22:44:25  menu desired 2 running 1   order desired 2 running 2   requests so far 153921
+22:44:47  menu desired 2 running 2   order desired 2 running 2   requests so far 162160
+22:45:08  menu desired 2 running 2   order desired 2 running 2   requests so far 169648
+22:45:29  menu desired 2 running 2   order desired 2 running 2   requests so far 177337
+22:45:55  menu desired 2 running 2   order desired 3 running 2   requests so far 185718
+22:46:16  menu desired 2 running 2   order desired 3 running 2   requests so far 190247
+22:46:35  menu desired 2 running 2   order desired 3 running 3   requests so far 197556
+22:46:56  menu desired 4 running 2   order desired 3 running 3   requests so far 205666
+22:47:16  menu desired 4 running 2   order desired 3 running 3   requests so far 213423
+22:47:38  menu desired 4 running 4   order desired 3 running 3   requests so far 221146
+22:47:58  menu desired 4 running 4   order desired 3 running 3   requests so far 228580
+22:48:25  menu desired 4 running 4   order desired 3 running 3   requests so far 238520
+22:48:44  menu desired 4 running 4   order desired 3 running 3   requests so far 246328
+22:49:22  menu desired 4 running 4   order desired 3 running 3   requests so far 255370
+22:49:48  menu desired 4 running 4   order desired 3 running 3   requests so far 266390
+22:50:10  menu desired 4 running 4   order desired 3 running 3   requests so far 274342
+22:50:31  menu desired 4 running 4   order desired 3 running 3   requests so far 281163
+22:50:51  menu desired 4 running 4   order desired 3 running 3   requests so far 289146
+22:51:11  menu desired 4 running 4   order desired 3 running 3   requests so far 296000
+
+== Results (milliseconds, measured on this machine)
+┌──────────────────┬──────────┬────────┬──────────────┬─────────────┬───────────┬─────────┬──────────┬──────┬──────┬──────┬───────┐
+│ (index)          │ requests │ ok     │ throttled429 │ conflict409 │ server5xx │ network │ other4xx │ p50  │ p95  │ p99  │ max   │
+├──────────────────┼──────────┼────────┼──────────────┼─────────────┼───────────┼─────────┼──────────┼──────┼──────┼──────┼───────┤
+│ all requests     │ 296012   │ 295777 │ 0            │ 0           │ 102       │ 133     │ 0        │ 1089 │ 2362 │ 4779 │ 15019 │
+│ after ramp-up    │ 284631   │ 284397 │ 0            │ 0           │ 101       │ 133     │ 0        │ 1097 │ 2389 │ 4797 │ 15019 │
+│ GET /menu        │ 148132   │ 147918 │ 0            │ 0           │ 97        │ 117     │ 0        │ 1151 │ 2612 │ 5820 │ 15019 │
+│ GET /orders/mine │ 147880   │ 147859 │ 0            │ 0           │ 5         │ 16      │ 0        │ 1019 │ 2055 │ 3483 │ 15006 │
+└──────────────────┴──────────┴────────┴──────────────┴─────────────┴───────────┴─────────┴──────────┴──────┴──────┴──────┴───────┘
+== Every 30 seconds
+┌─────────┬──────┬───────────┬──────┬──────────────┬────────┐
+│ (index) │ from │ perSecond │ p95  │ throttled429 │ errors │
+├─────────┼──────┼───────────┼──────┼──────────────┼────────┤
+│ 0       │ 0    │ 209       │ 890  │ 0            │ 0      │
+│ 1       │ 30   │ 369       │ 2226 │ 0            │ 15     │
+│ 2       │ 60   │ 373       │ 1643 │ 0            │ 22     │
+│ 3       │ 90   │ 390       │ 1561 │ 0            │ 1      │
+│ 4       │ 120  │ 351       │ 2611 │ 0            │ 1      │
+│ 5       │ 150  │ 365       │ 1962 │ 0            │ 0      │
+│ 6       │ 180  │ 373       │ 2200 │ 0            │ 11     │
+│ 7       │ 210  │ 359       │ 1727 │ 0            │ 12     │
+│ 8       │ 240  │ 382       │ 1855 │ 0            │ 97     │
+│ 9       │ 270  │ 374       │ 2433 │ 0            │ 10     │
+│ 10      │ 300  │ 328       │ 3032 │ 0            │ 5      │
+│ 11      │ 330  │ 390       │ 2410 │ 0            │ 9      │
+│ 12      │ 360  │ 339       │ 2710 │ 0            │ 2      │
+│ 13      │ 390  │ 393       │ 1961 │ 0            │ 4      │
+│ 14      │ 420  │ 337       │ 2300 │ 0            │ 4      │
+│ 15      │ 450  │ 350       │ 2472 │ 0            │ 0      │
+│ 16      │ 480  │ 381       │ 1406 │ 0            │ 0      │
+│ 17      │ 510  │ 224       │ 5322 │ 0            │ 22     │
+│ 18      │ 540  │ 378       │ 1587 │ 0            │ 1      │
+│ 19      │ 570  │ 376       │ 1459 │ 0            │ 0      │
+│ 20      │ 600  │ 371       │ 1410 │ 0            │ 1      │
+│ 21      │ 630  │ 366       │ 1585 │ 0            │ 1      │
+│ 22      │ 660  │ 388       │ 1515 │ 0            │ 0      │
+│ 23      │ 690  │ 272       │ 4102 │ 0            │ 13     │
+│ 24      │ 720  │ 314       │ 2788 │ 0            │ 4      │
+│ 25      │ 750  │ 403       │ 1986 │ 0            │ 0      │
+│ 26      │ 780  │ 366       │ 2571 │ 0            │ 0      │
+│ 27      │ 810  │ 346       │ 1669 │ 0            │ 0      │
+└─────────┴──────┴───────────┴──────┴──────────────┴────────┘
+sign-ins: {"succeeded":25,"failedUsers":0,"p50":718,"p95":1447,"retried":0}
+orders: placed 0, taken to Collected 0
+error rate (5xx, network and unexpected 4xx): 0.079%
+429 throttled: 0 of 296012
+409 refused by the 3 open order rule or a repeated step: 0
+most tasks running: menu 4, order 3

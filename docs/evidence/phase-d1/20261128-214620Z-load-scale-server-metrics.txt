@@ -1,0 +1,77 @@
+Server side measurements, scaling run, 500 browsing users, 2026-11-28T23:16:34Z
+window 2026-11-28T22:37:00Z to 2026-11-28T22:52:00Z (UTC)
+API Gateway Latency ms           : p50 7.736828582723409  p95 529.9484519207216  p99 1039.9446117686857
+API Gateway IntegrationLatency ms: p50 6.071550561026128  p95 528.4410791344116  p99 1038.6174473111794
+ALB TargetResponseTime menu (s)     : p50 0.012191111526959123  p95 0.6824260376484789  p99 3.6096212262282212
+ALB TargetResponseTime order (s)     : p50 0.003590201235016242  p95 0.028548358544129675  p99 0.10045136367468362
+API requests 296054.0, 4xx 0.0, 5xx 104.0; target 5xx 0, ALB 5xx 103.0
+
+ECS CPU and memory per minute (%): minute | menu avg/max cpu | order avg/max cpu | menu mem | order mem
+04:37 | 49/97 | 47/76 | 21 | 13
+04:38 | 98/100 | 82/86 | 23 | 20
+04:39 | 98/100 | 68/77 | 23 | 20
+04:40 | 98/100 | 72/86 | 23 | 20
+04:41 | 98/100 | 72/74 | 23 | 20
+04:42 | 95/100 | 70/81 | 23 | 20
+04:43 | 91/100 | 71/76 | 23 | 20
+04:44 | 61/100 | 39/50 | 15 | 15
+04:45 | 69/81 | 42/51 | 19 | 20
+04:46 | 57/78 | 34/64 | 18 | 16
+04:47 | 37/69 | 35/50 | 12 | 19
+04:48 | 34/39 | 40/51 | 17 | 18
+04:49 | 29/44 | 34/59 | 17 | 19
+04:50 | 32/41 | 33/46 | 17 | 19
+04:51 | 11/35 | 8/29 | 17 | 19
+
+Lambda during the window:
+  cafe-notifier invocations 0 errors 0 throttles 0
+  cafe-ws-connect invocations 0 errors 0 throttles 0
+  cafe-signup invocations 4.0 errors 0.0 throttles 0.0
+dead letter queue messages now: 0
+scaling activities:
+  menu 04:07:40 Setting desired count to 2. (Successful)
+  menu 04:31:40 Setting desired count to 1. (Successful)
+  menu 04:43:40 Setting desired count to 2. (Successful)
+  menu 04:46:40 Setting desired count to 4. (Successful)
+  menu 05:08:40 Setting desired count to 3. (Successful)
+  menu 05:11:40 Setting desired count to 2. (Successful)
+  menu 05:14:40 Setting desired count to 1. (Successful)
+  order 04:07:45 Setting desired count to 2. (Successful)
+  order 04:31:16 Setting desired count to 1. (Successful)
+  order 04:43:45 Setting desired count to 2. (Successful)
+  order 04:45:45 Setting desired count to 3. (Successful)
+  order 05:07:16 Setting desired count to 2. (Successful)
+  order 05:10:16 Setting desired count to 1. (Successful)
+
+healthy targets per minute (minute=count)
+  menu: 37=1 38=1 39=1 40=1 41=1 42=1 43=1 44=2 45=2 46=2 47=4 48=4 49=4 50=4 51=4
+  order: 37=1 38=1 39=1 40=1 41=1 42=1 43=1 44=2 45=2 46=3 47=3 48=3 49=3 50=3 51=3
+
+scaling activities, including scale in (local time, UTC+6)
+  menu 04:43:40 Setting desired count to 2. (Successful)
+  menu 04:46:40 Setting desired count to 4. (Successful)
+  menu 05:08:40 Setting desired count to 3. (Successful)
+  menu 05:11:40 Setting desired count to 2. (Successful)
+  menu 05:14:40 Setting desired count to 1. (Successful)
+  order 04:43:45 Setting desired count to 2. (Successful)
+  order 04:45:45 Setting desired count to 3. (Successful)
+  order 05:07:16 Setting desired count to 2. (Successful)
+  order 05:10:16 Setting desired count to 1. (Successful)
+
+== the same run split at the moment menu reached 4 healthy tasks (22:47 UTC)
+before-4-tasks (2026-11-28T22:38:00Z to 2026-11-28T22:47:00Z):
+  API Gateway latency ms: p50 9 p95 615 p99 1986
+  requests 194098, 5xx 91
+with-4-tasks (2026-11-28T22:47:00Z to 2026-11-28T22:51:00Z):
+  API Gateway latency ms: p50 7 p95 12 p99 60
+  requests 85203, 5xx 2
+load balancer 5xx by code over the run:
+  500: 0
+  502: 102.0
+  503: 0
+  504: 1.0
+alarms during the run (local time):
+  04:38:54 cafe-api-5xx: Alarm updated from OK to ALARM
+  04:50:54 cafe-api-5xx: Alarm updated from ALARM to OK
+  04:41:33 cafe-api-latency-p95: Alarm updated from OK to ALARM
+  04:46:33 cafe-api-latency-p95: Alarm updated from ALARM to OK

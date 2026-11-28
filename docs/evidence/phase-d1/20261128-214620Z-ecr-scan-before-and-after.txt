@@ -1,0 +1,41 @@
+ECR scan results after apk upgrade, 2026-11-28T21:46:28Z, commit b5980b402b18b21f90f2bbcfda72e5703d542368
+
+== package upgrade lines in the build log
+#7 [3/7] RUN apk upgrade --no-cache
+#7 0.708 (1/3) Upgrading libcrypto3 (3.5.9-r0 -> 3.5.9-r1)
+#7 0.737 (2/3) Upgrading libssl3 (3.5.9-r0 -> 3.5.9-r1)
+#7 0.745 (3/3) Upgrading zlib (1.3.2-r1 -> 1.4-r0)
+#7 0.749 OK: 11.1 MiB in 19 packages
+#7 [3/6] RUN apk upgrade --no-cache
+
+== cafe-menu-service
+-- before (commit 6465543, the first image)
+{"HIGH":4,"MEDIUM":1,"CRITICAL":1}
+  MEDIUM	CVE-2026-88822	3.5.9-r0 openssl
+  HIGH	CVE-2026-95691	3.5.9-r0 openssl
+  HIGH	CVE-2026-95692	3.5.9-r0 openssl
+  CRITICAL	CVE-2026-4738	1.3.2-r1 zlib
+  HIGH	CVE-2026-88823	3.5.9-r0 openssl
+  HIGH	CVE-2026-107496	3.5.9-r0 openssl
+-- after (new image b5980b402b18b21f90f2bbcfda72e5703d542368)
+scan status COMPLETE, completed 2026-11-29T03:42:33+06:00
+counts {}
+
+== cafe-order-service
+-- before (commit 6465543, the first image)
+{"HIGH":4,"MEDIUM":1,"CRITICAL":1}
+  HIGH	CVE-2026-95692	3.5.9-r0 openssl
+  HIGH	CVE-2026-88823	3.5.9-r0 openssl
+  MEDIUM	CVE-2026-88822	3.5.9-r0 openssl
+  CRITICAL	CVE-2026-4738	1.3.2-r1 zlib
+  HIGH	CVE-2026-95691	3.5.9-r0 openssl
+  HIGH	CVE-2026-107496	3.5.9-r0 openssl
+-- after (new image b5980b402b18b21f90f2bbcfda72e5703d542368)
+scan status COMPLETE, completed 2026-11-29T03:42:39+06:00
+counts {}
+
+== running tasks use the new image
+cafe-menu-service	1	1	cafe-menu:4	COMPLETED
+cafe-order-service	1	1	cafe-order:4	COMPLETED
+menu image tag b5980b402b18b21f90f2bbcfda72e5703d542368
+order image tag b5980b402b18b21f90f2bbcfda72e5703d542368

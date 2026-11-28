@@ -1,0 +1,20 @@
+Pipeline run for the batched push and the docs filter, 2026-11-28T21:46:42Z
+b5980b4 Add load test and security check scripts
+5dc6172 Add an edge only deploy command
+7f6c0c1 Skip pipeline runs for changes that only touch docs
+393e2de Upgrade OS packages when building the service images
+Source	GitHub	Succeeded
+Build	TestBuildPush	Succeeded
+Deploy	MenuService	Succeeded
+Deploy	OrderService	Succeeded
+Deploy	Frontend	Succeeded
+03:39:03  cafe-pipeline is UPDATE_COMPLETE
+[{"providerType":"CodeStarSourceConnection","gitConfiguration":{"sourceActionName":"GitHub","push":[{"branches":{"includes":["main"]},"filePaths":{"excludes":["docs/**"]}}]}}]
+Pipeline run for the script fixes, 2026-11-28T23:38:48Z, commit e5cb749d70d5e0229ee70d78b1b156d34f8f8ed1
+Source	GitHub	Succeeded
+Build	TestBuildPush	Succeeded
+Deploy	MenuService	Succeeded
+Deploy	OrderService	Succeeded
+Deploy	Frontend	Succeeded
+cafe-menu-service	1	1	cafe-menu:5
+cafe-order-service	1	1	cafe-order:5

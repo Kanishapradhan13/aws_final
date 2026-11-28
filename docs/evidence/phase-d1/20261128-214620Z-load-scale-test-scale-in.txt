@@ -1,0 +1,7 @@
+22:52:34  menu desired 4 running 4   order desired 3 running 3
+23:07:33  menu desired 4 running 4   order desired 2 running 2
+23:09:09  menu desired 3 running 3   order desired 2 running 2
+23:10:47  menu desired 3 running 3   order desired 1 running 1
+23:11:51  menu desired 2 running 2   order desired 1 running 1
+23:15:04  menu desired 1 running 1   order desired 1 running 1
+23:15:04  both services are back at 1 task

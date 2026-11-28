@@ -1,0 +1,22 @@
+Server side measurements for the realistic run, 2026-11-28T21:55:55Z
+window 2026-11-28T21:49:00Z to 2026-11-28T21:55:00Z (UTC)
+API Gateway Latency ms           : p50 9.459032729411753  p95 21.368067659092162  p99 54.1946153690109
+API Gateway IntegrationLatency ms: p50 7.203035413598733  p95 17.637121591323986  p99 27.555829443740816
+ALB TargetResponseTime menu (s)     : p50 0.006854875837655885  p95 0.010714000760201152  p99 0.022080893467646828
+ALB TargetResponseTime order (s)     : p50 0.0050398346641387405  p95 0.016972732495115814  p99 0.0258913663547296
+API requests 7374.0, 4xx 0.0, 5xx 0.0; target 5xx 0, ALB 5xx 0
+
+ECS CPU and memory per minute (%): minute | menu avg/max cpu | order avg/max cpu | menu mem | order mem
+03:49 | 7/13 | 6/15 | 5 | 6
+03:50 | 10/11 | 18/19 | 8 | 12
+03:51 | 9/11 | 16/18 | 11 | 17
+03:52 | 8/9 | 17/19 | 12 | 18
+03:53 | 9/10 | 17/18 | 15 | 18
+03:54 | 3/8 | 7/16 | 17 | 18
+
+Lambda during the window:
+  cafe-notifier invocations 2804.0 errors 0.0 throttles 0.0
+  cafe-ws-connect invocations 0 errors 0 throttles 0
+  cafe-signup invocations 7.0 errors 0.0 throttles 0.0
+dead letter queue messages now: 0
+scaling activities:
