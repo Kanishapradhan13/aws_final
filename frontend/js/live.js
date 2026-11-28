@@ -9,7 +9,9 @@ export function createLiveUpdates({ wsUrl, getToken, onMessage, poll, onState, p
   let pollTimer = null;
   let retryTimer = null;
   let attempts = 0;
-  let polling = false;
+  // The id of the running poll loop, or null. Old loops see a different id and end.
+  let loop = null;
+  let loops = 0;
   let stopped = false;
 
   async function pollOnce() {
@@ -20,20 +22,20 @@ export function createLiveUpdates({ wsUrl, getToken, onMessage, poll, onState, p
     }
   }
 
-  async function pollLoop() {
+  async function pollLoop(id) {
     await pollOnce();
-    if (polling && !stopped) pollTimer = setTimeout(pollLoop, pollIntervalMs);
+    if (loop === id) pollTimer = setTimeout(pollLoop, pollIntervalMs, id);
   }
 
   function startPolling() {
-    if (polling || stopped) return;
-    polling = true;
+    if (loop !== null || stopped) return;
+    loop = ++loops;
     onState('polling');
-    pollLoop();
+    pollLoop(loop);
   }
 
   function stopPolling() {
-    polling = false;
+    loop = null;
     clearTimeout(pollTimer);
   }
 

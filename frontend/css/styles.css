@@ -75,6 +75,7 @@ label { display: grid; gap: .25rem; font-size: .9rem; color: var(--muted); }
 .column { background: #ece9e2; border-radius: .75rem; padding: .75rem; }
 .column .count { color: var(--muted); font-weight: 400; }
 .column .card { margin-bottom: .75rem; }
+.column .card button { margin-top: .75rem; }
 .column .card.fresh { border-color: #e0a100; box-shadow: 0 0 0 2px #e0a100; }
 .admin-item { display: grid; gap: .5rem; grid-template-columns: 1fr; padding: .75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 @media (min-width: 40rem) { .admin-item { grid-template-columns: 1fr auto; align-items: center; } }
