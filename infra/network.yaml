@@ -1,0 +1,172 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: cafe-network stack. VPC, two public subnets in two AZs and security groups. No NAT Gateway.
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    DeletionPolicy: Delete
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - {Key: Name, Value: cafe-vpc}
+        - {Key: Project, Value: cafe}
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    DeletionPolicy: Delete
+    Properties:
+      Tags:
+        - {Key: Name, Value: cafe-igw}
+        - {Key: Project, Value: cafe}
+
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    DeletionPolicy: Delete
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+
+  # Public subnets: they route to the Internet Gateway. Only Fargate tasks ask
+  # for a public IP; the internal ALB and VPC Link use private addresses.
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    DeletionPolicy: Delete
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: false
+      Tags:
+        - {Key: Name, Value: cafe-public-a}
+        - {Key: Project, Value: cafe}
+
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    DeletionPolicy: Delete
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: false
+      Tags:
+        - {Key: Name, Value: cafe-public-b}
+        - {Key: Project, Value: cafe}
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    DeletionPolicy: Delete
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - {Key: Name, Value: cafe-public-rt}
+        - {Key: Project, Value: cafe}
+
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DeletionPolicy: Delete
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  SubnetARoute:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    DeletionPolicy: Delete
+    Properties:
+      SubnetId: !Ref PublicSubnetA
+      RouteTableId: !Ref PublicRouteTable
+
+  SubnetBRoute:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    DeletionPolicy: Delete
+    Properties:
+      SubnetId: !Ref PublicSubnetB
+      RouteTableId: !Ref PublicRouteTable
+
+  # Security groups form a chain: VPC Link -> ALB (80) -> tasks (3000).
+  # Egress is declared inline (which removes the allow-all default) and ingress
+  # as separate resources, so the references do not form a cycle.
+  TaskSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    DeletionPolicy: Delete
+    Properties:
+      GroupName: cafe-task-sg
+      GroupDescription: Fargate tasks. Inbound only from the ALB.
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        # ECR, DynamoDB, CloudWatch Logs and X-Ray are all reached over HTTPS.
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS to AWS APIs}
+      Tags:
+        - {Key: Name, Value: cafe-task-sg}
+        - {Key: Project, Value: cafe}
+
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    DeletionPolicy: Delete
+    Properties:
+      GroupName: cafe-alb-sg
+      GroupDescription: Internal ALB. HTTP only from the API Gateway VPC Link.
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 3000, ToPort: 3000, DestinationSecurityGroupId: !Ref TaskSecurityGroup, Description: To the tasks}
+      Tags:
+        - {Key: Name, Value: cafe-alb-sg}
+        - {Key: Project, Value: cafe}
+
+  VpcLinkSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    DeletionPolicy: Delete
+    Properties:
+      GroupName: cafe-vpclink-sg
+      GroupDescription: API Gateway VPC Link. No inbound traffic.
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, DestinationSecurityGroupId: !Ref AlbSecurityGroup, Description: To the ALB}
+      Tags:
+        - {Key: Name, Value: cafe-vpclink-sg}
+        - {Key: Project, Value: cafe}
+
+  AlbIngressFromVpcLink:
+    Type: AWS::EC2::SecurityGroupIngress
+    DeletionPolicy: Delete
+    Properties:
+      GroupId: !Ref AlbSecurityGroup
+      IpProtocol: tcp
+      FromPort: 80
+      ToPort: 80
+      SourceSecurityGroupId: !Ref VpcLinkSecurityGroup
+      Description: HTTP from the VPC Link
+
+  TaskIngressFromAlb:
+    Type: AWS::EC2::SecurityGroupIngress
+    DeletionPolicy: Delete
+    Properties:
+      GroupId: !Ref TaskSecurityGroup
+      IpProtocol: tcp
+      FromPort: 3000
+      ToPort: 3000
+      SourceSecurityGroupId: !Ref AlbSecurityGroup
+      Description: App port from the ALB
+
+Outputs:
+  VpcId:
+    Value: !Ref Vpc
+    Export: {Name: cafe-vpc-id}
+  PublicSubnetAId:
+    Value: !Ref PublicSubnetA
+    Export: {Name: cafe-public-subnet-a}
+  PublicSubnetBId:
+    Value: !Ref PublicSubnetB
+    Export: {Name: cafe-public-subnet-b}
+  VpcLinkSecurityGroupId:
+    Value: !GetAtt VpcLinkSecurityGroup.GroupId
+    Export: {Name: cafe-vpclink-sg}
+  AlbSecurityGroupId:
+    Value: !GetAtt AlbSecurityGroup.GroupId
+    Export: {Name: cafe-alb-sg}
+  TaskSecurityGroupId:
+    Value: !GetAtt TaskSecurityGroup.GroupId
+    Export: {Name: cafe-task-sg}
