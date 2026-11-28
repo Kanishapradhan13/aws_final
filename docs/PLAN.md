@@ -30,7 +30,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 | B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Done: templates and scripts written and validated. Nothing deployed |
 | C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Deployed. 4 tables exist and a non-college sign-up is rejected. A college sign-up through Cognito is not yet tested (no users created) |
 | C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Done: checkpoint passed through CloudFront (curl and browser), 401, 403, 429 |
-| C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Not started |
+| C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Done: banner 825 ms in the browser, DLQ and alarm verified. Receipt of the alarm email still to be confirmed by a person |
 | C4 | Deploy layer 4 | Daily summary Lambda, Scheduler, SNS | Manual invoke sends the email and writes a row to `cafe-summaries` | Not started |
 | C5 | Deploy layer 5 | pipeline and monitoring | Push to main redeploys on its own. All 6 alarms exist. | Not started |
 | D | Prove and document | Load test, rebuild test, security check, evidence, README, technical docs, final diagram | 100 users scale ECS 1 to 4 tasks and 95% of requests under 500 ms. `teardown.sh` then `deploy.sh` rebuilds from code. | Not started |
@@ -95,8 +95,11 @@ Validation cannot prove these. Check each at its layer:
 - Still open from C1: complete one real college-email sign-up with the confirmation code, for example during C2.
 - C2 (confirmed): the first `cafe-compute` deployment with `DeployServices=false` works before `cafe-alb` exists.
 - C2 (confirmed): the default smoke settings produced 429s (151 of 600 requests).
-- C3: the message body EventBridge Pipes sends matches what the notifier parses, and the pipe and WebSocket IAM permissions are sufficient.
-- C3: the DLQ alarm is in `cafe-monitoring`. Run `scripts/deploy.sh monitoring` after layer 3 so the alarm email can arrive.
+- C3 (confirmed): the notifier parses the real Pipes message unchanged, and the pipe and WebSocket permissions work.
+- C3 (confirmed): `cafe-monitoring` is deployed and the subscription is confirmed.
+- A disabled queue trigger can keep delivering for about 30 seconds after Lambda reports `Disabled`.
+- Drift detection reports `DailySummarySchedule` as DELETED. This is a false positive for schedules outside the default group.
+- Test scripts that run on this machine need a longer Node connect timeout (round trip to us-east-1 is about 300 ms).
 - C5: the CodeBuild run and the ECS deploy action have every permission they need.
 - C5: `cafe-summary-missed` is in alarm until the summary has run once.
 - The account allows only 10 concurrent Lambda runs. The notifier is capped at 3.
@@ -123,3 +126,4 @@ Validation cannot prove these. Check each at its layer:
 - 2026-11-28: Added CloudTrail (monitoring) and SSM parameters injected into ECS tasks. All 10 templates validate, 50 script tests pass. Nothing deployed.
 - 2026-11-29: Phase C1: deployed cafe-network, cafe-data and cafe-auth with `deploy.sh layer1` (275 s, no failures). Verified tables, indexes, stream, TTL, groups, immutable email and rejection of a gmail sign-up. No users created. Standing cost about $0 a day.
 - 2026-11-29: Phase C2: `deploy.sh layer2` succeeded first time (739 s). Site https://d195usxgoze6we.cloudfront.net. Smoke 10 of 10 and browser check 7 of 7 pass, targets healthy, two test orders in cafe-orders. Test users cafe.student@example.com and cafe.staff@example.com. No application or template changes needed. About $1.05 a day.
+- 2026-11-29: Phase C3: deployed cafe-events and cafe-monitoring. Fixed the export lookup in common.sh (the account passed 100 exports). WebSocket auth, live pushes, 410 cleanup, orders with the notifier off, DLQ after 3 receives and the DLQ alarm all verified; state restored. 6 alarms, dashboard and CloudTrail exist. About $1.10 a day.

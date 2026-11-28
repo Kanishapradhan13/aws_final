@@ -1,0 +1,41 @@
+Layer 3 check "live" at 2026-11-28T20:00:14.516Z
+API https://d195usxgoze6we.cloudfront.net
+WebSocket wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod
+== Tokens that must be refused
+PASS  no token is rejected (HTTP 401)
+PASS  not a token is rejected (HTTP 403)
+PASS  ID token with an altered signature is rejected (HTTP 403)
+PASS  access token instead of ID token is rejected (HTTP 403)
+== Valid ID tokens connect
+PASS  student connects with a valid ID token
+PASS  staff connects with a valid ID token
+      cafe-connections: 2 row(s)
+        connectionId=giLYTQ4bsQAYKEjs1A== userId=84e83408… role=student expiresAt=1795903223 (in 7196 s)
+        connectionId=giLYT28KuQAYKEiX4A== userId=a4282498… role=staff expiresAt=1795903225 (in 7198 s)
+PASS  a student row is saved with role student
+PASS  a staff row is saved with role staff
+PASS  rows expire in about 2 hours
+== Order and status pushes (timed from sending the request)
+PASS  student places an order (201 A-003)
+      20:00:30.181 staff received order.created A-003 Placed
+PASS  staff receive order.created (2764 ms)
+PASS  staff move the order to Preparing (200)
+      20:00:33.037 staff received order.status A-003 Preparing
+      20:00:33.138 student received order.status A-003 Preparing
+PASS  student receives Preparing within 3 s (1441 ms)
+PASS  staff receive Preparing
+PASS  staff move the order to Ready (200)
+      20:00:36.082 staff received order.status A-003 Ready
+      20:00:36.082 student received order.status A-003 Ready
+PASS  student receives Ready within 3 s (1431 ms)
+PASS  staff receive Ready
+PASS  the student is not sent order.created
+      last message the student received:
+      {"type":"order.status","order":{"studentId":"84e83408-d071-7088-5e4b-30c4dc896592","createdAt":"2026-11-28T20:00:28.095Z","studentEmail":"cafe.student@example.com","orderId":"dd9d3d6d-96e5-4a10-8599-2eb9350b6fc6","totalNu":20,"pickupCode":"A-003","items":[{"itemId":"suja","qty":1,"name":"Suja (Butter Tea)","priceNu":20}],"orderDate":"2026-11-29","status":"Ready"}}
+      20:00:36.724 staff received order.status A-003 Collected
+      20:00:36.781 student received order.status A-003 Collected
+== Disconnect
+      cafe-connections after closing: 0 row(s)
+PASS  disconnect removes the rows
+
+Result: 19 passed, 0 failed

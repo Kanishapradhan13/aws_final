@@ -46,3 +46,14 @@
 | phase-c2/20261128-185901Z-orders-in-dynamodb.txt | The test orders and pickup counter in DynamoDB | Order stored in cafe-orders |
 | phase-c2/20261128-185901Z-ecr-image-scan.txt | Scan on push ran; lists 1 critical, 4 high and 1 medium finding per image | Security: image scanning |
 | phase-c2/20261128-185901Z-what-is-running.txt | Running resources after layer 2 | Cost control |
+| phase-c3/20261128-195828Z-stacks-events-and-monitoring-deployed.txt | Events and monitoring stacks deployed; pipe, event source, runtimes, no WebSocket logging, confirmed subscription; includes the failed first attempt | Layer 3: deployed from code |
+| phase-c3/20261128-195828Z-websocket-auth-and-status-pushes.txt | Bad tokens rejected, valid tokens connect, connection rows, student receives Preparing and Ready in about 1.4 s | Layer 3: WebSocket and live status |
+| phase-c3/20261128-195828Z-browser-ready-banner-over-websocket.txt | Browser: both pages live, Ready banner 825 ms after the staff click | Layer 3 checkpoint: banner under 2 s, live board |
+| phase-c3/20261128-195828Z-cloudfront-student-pickup-code.png | Order placed on the live site | Layer 3: browser order |
+| phase-c3/20261128-195828Z-cloudfront-staff-board-websocket.png | Staff board on the live site | Layer 3: live staff board |
+| phase-c3/20261128-195828Z-cloudfront-student-ready-by-websocket.png | Ready banner received over the WebSocket | Layer 3 checkpoint: banner |
+| phase-c3/20261128-195828Z-stale-connection-deleted-after-410.txt | Notifier deletes a gone connection after a 410 | Failure path: stale connection |
+| phase-c3/20261128-195828Z-order-201-while-notifier-off.txt | Orders return 201 with the notifier off, messages wait and are delivered after; real Pipes message body | Failure path: notify path broken |
+| phase-c3/20261128-195828Z-poison-message-to-dlq-and-alarm.txt | Poisoned message in the DLQ after 3 receives, alarm ALARM with email action, then cleared | Layer 3 checkpoint: DLQ and alarm |
+| phase-c3/20261128-195828Z-six-alarms-dashboard-and-trail.txt | 6 alarms, the dashboard, and CloudTrail logging to its bucket | Monitoring and audit |
+| phase-c3/20261128-195828Z-restored-and-running.txt | Everything restored after the tests; drift check and the false positive explained; running resources | Failure tests restored |

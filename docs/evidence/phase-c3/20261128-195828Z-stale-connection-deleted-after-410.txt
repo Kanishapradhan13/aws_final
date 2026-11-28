@@ -1,0 +1,14 @@
+Layer 3 check "stale" at 2026-11-28T20:02:03.797Z
+API https://d195usxgoze6we.cloudfront.net
+WebSocket wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod
+== Make a stale row: connect, close, then put the row back
+      stale row written: 1 row(s)
+        connectionId=giLY0c4dzQAYKEjpjA== userId=84e83408… role=student expiresAt=1795903329 (in 7193 s)
+PASS  the closed connection is back in the table
+== A status change makes the notifier try it
+      after the notifier ran: 0 row(s)
+PASS  the notifier deleted the gone connection
+      2026-11-28T20:02:20.076Z	076d3945-ee47-5c21-b943-5ac0dbcf1064	INFO	{"level":"info","service":"notifier","message":"removed gone connection","connectionId":"giLY0c4dzQAYKEjpjA=="}
+PASS  the notifier logged the removal
+
+Result: 3 passed, 0 failed

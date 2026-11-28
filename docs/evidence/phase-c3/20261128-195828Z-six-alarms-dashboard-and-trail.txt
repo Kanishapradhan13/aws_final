@@ -1,0 +1,46 @@
+Alarms, dashboard and audit trail, 20261128-195828Z
+
+$ alarms
+----------------------------------------------------------------
+|                        DescribeAlarms                        |
++---------+--------------------------+----------------+--------+
+| Actions |          Alarm           |  MissingData   | State  |
++---------+--------------------------+----------------+--------+
+|  1      |  cafe-api-5xx            |  notBreaching  |  OK    |
+|  1      |  cafe-api-latency-p95    |  notBreaching  |  OK    |
+|  1      |  cafe-dlq-messages       |  notBreaching  |  OK    |
+|  1      |  cafe-lambda-errors      |  notBreaching  |  OK    |
+|  1      |  cafe-summary-missed     |  breaching     |  ALARM |
+|  1      |  cafe-unhealthy-targets  |  notBreaching  |  OK    |
++---------+--------------------------+----------------+--------+
+cafe- alarms: 6
+
+$ dashboard
+cafe-dashboard
+Alarms
+API requests and errors
+API latency (ms)
+ECS CPU %
+Healthy tasks (ECS scaling)
+Notification queue
+Lambda invocations and errors
+
+$ trail
+[
+    {
+        "Name": "cafe-trail",
+        "MultiRegion": false,
+        "Validation": true,
+        "GlobalEvents": true,
+        "Bucket": "cafe-trail-logs-<account>-us-east-1"
+    }
+]
+{
+    "Logging": true,
+    "LatestDelivery": "2026-11-29T02:08:53.988000+06:00",
+    "Error": null
+}
+$ log bucket
+{"BlockPublicAcls":true,"IgnorePublicAcls":true,"BlockPublicPolicy":true,"RestrictPublicBuckets":true}
+{"SSEAlgorithm":"AES256"}
+expire-logs	Enabled	30

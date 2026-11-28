@@ -1,0 +1,61 @@
+02:08:51  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+02:08:55  redrive policy: {"deadLetterTargetArn":"arn:aws:sqs:us-east-1:<account>:cafe-notify-dlq.fifo","maxReceiveCount":3}
+02:09:01  before: queue 0/0, dead letter queue 0/0, alarm OK  (visible/in flight)
+02:09:02  sent poisoned message a47fdf0b-6fc1-4702-9445-6d05a3f0b59d
+
+02:09:02  == Waiting for it to reach the dead letter queue
+02:09:05  queue 0/1, dead letter queue 0/0
+02:09:38  queue 0/1, dead letter queue 0/0
+02:10:11  queue 0/1, dead letter queue 0/0
+02:10:44  queue 0/1, dead letter queue 0/0
+02:11:17  queue 0/1, dead letter queue 0/0
+02:11:51  queue 0/1, dead letter queue 0/0
+02:12:24  queue 0/1, dead letter queue 0/0
+02:12:57  queue 0/1, dead letter queue 0/0
+02:13:30  queue 0/1, dead letter queue 0/0
+02:14:05  queue 0/1, dead letter queue 0/0
+02:14:38  queue 0/1, dead letter queue 0/0
+02:15:11  queue 0/1, dead letter queue 0/0
+02:15:44  queue 0/1, dead letter queue 0/0
+02:16:16  queue 0/1, dead letter queue 0/0
+02:16:50  queue 0/1, dead letter queue 0/0
+02:17:23  queue 0/1, dead letter queue 0/0
+02:17:56  queue 0/1, dead letter queue 0/0
+02:18:29  queue 0/0, dead letter queue 1/0
+
+02:18:29  == The notifier's attempts
+2026-11-28T20:09:02.571Z	16330204-1a89-5444-974a-61812d8252de	INFO	{"level":"error","service":"notifier","message":"message failed","messageId":"a47fdf0b-6fc1-4702-9445-6d05a3f0b59d","reason":"body is not valid JSON"}
+2026-11-28T20:12:02.642Z	d68a5b61-c55c-5b5b-9b88-38e4f2e2271c	INFO	{"level":"error","service":"notifier","message":"message failed","messageId":"a47fdf0b-6fc1-4702-9445-6d05a3f0b59d","reason":"body is not valid JSON"}
+2026-11-28T20:15:02.670Z	e8486bd7-00a8-50b4-a473-085238dbebf7	INFO	{"level":"error","service":"notifier","message":"message failed","messageId":"a47fdf0b-6fc1-4702-9445-6d05a3f0b59d","reason":"body is not valid JSON"}
+
+02:18:31  == Waiting for the alarm
+02:18:33  cafe-dlq-messages is OK
+02:18:54  cafe-dlq-messages is OK
+02:19:16  cafe-dlq-messages is OK
+02:19:37  cafe-dlq-messages is OK
+02:19:59  cafe-dlq-messages is OK
+02:20:21  cafe-dlq-messages is OK
+02:20:43  cafe-dlq-messages is ALARM
+Threshold Crossed: 1 datapoint [1.0 (28/11/26 20:18:00)] was greater than or equal to the threshold (1.0).
+2026-11-29T02:20:26.156000+06:00	Action	Successfully executed action arn:aws:sns:us-east-1:<account>:cafe-admin
+2026-11-29T02:20:26.099000+06:00	StateUpdate	Alarm updated from OK to ALARM
+2026-11-29T01:58:26.096000+06:00	StateUpdate	Alarm updated from INSUFFICIENT_DATA to OK
+2026-11-29T01:57:08.094000+06:00	ConfigurationUpdate	Alarm "cafe-dlq-messages" created
+
+02:21:01  == Inspect the dead letter, then delete it
+message id a47fdf0b-6fc1-4702-9445-6d05a3f0b59d
+receive count 4 (3 by the notifier, then this inspection)
+from arn:aws:sqs:us-east-1:<account>:cafe-notify.fifo
+body {"this is": "not valid JSON", "marker": "poison-1795896541"
+02:21:06  deleted; queue 0/0, dead letter queue 0/0
+
+02:21:06  == Waiting for the alarm to clear
+02:21:08  cafe-dlq-messages is ALARM
+02:21:29  cafe-dlq-messages is ALARM
+02:21:51  cafe-dlq-messages is ALARM
+02:22:13  cafe-dlq-messages is ALARM
+02:22:34  cafe-dlq-messages is ALARM
+02:22:56  cafe-dlq-messages is ALARM
+02:23:18  cafe-dlq-messages is ALARM
+02:23:40  cafe-dlq-messages is OK
+02:23:40  PASS: dead letter after 3 receives, alarm raised and cleared

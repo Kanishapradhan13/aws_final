@@ -1,0 +1,48 @@
+Restored state after the failure tests, 20261128-202407Z
+notifier trigger: Enabled
+pipe: RUNNING
+cafe-notify.fifo visible/in flight: 0/0
+cafe-notify-dlq.fifo visible/in flight: 0/0
+connection rows: 0
+orders by status: {"Collected":14}
+
+$ drift detection
+cafe-events: DETECTION_COMPLETE DRIFTED
+["DailySummarySchedule","DELETED",null]
+cafe-monitoring: DETECTION_COMPLETE IN_SYNC
+cafe-edge: DETECTION_COMPLETE IN_SYNC
+
+== running
+cafe-monitoring	CREATE_COMPLETE
+cafe-events	UPDATE_COMPLETE
+cafe-edge	UPDATE_COMPLETE
+cafe-alb	CREATE_COMPLETE
+cafe-compute	UPDATE_COMPLETE
+cafe-auth	CREATE_COMPLETE
+cafe-data	CREATE_COMPLETE
+cafe-network	CREATE_COMPLETE
+cafe-budgets	CREATE_COMPLETE
+cafe-menu-service	1	1
+cafe-order-service	1	1
+cafe-api-5xx	OK
+cafe-api-latency-p95	OK
+cafe-dlq-messages	OK
+cafe-lambda-errors	OK
+cafe-summary-missed	ALARM
+cafe-unhealthy-targets	OK
+month to date (whole account): 3.292
+
+== The DELETED result for DailySummarySchedule is a false positive
+The schedule exists. The resource type identifies a schedule by name only, so drift
+detection looks in the default group, not in cafe-schedules. No DeleteSchedule events
+were recorded since 19:00 UTC.
+$ aws scheduler get-schedule --group-name cafe-schedules --name cafe-daily-summary
+{
+    "Group": "cafe-schedules",
+    "State": "ENABLED",
+    "Cron": "cron(0 20 * * ? *)",
+    "Zone": "Asia/Thimphu",
+    "Created": "2026-11-29T01:41:11.608000+06:00",
+    "Modified": "2026-11-29T01:41:11.608000+06:00"
+}
+resource type primary identifier: ["/properties/Name"]

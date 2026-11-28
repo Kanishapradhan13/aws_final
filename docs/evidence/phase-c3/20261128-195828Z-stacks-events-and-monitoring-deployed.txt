@@ -1,0 +1,75 @@
+Layer 3 deployment, 20261128-195828Z
+
+== first attempt (failed on the client side, before CloudFormation was called)
+01:39:28  == Layer 3: events
+01:39:30  == Building the Lambda code
+01:39:50  == Deploying cafe-events
+01:42:17  cafe-events is CREATE_COMPLETE
+01:42:24  == Deploying cafe-edge
+aws: [ERROR]: An error occurred (ParamValidation): Parameter validation failed:
+Invalid bucket name "cafe-code-<account>-us-east-1
+None": Bucket name must match the regex "^[a-zA-Z0-9.\-_]{1,255}$" or be an ARN matching the regex "^arn:(aws).*:(s3|s3-
+None
+01:42:28  ERROR: cafe-edge did not deploy
+
+== after the fix
+01:53:34  == Layer 3: events
+01:53:38  == Building the Lambda code
+01:54:17  == Deploying cafe-events
+01:55:14  cafe-events is UPDATE_COMPLETE
+01:55:24  == Deploying cafe-edge
+01:56:11  cafe-edge is UPDATE_COMPLETE
+01:56:11  == Publishing the frontend
+01:56:42  Done in 188 seconds
+01:56:51  == Deploying cafe-monitoring
+01:57:38  cafe-monitoring is CREATE_COMPLETE
+01:57:38  Done in 51 seconds
+cafe-network: CREATE_COMPLETE, failed events: 0
+cafe-data: CREATE_COMPLETE, failed events: 0
+cafe-auth: CREATE_COMPLETE, failed events: 0
+cafe-alb: CREATE_COMPLETE, failed events: 0
+cafe-compute: UPDATE_COMPLETE, failed events: 0
+cafe-edge: UPDATE_COMPLETE, failed events: 0
+cafe-events: UPDATE_COMPLETE, failed events: 0
+cafe-monitoring: CREATE_COMPLETE, failed events: 0
+
+$ pipe
+{
+    "State": "RUNNING",
+    "Filter": "{\"eventName\": [\"INSERT\", \"MODIFY\"]}",
+    "Target": "arn:aws:sqs:us-east-1:<account>:cafe-notify.fifo",
+    "GroupId": "$.dynamodb.Keys.orderId.S",
+    "Dedup": "$.eventID"
+}
+$ notifier event source
+[
+    {
+        "State": "Enabled",
+        "BatchSize": 10,
+        "Responses": [
+            "ReportBatchItemFailures"
+        ],
+        "MaxConcurrency": 3
+    }
+]
+$ functions
+cafe-signup	nodejs24.x	arm64
+cafe-ws-connect	nodejs24.x	arm64
+cafe-ws-disconnect	nodejs24.x	arm64
+cafe-ws-authorizer	nodejs24.x	arm64
+cafe-summary	nodejs24.x	arm64
+cafe-notifier	nodejs24.x	arm64
+$ websocket stage (no access logging)
+{
+    "AccessLog": null,
+    "Logging": "OFF",
+    "DataTrace": false
+}
+$ SNS subscription
+email	<email masked>	arn:aws:sns:us-east-1:<account>:cafe-admin:a6361638-6b3f-4e4a-95a2-b9cb9317706a
+$ schedule
+{
+    "State": "ENABLED",
+    "Cron": "cron(0 20 * * ? *)",
+    "Zone": "Asia/Thimphu"
+}

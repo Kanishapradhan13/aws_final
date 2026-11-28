@@ -1,0 +1,76 @@
+Layer 3 check "broken" at 2026-11-28T20:06:31.397Z
+API https://d195usxgoze6we.cloudfront.net
+WebSocket wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod
+== Break the notify path: switch off the notifier's queue trigger
+PASS  the trigger is Disabled (Disabled)
+      20:06:51.325 staff received order.created A-007 Placed
+      20:06:52.480 student received order.status A-007 Preparing
+      20:06:52.483 staff received order.status A-007 Preparing
+      20:06:52.718 staff received order.status A-007 Ready
+      20:06:52.727 student received order.status A-007 Ready
+      20:06:52.981 student received order.status A-007 Collected
+      20:06:53.102 staff received order.status A-007 Collected
+      20:06:53.721 staff received order.created A-008 Placed
+      20:06:55.060 student received order.status A-008 Preparing
+      20:06:55.060 staff received order.status A-008 Preparing
+      20:06:55.065 student received order.status A-008 Ready
+      20:06:55.179 staff received order.status A-008 Ready
+      20:06:55.217 staff received order.status A-008 Collected
+      20:06:55.229 student received order.status A-008 Collected
+      20:06:55.768 staff received order.created A-009 Placed
+      20:06:56.988 student received order.status A-009 Preparing
+      20:06:56.988 staff received order.status A-009 Preparing
+      20:06:57.220 student received order.status A-009 Ready
+      20:06:57.220 staff received order.status A-009 Ready
+      20:06:57.963 student received order.status A-009 Collected
+      20:06:57.964 staff received order.status A-009 Collected
+      20:06:58.236 staff received order.created A-010 Placed
+      20:06:59.486 student received order.status A-010 Preparing
+      20:06:59.486 staff received order.status A-010 Preparing
+      20:06:59.732 student received order.status A-010 Ready
+      20:06:59.732 staff received order.status A-010 Ready
+      20:06:59.984 student received order.status A-010 Collected
+      20:06:59.984 staff received order.status A-010 Collected
+      20:07:00.215 staff received order.created A-011 Placed
+      20:07:00.981 student received order.status A-011 Preparing
+      20:07:00.983 staff received order.status A-011 Preparing
+      20:07:01.082 staff received order.status A-011 Ready
+      20:07:01.082 student received order.status A-011 Ready
+      20:07:01.719 staff received order.status A-011 Collected
+      20:07:01.719 student received order.status A-011 Collected
+      20:07:01.959 staff received order.created A-012 Placed
+      20:07:02.860 student received order.status A-012 Preparing
+      20:07:02.861 staff received order.status A-012 Preparing
+      20:07:02.994 student received order.status A-012 Ready
+      20:07:02.994 staff received order.status A-012 Ready
+      20:07:03.755 staff received order.status A-012 Collected
+      20:07:03.756 student received order.status A-012 Collected
+PASS  delivery has really stopped (36 s after Disabled)
+PASS  order-service still returns 201 (201 A-014)
+PASS  staff can still change the status (200)
+PASS  the changes wait in the queue (6 message(s))
+PASS  nothing about this order is pushed while it is off (0 message(s))
+      group id aea62b2d-2dde-459d-a51a-0bbb8dcdf499, deduplication id b3ae4b9b6bf47a6175fb1f09f2de76d3
+      body as EventBridge Pipes sent it:
+{"eventID":"b3ae4b9b6bf47a6175fb1f09f2de76d3","eventName":"INSERT","eventVersion":"1.1","eventSource":"aws:dynamodb","awsRegion":"us-east-1","dynamodb":{"ApproximateCreationDateTime":1795896423,"Keys":{"orderId":{"S":"aea62b2d-2dde-459d-a51a-0bbb8dcdf499"}},"NewImage":{"studentId":{"S":"84e83408-d071-7088-5e4b-30c4dc896592"},"createdAt":{"S":"2026-11-28T20:07:03.898Z"},"studentEmail":{"S":"cafe.student@example.com"},"orderId":{"S":"aea62b2d-2dde-459d-a51a-0bbb8dcdf499"},"totalNu":{"N":"20"},"pickupCode":{"S":"A-013"},"items":{"L":[{"M":{"itemId":{"S":"suja"},"qty":{"N":"1"},"name":{"S":"Suja (Butter Tea)"},"priceNu":{"N":"20"}}}]},"orderDate":{"S":"2026-11-29"},"status":{"S":"Placed"}},"SequenceNumber":"295200003160978786533191","SizeBytes":316,"StreamViewType":"NEW_AND_OLD_IMAGES"},"eventSourceARN":"arn:aws:dynamodb:us-east-1:<account>:table/cafe-orders/stream/2026-11-28T18:36:56.537"}
+PASS  a queued message can be inspected
+== Restore
+PASS  still nothing just before restoring (0 message(s))
+      20:07:49.845 staff received order.created A-014 Placed
+      20:07:49.847 student received order.status A-014 Preparing
+      20:07:49.847 staff received order.status A-014 Preparing
+      20:07:49.847 student received order.status A-013 Preparing
+      20:07:49.847 staff received order.created A-013 Placed
+      20:07:49.847 student received order.status A-013 Ready
+      20:07:49.847 staff received order.status A-013 Preparing
+      20:07:49.847 student received order.status A-013 Collected
+      20:07:49.847 staff received order.status A-013 Ready
+      20:07:49.847 staff received order.status A-013 Collected
+PASS  the trigger is Enabled again (Enabled)
+PASS  the held status change is delivered after recovery (10 s after re-enabling began)
+PASS  the queue is empty again
+      trigger state at exit: Enabled
+      20:08:03.283 staff received order.status A-014 Ready
+      20:08:03.283 student received order.status A-014 Ready
+
+Result: 11 passed, 0 failed
