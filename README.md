@@ -17,6 +17,45 @@ The hook removes AI attribution lines from commit messages and keeps human co-au
 
 - **The 3 open order limit is not strict under load.** order-service checks the `byStudent` index and then writes the order. It handles each student's requests one at a time inside a task, but with several ECS tasks, or if the index lags behind a write, simultaneous requests from one student can go over 3.
 
+## Deploy to AWS
+
+Not deployed yet (Phase C). Stacks are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and running costs in [docs/COST.md](docs/COST.md). Needs the AWS CLI, SAM CLI, cfn-lint, jq, Node 24 and Docker.
+
+```sh
+scripts/validate.sh                  # checks every template; creates nothing
+scripts/test/run.sh                  # tests the scripts against a fake AWS
+scripts/deploy.sh layer1             # network, data, auth
+scripts/deploy.sh layer2             # images, load balancer, services, edge, frontend
+AWS_REGION=us-east-1 node services/menu/scripts/seed-menu.js   # sample menu
+ADMIN_EMAIL=you@example.edu scripts/deploy.sh layer3           # events
+scripts/deploy.sh layer4             # run the daily summary once (sends the email)
+scripts/deploy.sh layer5             # pipeline and monitoring
+scripts/deploy.sh all                # all five in order
+```
+
+- `deploy.sh` is safe to run again. It asks for confirmation (`CAFE_YES=1` skips it), and `CAFE_ACCOUNT_ID` makes it stop in any other account. Run it with no arguments to see every option.
+- **Confirm the SNS subscription email** after layer 3, or no summary or alarm will arrive.
+- **Approve the GitHub connection** once after layer 5, in the console under Developer Tools > Settings > Connections.
+- The alarms live in `cafe-monitoring`. To have them before layer 5 (for the layer 3 dead letter check), run `scripts/deploy.sh monitoring` after layer 3.
+
+**What the pipeline deploys:** a push to `main` runs lint and tests, builds and deploys both services, and publishes the frontend. **It does not redeploy the Lambdas or the CloudFormation stacks**: use `scripts/deploy.sh` for those.
+
+### Test users and smoke test
+
+```sh
+export STUDENT_EMAIL=... STAFF_EMAIL=...
+read -rs STUDENT_PASSWORD && export STUDENT_PASSWORD   # typed, not stored in history
+read -rs STAFF_PASSWORD && export STAFF_PASSWORD
+scripts/create-test-users.sh
+scripts/smoke.sh                     # 401, order through CloudFront, 403, throttling
+```
+
+### Remove everything
+
+```sh
+scripts/teardown.sh                  # asks you to type "delete cafe"; keeps cafe-budgets
+```
+
 ## Run locally
 
 Needs Node 24, Docker, curl and jq. Nothing here uses AWS.
@@ -67,7 +106,7 @@ Install the browser once with `npx playwright install chromium`.
 
 ## Lambdas
 
-One package in `lambdas/`, with a handler in `src/<name>/index.mjs` for each of `signup`, `ws-authorizer`, `ws-connect`, `ws-disconnect`, `notifier` and `summary`. They have unit tests with a mocked SDK and have not run on AWS yet.
+One package in `lambdas/`, with a handler in `src/<name>/index.mjs` for each of `signup`, `ws-authorizer`, `ws-connect`, `ws-disconnect`, `notifier` and `summary`. They have unit tests with a mocked SDK and have not run on AWS yet. `scripts/deploy.sh` packages and deploys them.
 
 | Variable | Used by | Default |
 | --- | --- | --- |
