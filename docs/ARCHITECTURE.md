@@ -13,14 +13,14 @@ Delivery: push to `main` → CodePipeline → CodeBuild (lint, tests, images to 
 | Stack | Template | Layer | Contains | Parameters | Imports from |
 | --- | --- | --- | --- | --- | --- |
 | `cafe-network` | `infra/network.yaml` | 1 | VPC `10.0.0.0/16`, two public subnets in two AZs, Internet Gateway, route table and the VPC Link, ALB and task security groups. | none | nothing |
-| `cafe-data` | `infra/data.yaml` | 1 | The four DynamoDB tables (on-demand, AWS managed key, stream on `cafe-orders`) and the bucket for packaged Lambda code. | none | nothing |
+| `cafe-data` | `infra/data.yaml` | 1 | The four DynamoDB tables (on-demand, AWS managed key, stream on `cafe-orders`), their names in Parameter Store and the bucket for packaged Lambda code. | none | nothing |
 | `cafe-auth` | `infra/auth.yaml` | 1 | Cognito user pool `cafe-users` (email sign-in, immutable email), `student` and `staff` groups, the web app client and the pre-signup Lambda. | `AllowedEmailDomains` | nothing |
 | `cafe-alb` | `infra/alb.yaml` | 2 | Internal ALB, HTTP listener, the two target groups, the `/api/menu*` rule and the API Gateway VPC Link. | none | network |
 | `cafe-compute` | `infra/compute.yaml` | 2 | ECR repositories, ECS cluster, execution and task roles, log groups, ARM64 task definitions, services, auto scaling and the night-time stop. | `DeployServices`, `ImageTag`, `DesiredCount`, `EnableXRay`, `AdotImage` | network, data, alb |
 | `cafe-edge` | `infra/edge.yaml` | 2 | Private site bucket with Origin Access Control, HTTP API with the Cognito JWT authorizer and throttling, and CloudFront. | `ThrottleRateLimit`, `ThrottleBurstLimit`, `WebSocketUrl` | auth, alb |
-| `cafe-events` | `infra/events.yaml` | 3 | SQS FIFO queue and DLQ, EventBridge Pipe, SNS topic `cafe-admin`, WebSocket API, the WebSocket, notifier and summary Lambdas, and the 8 pm schedule. | `AdminEmail` (required), `StaffGroup` | data, auth |
+| `cafe-events` | `infra/events.yaml` | 3 | SQS FIFO queue and DLQ, EventBridge Pipe, SNS topic `cafe-admin`, WebSocket API, the WebSocket, notifier and summary Lambdas, the 8 pm schedule and the WebSocket URL in Parameter Store. | `AdminEmail` (required), `StaffGroup` | data, auth |
 | `cafe-pipeline` | `infra/pipeline.yaml` | 5 | GitHub connection, artifact bucket, two CodeBuild projects and the pipeline. | `GitHubRepo`, `BranchName` | auth, compute, edge, events |
-| `cafe-monitoring` | `infra/monitoring.yaml` | 5 | Six alarms to `cafe-admin` and the dashboard `cafe-dashboard`. | none | alb, compute, edge, events |
+| `cafe-monitoring` | `infra/monitoring.yaml` | 5 | Six alarms to `cafe-admin`, the dashboard `cafe-dashboard`, and the CloudTrail trail `cafe-trail` with its log bucket. | none | alb, compute, edge, events |
 
 `cafe-budgets` (`infra/budgets.yaml`) is a separate small stack with the two account-wide cost budgets and their email alerts. It was deployed in Phase 0, is not part of any layer, imports and exports nothing, and `teardown.sh` keeps it unless run with `--include-budgets`.
 
@@ -45,16 +45,20 @@ An export cannot be changed or deleted while another stack imports it, which is 
 
 | Export | Output | Imported by |
 | --- | --- | --- |
-| `cafe-menu-table-name` | MenuTableName | compute |
+| `cafe-menu-table-name` | MenuTableName | no stack (for people and scripts) |
 | `cafe-menu-table-arn` | MenuTableArn | compute |
-| `cafe-orders-table-name` | OrdersTableName | compute, events |
+| `cafe-orders-table-name` | OrdersTableName | events |
 | `cafe-orders-table-arn` | OrdersTableArn | compute, events |
 | `cafe-orders-stream-arn` | OrdersStreamArn | events |
 | `cafe-connections-table-name` | ConnectionsTableName | events |
 | `cafe-connections-table-arn` | ConnectionsTableArn | events |
-| `cafe-summaries-table-name` | SummariesTableName | compute, events |
+| `cafe-summaries-table-name` | SummariesTableName | events |
 | `cafe-summaries-table-arn` | SummariesTableArn | compute, events |
 | `cafe-code-bucket` | CodeBucketName | deploy.sh |
+| `cafe-menu-table-parameter` | MenuTableParameterName | compute |
+| `cafe-orders-table-parameter` | OrdersTableParameterName | compute |
+| `cafe-connections-table-parameter` | ConnectionsTableParameterName | no stack (for people and scripts) |
+| `cafe-summaries-table-parameter` | SummariesTableParameterName | compute |
 
 ### cafe-auth
 
@@ -134,8 +138,24 @@ Exports nothing.
 - **WebSocket:** the token is in the query string, so the stage has no access or execution logging.
 - **Encryption:** DynamoDB uses the AWS managed key, SQS and S3 use service-managed encryption. The SNS topic is not encrypted with `alias/aws/sns`, because CloudWatch alarms could not publish to it.
 
+## Parameter Store
+
+Standard tier `String` parameters, created by the stack that owns the value.
+
+| Parameter | Stack | Read by |
+| --- | --- | --- |
+| `/cafe/tables/menu` | `cafe-data` | menu-service and order-service tasks |
+| `/cafe/tables/orders` | `cafe-data` | order-service tasks |
+| `/cafe/tables/connections` | `cafe-data` | nothing yet (for people and scripts) |
+| `/cafe/tables/summaries` | `cafe-data` | order-service tasks |
+| `/cafe/websocket/endpoint` | `cafe-events` | nothing yet (for people and scripts) |
+
+ECS injects the values as environment variables through the task definition's `Secrets` / `ValueFrom`, using the execution role (`ssm:GetParameters` on `parameter/cafe/*` only). A changed value reaches a service only when new tasks start. The Lambdas still receive these values as CloudFormation environment variables.
+
+## Audit trail
+
+`cafe-trail` records management events in us-east-1, including global services such as IAM, into `cafe-trail-logs-<account>-us-east-1`. The bucket is encrypted, blocks public access and deletes logs after 30 days. The account is shared, so the trail also records what others do in it. It is deployed with `cafe-monitoring` (layer 5).
+
 ## Not in these templates
 
-- **CloudTrail:** no trail is created. The account's built-in event history keeps 90 days of management events.
-- **SSM Parameter Store:** configuration is passed as CloudFormation parameters and exports. Nothing is stored in Parameter Store.
 - **Lambda and stack updates through the pipeline:** the pipeline deploys the services and the frontend. Lambdas and templates are deployed with `scripts/deploy.sh`.

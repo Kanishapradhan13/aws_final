@@ -10,12 +10,14 @@ Worked out from the templates in `infra/`, with us-east-1 on-demand prices read 
 | Fargate (ARM) | `compute`: 2 services × 1 task, 0.25 vCPU, 0.5 GB, 07:00 to 22:00 | 30 task-hours × (0.25 × $0.03238 + 0.5 × $0.00356) | $0.30 |
 | Public IPv4 addresses | `compute`: `AssignPublicIp: ENABLED` | 30 task-hours × $0.005 | $0.15 |
 | CloudWatch alarms | `monitoring`: 6 alarms over 12 metrics, plus about 4 made by auto scaling | 16 × $0.10 a month | $0.05 |
+| CloudTrail | `monitoring`: 1 trail, management events, logs kept 30 days | first copy of management events is free; S3 storage and about 300 uploads a day | under $0.01 |
+| Parameter Store | `data`, `events`: 5 standard parameters | standard parameters and standard throughput are free | $0.00 |
 | Logs | 7 day retention | about 0.05 GB × $0.50 | $0.03 |
 | Pipeline and builds | `pipeline`: V2, ARM small | per push about 15 action-minutes × $0.002 and 7 build-minutes × $0.0034 = $0.05 | $0.10 |
 | Requests and data | HTTP and WebSocket APIs, DynamoDB, Lambda, SQS, Pipes, SNS, S3, ECR, KMS | about 50,000 API calls and 500 orders | $0.10 |
 | **Total** | | | **about $1.30** |
 
-CloudFront, Cognito (Lite), Lambda, SQS and SNS email are expected to stay within their free allowances at this scale. EventBridge Scheduler costs nothing noticeable at one run a day. A fourth or later CloudWatch dashboard in the account adds $3 a month.
+CloudFront, Cognito (Lite), Lambda, SQS and SNS email are expected to stay within their free allowances at this scale. EventBridge Scheduler costs nothing noticeable at one run a day. The free copy of management events applies to one trail per region: no trail existed in us-east-1 when this was written, and if someone else in the shared account adds one, a second copy is charged at $2.00 per 100,000 events. A fourth or later CloudWatch dashboard in the account adds $3 a month.
 
 ## Other situations
 
