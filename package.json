@@ -1,0 +1,14 @@
+{
+  "name": "cafe-ordering",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "install:all": "npm ci --prefix services/menu && npm ci --prefix services/order",
+    "test": "npm test --prefix services/menu && npm test --prefix services/order",
+    "lint": "npm run lint --prefix services/menu && npm run lint --prefix services/order",
+    "local:up": "docker compose up --build -d --wait menu-service order-service",
+    "local:smoke": "scripts/local-smoke.sh",
+    "local:down": "docker compose down"
+  }
+}

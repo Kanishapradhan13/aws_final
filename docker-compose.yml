@@ -1,0 +1,54 @@
+# Local development only. Nothing here talks to AWS.
+# Ports are bound to 127.0.0.1 because local auth mode trusts request headers.
+name: cafe-local
+
+x-local-env: &local-env
+  AWS_REGION: us-east-1
+  # Dummy values. DynamoDB Local accepts any credentials.
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: local
+  DYNAMODB_ENDPOINT: http://dynamodb:8000
+
+x-service: &service
+  platform: linux/arm64
+  depends_on:
+    init-db:
+      condition: service_completed_successfully
+
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2
+    platform: linux/arm64
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    ports:
+      - "127.0.0.1:18431:8000"
+
+  init-db:
+    image: amazon/aws-cli:2.42.5
+    platform: linux/arm64
+    depends_on:
+      - dynamodb
+    environment: *local-env
+    volumes:
+      - ./scripts/local/init-tables.sh:/init-tables.sh:ro
+    entrypoint: ["/bin/sh", "/init-tables.sh"]
+
+  order-service:
+    <<: *service
+    build: ./services/order
+    image: cafe-order-service:local
+    environment:
+      <<: *local-env
+      AUTH_MODE: local
+    ports:
+      - "127.0.0.1:18432:3000"
+
+  menu-service:
+    <<: *service
+    build: ./services/menu
+    image: cafe-menu-service:local
+    environment:
+      <<: *local-env
+      AUTH_MODE: local
+    ports:
+      - "127.0.0.1:18433:3000"
