@@ -1,0 +1,147 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  cafe-data stack. The four DynamoDB tables, plus the bucket that holds packaged
+  Lambda code (it must exist before the first stack with a Lambda function).
+
+# On-demand billing everywhere. SSEEnabled selects the AWS managed key
+# (alias/aws/dynamodb). DeletionPolicy is Delete so that teardown removes data.
+Resources:
+  MenuTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: cafe-menu
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: {SSEEnabled: true}
+      AttributeDefinitions:
+        - {AttributeName: itemId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: itemId, KeyType: HASH}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: cafe-orders
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: {SSEEnabled: true}
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      AttributeDefinitions:
+        - {AttributeName: orderId, AttributeType: S}
+        - {AttributeName: studentId, AttributeType: S}
+        - {AttributeName: orderDate, AttributeType: S}
+        - {AttributeName: createdAt, AttributeType: S}
+      KeySchema:
+        - {AttributeName: orderId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: byStudent
+          KeySchema:
+            - {AttributeName: studentId, KeyType: HASH}
+            - {AttributeName: createdAt, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+        - IndexName: byDate
+          KeySchema:
+            - {AttributeName: orderDate, KeyType: HASH}
+            - {AttributeName: createdAt, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  ConnectionsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: cafe-connections
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: {SSEEnabled: true}
+      TimeToLiveSpecification: {AttributeName: expiresAt, Enabled: true}
+      AttributeDefinitions:
+        - {AttributeName: connectionId, AttributeType: S}
+        - {AttributeName: userId, AttributeType: S}
+        - {AttributeName: role, AttributeType: S}
+      KeySchema:
+        - {AttributeName: connectionId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: byUser
+          KeySchema:
+            - {AttributeName: userId, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+        - IndexName: byRole
+          KeySchema:
+            - {AttributeName: role, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  SummariesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: cafe-summaries
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification: {SSEEnabled: true}
+      AttributeDefinitions:
+        - {AttributeName: summaryId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: summaryId, KeyType: HASH}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  CodeBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketName: !Sub cafe-code-${AWS::AccountId}-${AWS::Region}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - {ObjectOwnership: BucketOwnerEnforced}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+Outputs:
+  MenuTableName:
+    Value: !Ref MenuTable
+    Export: {Name: cafe-menu-table-name}
+  MenuTableArn:
+    Value: !GetAtt MenuTable.Arn
+    Export: {Name: cafe-menu-table-arn}
+  OrdersTableName:
+    Value: !Ref OrdersTable
+    Export: {Name: cafe-orders-table-name}
+  OrdersTableArn:
+    Value: !GetAtt OrdersTable.Arn
+    Export: {Name: cafe-orders-table-arn}
+  OrdersStreamArn:
+    Value: !GetAtt OrdersTable.StreamArn
+    Export: {Name: cafe-orders-stream-arn}
+  ConnectionsTableName:
+    Value: !Ref ConnectionsTable
+    Export: {Name: cafe-connections-table-name}
+  ConnectionsTableArn:
+    Value: !GetAtt ConnectionsTable.Arn
+    Export: {Name: cafe-connections-table-arn}
+  SummariesTableName:
+    Value: !Ref SummariesTable
+    Export: {Name: cafe-summaries-table-name}
+  SummariesTableArn:
+    Value: !GetAtt SummariesTable.Arn
+    Export: {Name: cafe-summaries-table-arn}
+  CodeBucketName:
+    Value: !Ref CodeBucket
+    Export: {Name: cafe-code-bucket}
