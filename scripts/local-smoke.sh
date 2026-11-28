@@ -2,7 +2,7 @@
 # Phase A checkpoint against the local docker compose stack.
 # Start it first: docker compose up --build -d --wait
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 ORDER_URL=${ORDER_URL:-http://127.0.0.1:18432}
 MENU_URL=${MENU_URL:-http://127.0.0.1:18433}

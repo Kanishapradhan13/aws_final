@@ -7,3 +7,4 @@ coverage/
 .dynamodb/
 dynamodb-data/
 .DS_Store
+.build/
