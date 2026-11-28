@@ -1,0 +1,40 @@
+{
+  "name": "cafe-lambdas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cafe ordering: Lambda functions",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "NODE_OPTIONS='--experimental-vm-modules --disable-warning=ExperimentalWarning' jest",
+    "lint": "eslint ."
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/test/**/*.test.mjs"
+    ],
+    "moduleFileExtensions": [
+      "mjs",
+      "js",
+      "json"
+    ],
+    "transform": {}
+  },
+  "dependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1179.0",
+    "@aws-sdk/client-dynamodb": "^3.1179.0",
+    "@aws-sdk/client-sns": "^3.1179.0",
+    "@aws-sdk/lib-dynamodb": "^3.1179.0",
+    "@aws-sdk/util-dynamodb": "^3.996.9",
+    "aws-jwt-verify": "^5.2.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "jest": "^30.5.2"
+  }
+}
