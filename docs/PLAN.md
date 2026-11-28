@@ -52,7 +52,6 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 - Keep AWS login working in the terminal (`aws login`, then `aws sts get-caller-identity`).
 - Approve the GitHub connection in the AWS console during C5.
 - Confirm SNS email subscriptions (admin summary and alarms).
-- Confirm the college email domain (default `cst.edu.bt`).
 - Take console screenshots (CloudWatch dashboard, CodePipeline run, ECS scaling graph).
 - Tell Namgyel his IAM user is being used, or switch to your own login.
 
@@ -70,6 +69,8 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - Slides use the `cafe-` prefix, so the build uses `cafe-`, not `canteen-`.
 - 9 CloudFormation stacks to match slide 3: network, data, auth, alb, compute, events, edge, pipeline, monitoring.
 - Evidence is captured as we go into `docs/evidence/`.
+- College email domain (resolved 2026-11-28): `rub.edu.bt`, passed as the comma-separated `ALLOWED_EMAIL_DOMAINS` parameter.
+- The 3 open order race is accepted as a known limitation and documented in the README. No code change.
 
 ## Known loose ends
 
@@ -78,7 +79,7 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - Reference Guide "Decision 7" and "No Availability Zones" answer must be rewritten for two AZs.
 - Reference Guide and diagram still say `canteen-`. Update to `cafe-`.
 
-- A1: the 3 open order limit is enforced by querying `byStudent` and queueing each student's requests inside one task. With several ECS tasks, or `byStudent` lag, parallel requests can still exceed 3. A strict fix needs a per-student counter in DynamoDB. Decide before the Phase D load test.
+- A1: the 3 open order limit is enforced by querying `byStudent` and queueing each student's requests inside one task. With several ECS tasks, or `byStudent` lag, parallel requests can still exceed 3. Accepted as a known limitation (see README).
 - A1: Cognito access tokens carry no `email` claim. The frontend should send the ID token, or `studentEmail` will be empty.
 
 ## Progress log (add one line per session)

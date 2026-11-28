@@ -183,7 +183,7 @@ describe('pickup code and the one write rule', () => {
     expect(writes[0].input.Item).toEqual({
       orderId: res.body.orderId,
       studentId: 'student-1',
-      studentEmail: 's1@cst.edu.bt',
+      studentEmail: 's1@rub.edu.bt',
       items: [{ itemId: 'ema-datshi', name: 'Ema Datshi', qty: 1, priceNu: 80 }],
       totalNu: 80,
       status: 'Placed',

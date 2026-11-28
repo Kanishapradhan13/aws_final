@@ -13,6 +13,10 @@ sh scripts/setup-hooks.sh
 
 The hook removes AI attribution lines from commit messages and keeps human co-authors.
 
+## Known limitations
+
+- **The 3 open order limit is not strict under load.** order-service checks the `byStudent` index and then writes the order. It handles each student's requests one at a time inside a task, but with several ECS tasks, or if the index lags behind a write, simultaneous requests from one student can go over 3.
+
 ## Run locally
 
 Needs Node 24, Docker, curl and jq. Nothing here uses AWS.

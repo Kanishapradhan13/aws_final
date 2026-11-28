@@ -76,7 +76,7 @@ describe('bearer tokens (default mode)', () => {
     ['Bearer abc'],
     ['Bearer a.!!!.c'],
     [`Bearer ${token(null)}`],
-    [`Bearer ${token({ email: 'x@cst.edu.bt' })}`],
+    [`Bearer ${token({ email: 'x@rub.edu.bt' })}`],
   ])('rejects the header %s', async (authorization) => {
     await request(app()).get('/api/orders/mine').set({ authorization }).expect(401);
   });
@@ -84,11 +84,11 @@ describe('bearer tokens (default mode)', () => {
   test('reads sub and email from the token', async () => {
     const db = fakeDb();
     await request(app(db)).post('/api/orders')
-      .set(bearer({ sub: 'abc', email: 'a@cst.edu.bt' }))
+      .set(bearer({ sub: 'abc', email: 'a@rub.edu.bt' }))
       .send({ items: [{ itemId: 'suja', qty: 1 }] })
       .expect(201);
     expect(db.of('PutCommand')[0].input.Item).toMatchObject({
-      studentId: 'abc', studentEmail: 'a@cst.edu.bt',
+      studentId: 'abc', studentEmail: 'a@rub.edu.bt',
     });
   });
 

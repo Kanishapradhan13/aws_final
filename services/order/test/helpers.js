@@ -42,7 +42,7 @@ function buildApp({ db = fakeDb(), env = { AUTH_MODE: 'local' }, now } = {}) {
   return createApp({ config: loadConfig(env), db, logger: silentLogger, now });
 }
 
-const student = { 'x-test-user': 'student-1', 'x-test-email': 's1@cst.edu.bt' };
+const student = { 'x-test-user': 'student-1', 'x-test-email': 's1@rub.edu.bt' };
 const staff = { 'x-test-user': 'staff-1', 'x-test-groups': 'staff' };
 
 /** An unsigned token with the given claims, as the service sees it after API Gateway. */

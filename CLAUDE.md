@@ -47,7 +47,7 @@ The nine CloudFormation stacks are: network, data, auth, alb, compute, events, e
 - Creating an order is exactly one DynamoDB write to `cafe-orders`. Do not also write to SQS from the service.
 - Status moves only Placed, Preparing, Ready, Collected, one step forward, enforced with a DynamoDB condition expression.
 - Only users in the Cognito `staff` group may change status, edit the menu or list all orders. API Gateway validates the JWT. The services decode the already-validated token and read `sub` and `cognito:groups`. Return 403 for students on staff routes.
-- Self sign-up only for college email addresses. The pre-signup Lambda rejects other domains. Ask the human for the exact domain (default `cst.edu.bt`) and keep it in a parameter. Let admin-created users through.
+- Self sign-up only for college email addresses. The pre-signup Lambda rejects other domains. The allowed domains are a comma-separated `ALLOWED_EMAIL_DOMAINS` parameter, default `rub.edu.bt`. Let admin-created users through.
 - WebSocket: the browser connects with the Cognito token in the query string. A Lambda authorizer validates it. The connect Lambda saves connectionId, userId, role and expiresAt. The disconnect Lambda deletes the row. If the socket drops, the page falls back to polling `GET /api/orders/mine` every 15 seconds.
 - Message types pushed to browsers: `order.created` (to all staff) and `order.status` (to the student who owns the order, and to staff).
 
@@ -115,7 +115,6 @@ Rules for every phase:
 - Provide working AWS credentials in the terminal and confirm which account is ours.
 - Approve the GitHub connection in the AWS console (CodeConnections), once, in Layer 5.
 - Confirm the SNS email subscriptions (admin summary and alarm emails).
-- Confirm the college email domain.
 - Take console screenshots (CloudWatch dashboard, CodePipeline run, ECS scaling graph) unless a browser tool is available.
 
 ## Definition of done

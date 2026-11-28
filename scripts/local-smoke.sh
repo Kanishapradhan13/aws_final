@@ -27,7 +27,7 @@ call() {
   local who=$1 method=$2 url=$3 data=${4:-}
   local args=(-sS --max-time 10 -X "$method" -w '\n%{http_code}')
   case $who in
-    student) args+=(-H "x-test-user: $STUDENT" -H "x-test-email: smoke@cst.edu.bt") ;;
+    student) args+=(-H "x-test-user: $STUDENT" -H "x-test-email: smoke@rub.edu.bt") ;;
     staff) args+=(-H "x-test-user: $STAFF" -H "x-test-groups: staff") ;;
   esac
   [ -n "$data" ] && args+=(-H 'content-type: application/json' -d "$data")
