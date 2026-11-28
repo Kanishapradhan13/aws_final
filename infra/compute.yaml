@@ -1,0 +1,560 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  cafe-compute stack. ECR repositories, ECS cluster, IAM roles, log groups, ARM64
+  Fargate task definitions and services with auto scaling and a night-time stop.
+
+Parameters:
+  DeployServices:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'true'
+    Description: >-
+      Use 'false' for the very first deployment, which creates only what is needed
+      to push images (the services need images and the load balancer).
+  ImageTag:
+    Type: String
+    Default: none
+    Description: Image tag to run, normally the git commit id.
+  DesiredCount:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    MaxValue: 4
+    Description: >-
+      Tasks per service at deployment. Auto scaling keeps it between 1 and 4, and
+      the schedule sets 0 from 22:00 to 07:00 Thimphu time.
+  EnableXRay:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+    Description: >-
+      Add the ADOT collector sidecar. The services are not instrumented yet, so
+      turning this on alone produces no traces.
+  AdotImage:
+    Type: String
+    Default: public.ecr.aws/aws-observability/aws-otel-collector:v0.51.0
+
+Conditions:
+  Services: !Equals [!Ref DeployServices, 'true']
+  XRay: !Equals [!Ref EnableXRay, 'true']
+
+Resources:
+  MenuRepository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RepositoryName: cafe-menu-service
+      EmptyOnDelete: true
+      ImageScanningConfiguration: {ScanOnPush: true}
+      LifecyclePolicy:
+        LifecyclePolicyText: >-
+          {"rules":[{"rulePriority":1,"description":"Keep the last 5 images",
+          "selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},
+          "action":{"type":"expire"}}]}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  MenuLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /ecs/cafe-menu
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OrderRepository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RepositoryName: cafe-order-service
+      EmptyOnDelete: true
+      ImageScanningConfiguration: {ScanOnPush: true}
+      LifecyclePolicy:
+        LifecyclePolicyText: >-
+          {"rules":[{"rulePriority":1,"description":"Keep the last 5 images",
+          "selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},
+          "action":{"type":"expire"}}]}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OrderLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /ecs/cafe-order
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  Cluster:
+    Type: AWS::ECS::Cluster
+    DeletionPolicy: Delete
+    Properties:
+      ClusterName: cafe-cluster
+      ClusterSettings:
+        # Container Insights costs extra; the standard ECS and ALB metrics are enough.
+        - {Name: containerInsights, Value: disabled}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  # Used by ECS itself to pull images and write logs.
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-ecs-execution-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: cafe-ecs-execution
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Wildcard resource required: ecr:GetAuthorizationToken does not
+              # support resource-level permissions. It only returns a login token.
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:BatchGetImage
+                Resource:
+                  - !GetAtt MenuRepository.Arn
+                  - !GetAtt OrderRepository.Arn
+              # Log group ARNs end in ":*" to cover the streams ECS creates.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource:
+                  - !GetAtt MenuLogGroup.Arn
+                  - !GetAtt OrderLogGroup.Arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  MenuTaskRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-menu-task-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: cafe-menu-task
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:Scan
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                Resource: !ImportValue cafe-menu-table-arn
+        - !If
+          - XRay
+          - PolicyName: cafe-menu-xray
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                # Wildcard resource required: X-Ray write actions do not support
+                # resource-level permissions.
+                - Effect: Allow
+                  Action: [xray:PutTraceSegments, xray:PutTelemetryRecords]
+                  Resource: '*'
+          - !Ref AWS::NoValue
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OrderTaskRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-order-task-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: cafe-order-task
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: !ImportValue cafe-menu-table-arn
+              - Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !ImportValue cafe-orders-table-arn
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource:
+                  - !Sub
+                    - ${Table}/index/byStudent
+                    - Table: !ImportValue cafe-orders-table-arn
+                  - !Sub
+                    - ${Table}/index/byDate
+                    - Table: !ImportValue cafe-orders-table-arn
+              # The daily pickup number counter.
+              - Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !ImportValue cafe-summaries-table-arn
+        - !If
+          - XRay
+          - PolicyName: cafe-order-xray
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                # Wildcard resource required: X-Ray write actions do not support
+                # resource-level permissions.
+                - Effect: Allow
+                  Action: [xray:PutTraceSegments, xray:PutTelemetryRecords]
+                  Resource: '*'
+          - !Ref AWS::NoValue
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  MenuTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Condition: Services
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Family: cafe-menu
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '256'
+      Memory: '512'
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt MenuTaskRole.Arn
+      ContainerDefinitions:
+        - Name: menu-service
+          Image: !Sub ${MenuRepository.RepositoryUri}:${ImageTag}
+          Essential: true
+          PortMappings:
+            - {ContainerPort: 3000, Protocol: tcp}
+          Environment:
+            - {Name: AWS_REGION, Value: !Ref AWS::Region}
+            - {Name: MENU_TABLE, Value: !ImportValue cafe-menu-table-name}
+            - {Name: STAFF_GROUP, Value: staff}
+          # ECS ignores the image's HEALTHCHECK, so it is repeated here.
+          HealthCheck:
+            Command: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:3000/health || exit 1']
+            Interval: 15
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 15
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref MenuLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: app
+        - !If
+          - XRay
+          - Name: xray-collector
+            Image: !Ref AdotImage
+            # The app keeps running if tracing fails.
+            Essential: false
+            MemoryReservation: 64
+            Environment:
+              - Name: AOT_CONFIG_CONTENT
+                Value: |
+                  receivers:
+                    awsxray:
+                      endpoint: 0.0.0.0:2000
+                      transport: udp
+                  processors:
+                    batch:
+                      timeout: 1s
+                  exporters:
+                    awsxray:
+                  service:
+                    pipelines:
+                      traces:
+                        receivers: [awsxray]
+                        processors: [batch]
+                        exporters: [awsxray]
+            LogConfiguration:
+              LogDriver: awslogs
+              Options:
+                awslogs-group: !Ref MenuLogGroup
+                awslogs-region: !Ref AWS::Region
+                awslogs-stream-prefix: xray
+          - !Ref AWS::NoValue
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  MenuService:
+    Type: AWS::ECS::Service
+    Condition: Services
+    DeletionPolicy: Delete
+    Properties:
+      ServiceName: cafe-menu-service
+      Cluster: !Ref Cluster
+      LaunchType: FARGATE
+      TaskDefinition: !Ref MenuTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      HealthCheckGracePeriodSeconds: 60
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker: {Enable: true, Rollback: true}
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          # A public IP replaces a NAT Gateway for pulling images and calling AWS.
+          AssignPublicIp: ENABLED
+          Subnets:
+            - !ImportValue cafe-public-subnet-a
+            - !ImportValue cafe-public-subnet-b
+          SecurityGroups:
+            - !ImportValue cafe-task-sg
+      LoadBalancers:
+        - ContainerName: menu-service
+          ContainerPort: 3000
+          TargetGroupArn: !ImportValue cafe-menu-tg-arn
+      PropagateTags: SERVICE
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  MenuScalableTarget:
+    Type: AWS::ApplicationAutoScaling::ScalableTarget
+    Condition: Services
+    DeletionPolicy: Delete
+    Properties:
+      ServiceNamespace: ecs
+      ScalableDimension: ecs:service:DesiredCount
+      ResourceId: !Sub service/${Cluster}/${MenuService.Name}
+      MinCapacity: 1
+      MaxCapacity: 4
+      ScheduledActions:
+        # Maximum 0 as well as minimum 0, so that load cannot restart tasks at night.
+        - ScheduledActionName: cafe-menu-night-stop
+          Schedule: cron(0 22 * * ? *)
+          Timezone: Asia/Thimphu
+          ScalableTargetAction: {MinCapacity: 0, MaxCapacity: 0}
+        - ScheduledActionName: cafe-menu-morning-start
+          Schedule: cron(0 7 * * ? *)
+          Timezone: Asia/Thimphu
+          ScalableTargetAction: {MinCapacity: 1, MaxCapacity: 4}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  MenuScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Condition: Services
+    DeletionPolicy: Delete
+    Properties:
+      PolicyName: cafe-menu-cpu-50
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref MenuScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageCPUUtilization
+        TargetValue: 50
+        ScaleOutCooldown: 60
+        ScaleInCooldown: 120
+
+  OrderTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Condition: Services
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Family: cafe-order
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '256'
+      Memory: '512'
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt OrderTaskRole.Arn
+      ContainerDefinitions:
+        - Name: order-service
+          Image: !Sub ${OrderRepository.RepositoryUri}:${ImageTag}
+          Essential: true
+          PortMappings:
+            - {ContainerPort: 3000, Protocol: tcp}
+          Environment:
+            - {Name: AWS_REGION, Value: !Ref AWS::Region}
+            - {Name: MENU_TABLE, Value: !ImportValue cafe-menu-table-name}
+            - {Name: ORDERS_TABLE, Value: !ImportValue cafe-orders-table-name}
+            - {Name: SUMMARIES_TABLE, Value: !ImportValue cafe-summaries-table-name}
+            - {Name: STAFF_GROUP, Value: staff}
+          # ECS ignores the image's HEALTHCHECK, so it is repeated here.
+          HealthCheck:
+            Command: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:3000/health || exit 1']
+            Interval: 15
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 15
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref OrderLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: app
+        - !If
+          - XRay
+          - Name: xray-collector
+            Image: !Ref AdotImage
+            # The app keeps running if tracing fails.
+            Essential: false
+            MemoryReservation: 64
+            Environment:
+              - Name: AOT_CONFIG_CONTENT
+                Value: |
+                  receivers:
+                    awsxray:
+                      endpoint: 0.0.0.0:2000
+                      transport: udp
+                  processors:
+                    batch:
+                      timeout: 1s
+                  exporters:
+                    awsxray:
+                  service:
+                    pipelines:
+                      traces:
+                        receivers: [awsxray]
+                        processors: [batch]
+                        exporters: [awsxray]
+            LogConfiguration:
+              LogDriver: awslogs
+              Options:
+                awslogs-group: !Ref OrderLogGroup
+                awslogs-region: !Ref AWS::Region
+                awslogs-stream-prefix: xray
+          - !Ref AWS::NoValue
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OrderService:
+    Type: AWS::ECS::Service
+    Condition: Services
+    DeletionPolicy: Delete
+    Properties:
+      ServiceName: cafe-order-service
+      Cluster: !Ref Cluster
+      LaunchType: FARGATE
+      TaskDefinition: !Ref OrderTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      HealthCheckGracePeriodSeconds: 60
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker: {Enable: true, Rollback: true}
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          # A public IP replaces a NAT Gateway for pulling images and calling AWS.
+          AssignPublicIp: ENABLED
+          Subnets:
+            - !ImportValue cafe-public-subnet-a
+            - !ImportValue cafe-public-subnet-b
+          SecurityGroups:
+            - !ImportValue cafe-task-sg
+      LoadBalancers:
+        - ContainerName: order-service
+          ContainerPort: 3000
+          TargetGroupArn: !ImportValue cafe-order-tg-arn
+      PropagateTags: SERVICE
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OrderScalableTarget:
+    Type: AWS::ApplicationAutoScaling::ScalableTarget
+    Condition: Services
+    DeletionPolicy: Delete
+    Properties:
+      ServiceNamespace: ecs
+      ScalableDimension: ecs:service:DesiredCount
+      ResourceId: !Sub service/${Cluster}/${OrderService.Name}
+      MinCapacity: 1
+      MaxCapacity: 4
+      ScheduledActions:
+        # Maximum 0 as well as minimum 0, so that load cannot restart tasks at night.
+        - ScheduledActionName: cafe-order-night-stop
+          Schedule: cron(0 22 * * ? *)
+          Timezone: Asia/Thimphu
+          ScalableTargetAction: {MinCapacity: 0, MaxCapacity: 0}
+        - ScheduledActionName: cafe-order-morning-start
+          Schedule: cron(0 7 * * ? *)
+          Timezone: Asia/Thimphu
+          ScalableTargetAction: {MinCapacity: 1, MaxCapacity: 4}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  OrderScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Condition: Services
+    DeletionPolicy: Delete
+    Properties:
+      PolicyName: cafe-order-cpu-50
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref OrderScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageCPUUtilization
+        TargetValue: 50
+        ScaleOutCooldown: 60
+        ScaleInCooldown: 120
+
+Outputs:
+  ClusterName:
+    Value: !Ref Cluster
+    Export: {Name: cafe-cluster-name}
+  ExecutionRoleArn:
+    Value: !GetAtt ExecutionRole.Arn
+    Export: {Name: cafe-ecs-execution-role-arn}
+  MenuRepositoryUri:
+    Value: !GetAtt MenuRepository.RepositoryUri
+    Export: {Name: cafe-menu-repo-uri}
+  MenuRepositoryArn:
+    Value: !GetAtt MenuRepository.Arn
+    Export: {Name: cafe-menu-repo-arn}
+  MenuTaskRoleArn:
+    Value: !GetAtt MenuTaskRole.Arn
+    Export: {Name: cafe-menu-task-role-arn}
+  MenuServiceName:
+    Condition: Services
+    Value: !GetAtt MenuService.Name
+    Export: {Name: cafe-menu-service-name}
+  OrderRepositoryUri:
+    Value: !GetAtt OrderRepository.RepositoryUri
+    Export: {Name: cafe-order-repo-uri}
+  OrderRepositoryArn:
+    Value: !GetAtt OrderRepository.Arn
+    Export: {Name: cafe-order-repo-arn}
+  OrderTaskRoleArn:
+    Value: !GetAtt OrderTaskRole.Arn
+    Export: {Name: cafe-order-task-role-arn}
+  OrderServiceName:
+    Condition: Services
+    Value: !GetAtt OrderService.Name
+    Export: {Name: cafe-order-service-name}
