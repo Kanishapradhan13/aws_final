@@ -1,0 +1,51 @@
+byDate query for 2026-11-29, 20261128-204418Z
+$ aws dynamodb query --table-name cafe-orders --index-name byDate --key-condition-expression 'orderDate = :d'  (:d = 2026-11-29)
+{"Count":14,"ScannedCount":14,"MorePages":false}
+
+pickup  status     Nu  created (UTC)             items
+A-001	Collected	80	2026-11-28T18:59:33.395Z	1 x Beef Momo (6 pieces)
+A-002	Collected	80	2026-11-28T19:00:28.544Z	1 x Ema Datshi with Rice
+A-003	Collected	20	2026-11-28T20:00:28.095Z	1 x Suja (Butter Tea)
+A-004	Collected	20	2026-11-28T20:02:17.761Z	1 x Suja (Butter Tea)
+A-005	Collected	20	2026-11-28T20:03:27.166Z	1 x Suja (Butter Tea)
+A-006	Collected	80	2026-11-28T20:06:13.619Z	1 x Ema Datshi with Rice
+A-007	Collected	20	2026-11-28T20:06:50.859Z	1 x Suja (Butter Tea)
+A-008	Collected	20	2026-11-28T20:06:53.086Z	1 x Suja (Butter Tea)
+A-009	Collected	20	2026-11-28T20:06:55.333Z	1 x Suja (Butter Tea)
+A-010	Collected	20	2026-11-28T20:06:57.922Z	1 x Suja (Butter Tea)
+A-011	Collected	20	2026-11-28T20:06:59.953Z	1 x Suja (Butter Tea)
+A-012	Collected	20	2026-11-28T20:07:01.466Z	1 x Suja (Butter Tea)
+A-013	Collected	20	2026-11-28T20:07:03.898Z	1 x Suja (Butter Tea)
+A-014	Collected	20	2026-11-28T20:07:26.653Z	1 x Suja (Butter Tea)
+
+== totals worked out from the query result with jq (not with the Lambda's code)
+{
+  "totalOrders": 14,
+  "collectedOrders": 14,
+  "revenueNu": 460,
+  "topItems": [
+    {
+      "name": "Suja (Butter Tea)",
+      "qty": 11
+    },
+    {
+      "name": "Ema Datshi with Rice",
+      "qty": 2
+    },
+    {
+      "name": "Beef Momo (6 pieces)",
+      "qty": 1
+    }
+  ],
+  "busiestHour": {
+    "hour": 2,
+    "orders": 12
+  },
+  "ordersByThimphuHour": {
+    "0": 1,
+    "1": 1,
+    "2": 12
+  }
+}
+
+whole-table cross check: {"items":14,"collected":14,"collectedNu":460,"dates":["2026-11-29"]}

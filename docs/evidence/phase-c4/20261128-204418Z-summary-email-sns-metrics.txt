@@ -1,0 +1,36 @@
+Email delivery, as far as AWS can show it, 2026-11-28T20:48:01Z
+SNS does not offer delivery status logs for email subscriptions, so the evidence is the topic's metrics.
+First manual run: 2026-11-28T20:46:49Z (metric times below are shown in local time, UTC+6)
+
+== AWS/SNS NumberOfMessagesPublished, topic cafe-admin, last 3 hours (per minute, non-zero)
+  2026-11-29T01:58:00+06:00  1.0
+  2026-11-29T02:20:00+06:00  1.0
+  2026-11-29T02:46:00+06:00  1.0
+
+== AWS/SNS NumberOfNotificationsDelivered, topic cafe-admin, last 3 hours (per minute, non-zero)
+  2026-11-29T01:40:00+06:00  1.0
+  2026-11-29T01:58:00+06:00  1.0
+  2026-11-29T02:20:00+06:00  1.0
+  2026-11-29T02:46:00+06:00  1.0
+  2026-11-29T02:47:00+06:00  1.0
+
+== AWS/SNS NumberOfNotificationsFailed, topic cafe-admin, last 3 hours (per minute, non-zero)
+  none
+
+== AWS/SNS NumberOfNotificationsFilteredOut, topic cafe-admin, last 3 hours (per minute, non-zero)
+  none
+
+== subscription
+{"Confirmed":"1","Pending":"0","Deleted":"0"}
+delivery status logging attributes set on the topic: []
+
+== function errors in the last 3 hours (one value per period): 0.0	0.0
+
+== totals for the two manual runs, queried again 2026-11-28T20:48:32Z (the first query ran before the second publish appeared)
+window from 2026-11-28T20:46:00Z: published 2, delivered 2, failed 0
+NumberOfMessagesPublished per minute:
+  2026-11-29T02:46:00+06:00  1.0
+  2026-11-29T02:47:00+06:00  1.0
+NumberOfNotificationsDelivered per minute:
+  2026-11-29T02:46:00+06:00  1.0
+  2026-11-29T02:47:00+06:00  1.0

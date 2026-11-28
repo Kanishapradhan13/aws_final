@@ -1,0 +1,22 @@
+Second manual run, 2026-11-28T20:47:31Z
+cafe-summaries before: [{"id":"COUNTER#2026-11-29","count":"14","totalOrders":null,"revenueNu":null,"generatedAt":null},{"id":"DATE#2026-11-29","count":null,"totalOrders":"14","revenueNu":"460","generatedAt":"2026-11-28T20:46:55.849Z"}]
+
+$ scripts/deploy.sh layer4
+02:47:37  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+
+02:47:37  == Layer 4: check the daily summary (this sends the admin email)
+{"date":"2026-11-29","totalOrders":14,"collectedOrders":14,"revenueNu":460,"topItems":[{"name":"Suja (Butter Tea)","qty":11},{"name":"Ema Datshi with Rice","qty":2},{"name":"Beef Momo (6 pieces)","qty":1}],"busiestHour":{"hour":2,"orders":12}}
+02:47:42  Row DATE#2026-11-29 is in cafe-summaries. Check the admin inbox for the email.
+02:47:42  Done in 5 seconds
+exit code: 0
+
+cafe-summaries after:  [{"id":"COUNTER#2026-11-29","count":"14","totalOrders":null,"revenueNu":null,"generatedAt":null},{"id":"DATE#2026-11-29","count":null,"totalOrders":"14","revenueNu":"460","generatedAt":"2026-11-28T20:47:40.458Z"}]
+
+== checks
+DATE# rows for 2026-11-29: 1 (expected 1)
+total items in cafe-summaries: 2 before, 2 after
+function responses identical: yes
+rows identical apart from generatedAt: yes
+fields that differ: ["DATE#2026-11-29.generatedAt"]
+cafe-orders unchanged: yes
+note: each run publishes again, so the admin receives one email per run

@@ -57,3 +57,11 @@
 | phase-c3/20261128-195828Z-poison-message-to-dlq-and-alarm.txt | Poisoned message in the DLQ after 3 receives, alarm ALARM with email action, then cleared | Layer 3 checkpoint: DLQ and alarm |
 | phase-c3/20261128-195828Z-six-alarms-dashboard-and-trail.txt | 6 alarms, the dashboard, and CloudTrail logging to its bucket | Monitoring and audit |
 | phase-c3/20261128-195828Z-restored-and-running.txt | Everything restored after the tests; drift check and the false positive explained; running resources | Failure tests restored |
+| phase-c4/20261128-204418Z-drift-check-schedule-in-correct-group.txt | All 8 stacks in sync; the schedule is checked in cafe-schedules | Everything managed as code: drift check |
+| phase-c4/20261128-204418Z-schedule-enabled-2000-thimphu.txt | Schedule enabled, cron 20:00, Asia/Thimphu | Layer 4: daily schedule |
+| phase-c4/20261128-204418Z-bydate-query-and-expected-totals.txt | byDate query result and independently computed totals | Layer 4: summary inputs |
+| phase-c4/20261128-204418Z-summary-run-1-row-and-publish.txt | Manual invoke writes the DATE# row, totals match, function logs summary sent | Layer 4 checkpoint: row written and email sent |
+| phase-c4/20261128-204418Z-summary-run-2-safe-to-repeat.txt | Second run leaves one row with the same totals | Layer 4: safe to repeat |
+| phase-c4/20261128-204418Z-summary-email-sns-metrics.txt | SNS metrics show both summaries published and delivered, none failed | Layer 4 checkpoint: email delivery |
+| phase-c4/20261128-204418Z-summary-missed-alarm-ok.txt | cafe-summary-missed went from ALARM to OK; all 6 alarms OK | Monitoring: missed summary alarm |
+| phase-c4/20261128-204418Z-what-is-running.txt | Running resources after layer 4 | Cost control |

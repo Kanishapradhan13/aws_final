@@ -1,0 +1,14 @@
+$ scripts/check-drift.sh
+02:44:21  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+cafe-network: IN SYNC
+cafe-data: IN SYNC
+cafe-auth: IN SYNC
+cafe-alb: IN SYNC
+cafe-compute: IN SYNC
+cafe-edge: IN SYNC
+cafe-events: IN SYNC
+    ok     DailySummarySchedule: reported DELETED, but it exists in group cafe-schedules and matches the template
+cafe-monitoring: IN SYNC
+
+8 stack(s) checked, 0 drifted
+exit code: 0

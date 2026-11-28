@@ -1,0 +1,14 @@
+Daily summary schedule, 20261128-204418Z
+$ aws scheduler get-schedule --group-name cafe-schedules --name cafe-daily-summary
+{
+    "Name": "cafe-daily-summary",
+    "Group": "cafe-schedules",
+    "State": "ENABLED",
+    "Cron": "cron(0 20 * * ? *)",
+    "Timezone": "Asia/Thimphu",
+    "FlexibleWindow": "OFF",
+    "Target": "arn:aws:lambda:us-east-1:<account>:function:cafe-summary",
+    "Input": "{}",
+    "Retries": 2,
+    "Role": "arn:aws:iam::<account>:role/cafe-scheduler-role"
+}

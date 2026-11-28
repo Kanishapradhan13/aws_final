@@ -1,0 +1,21 @@
+cafe-summary-missed, 2026-11-28T20:48:14Z
+{
+    "State": "OK",
+    "Updated": "2026-11-29T02:47:14.081000+06:00",
+    "Reason": "Threshold Crossed: 1 datapoint [1.0 (27/11/26 20:47:00)] was not less than the threshold (1.0).",
+    "MissingData": "breaching",
+    "Expression": "runs - FILL(errors, 0)"
+}
+$ history
+2026-11-29T02:47:14.081000+06:00	StateUpdate	Alarm updated from ALARM to OK
+2026-11-29T01:58:14.137000+06:00	Action	Successfully executed action arn:aws:sns:us-east-1:<account>:cafe-admin
+2026-11-29T01:58:14.090000+06:00	StateUpdate	Alarm updated from INSUFFICIENT_DATA to ALARM
+2026-11-29T01:57:08.720000+06:00	ConfigurationUpdate	Alarm "cafe-summary-missed" created
+
+$ all cafe alarms
+cafe-api-5xx	OK
+cafe-api-latency-p95	OK
+cafe-dlq-messages	OK
+cafe-lambda-errors	OK
+cafe-summary-missed	OK
+cafe-unhealthy-targets	OK

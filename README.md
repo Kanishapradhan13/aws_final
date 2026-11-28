@@ -19,10 +19,11 @@ The hook removes AI attribution lines from commit messages and keeps human co-au
 
 ## Deploy to AWS
 
-Layers 1 to 3 and monitoring are deployed (see [docs/PLAN.md](docs/PLAN.md)). Stacks are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and running costs in [docs/COST.md](docs/COST.md). Needs the AWS CLI, SAM CLI, cfn-lint, jq, Node 24 and Docker.
+Layers 1 to 4 and monitoring are deployed (see [docs/PLAN.md](docs/PLAN.md)). Stacks are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and running costs in [docs/COST.md](docs/COST.md). Needs the AWS CLI, SAM CLI, cfn-lint, jq, Node 24 and Docker.
 
 ```sh
 scripts/validate.sh                  # checks every template; creates nothing
+scripts/check-drift.sh               # was anything changed outside CloudFormation? (reads only)
 scripts/test/run.sh                  # tests the scripts against a fake AWS
 scripts/deploy.sh layer1             # network, data, auth
 scripts/deploy.sh layer2             # images, load balancer, services, edge, frontend

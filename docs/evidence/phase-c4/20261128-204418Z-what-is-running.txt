@@ -1,0 +1,14 @@
+What is running after layer 4, 2026-11-28T20:48:58Z
+cafe-monitoring	CREATE_COMPLETE
+cafe-events	UPDATE_COMPLETE
+cafe-edge	UPDATE_COMPLETE
+cafe-alb	CREATE_COMPLETE
+cafe-compute	UPDATE_COMPLETE
+cafe-auth	CREATE_COMPLETE
+cafe-data	CREATE_COMPLETE
+cafe-network	CREATE_COMPLETE
+cafe-budgets	CREATE_COMPLETE
+cafe-menu-service	1	1
+cafe-order-service	1	1
+load balancers: cafe-alb
+month to date, whole account: 3.292

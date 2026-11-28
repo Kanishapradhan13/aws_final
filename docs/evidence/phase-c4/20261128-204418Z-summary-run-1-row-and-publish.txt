@@ -1,0 +1,64 @@
+First manual run, 2026-11-28T20:46:49Z
+$ scripts/deploy.sh layer4
+02:46:52  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+
+02:46:52  == Layer 4: check the daily summary (this sends the admin email)
+{"date":"2026-11-29","totalOrders":14,"collectedOrders":14,"revenueNu":460,"topItems":[{"name":"Suja (Butter Tea)","qty":11},{"name":"Ema Datshi with Rice","qty":2},{"name":"Beef Momo (6 pieces)","qty":1}],"busiestHour":{"hour":2,"orders":12}}
+02:46:58  Row DATE#2026-11-29 is in cafe-summaries. Check the admin inbox for the email.
+02:46:58  Done in 6 seconds
+exit code: 0
+
+$ aws dynamodb get-item --table-name cafe-summaries (DATE#2026-11-29)
+{
+  "collectedOrders": 14,
+  "date": "2026-11-29",
+  "summaryId": "DATE#2026-11-29",
+  "revenueNu": 460,
+  "topItems": [
+    {
+      "name": "Suja (Butter Tea)",
+      "qty": 11
+    },
+    {
+      "name": "Ema Datshi with Rice",
+      "qty": 2
+    },
+    {
+      "name": "Beef Momo (6 pieces)",
+      "qty": 1
+    }
+  ],
+  "totalOrders": 14,
+  "generatedAt": "2026-11-28T20:46:55.849Z",
+  "busiestHour": {
+    "hour": 2,
+    "orders": 12
+  }
+}
+
+== compare with the totals worked out independently
+{"field":"totalOrders","expected":14,"row":14,"match":true}
+{"field":"collectedOrders","expected":14,"row":14,"match":true}
+{"field":"revenueNu","expected":460,"row":460,"match":true}
+{"field":"topItems","expected":[{"name":"Suja (Butter Tea)","qty":11},{"name":"Ema Datshi with Rice","qty":2},{"name":"Beef Momo (6 pieces)","qty":1}],"row":[{"name":"Suja (Butter Tea)","qty":11},{"name":"Ema Datshi with Rice","qty":2},{"name":"Beef Momo (6 pieces)","qty":1}],"match":true}
+{"field":"busiestHour","expected":{"hour":2,"orders":12},"row":{"hour":2,"orders":12},"match":true}
+
+== the function's log for this run (the publish happens just before 'summary sent')
+INIT_START Runtime Version: nodejs:24.mainline.v133	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:5915919e3a275ae93c068552f578e6774fc41f12a071eca98f633464f19d225b
+START RequestId: d9f2adc0-c84f-483d-9411-d09542a4550e Version: $LATEST
+2026-11-28T20:46:56.768Z	d9f2adc0-c84f-483d-9411-d09542a4550e	INFO	{"level":"info","service":"summary","message":"summary sent","date":"2026-11-29","totalOrders":14}
+END RequestId: d9f2adc0-c84f-483d-9411-d09542a4550e
+REPORT RequestId: d9f2adc0-c84f-483d-9411-d09542a4550e	Duration: 969.58 ms	Billed Duration: 1366 ms	Memory Size: 256 MB	Max Memory Used: 110 MB	Init Duration: 396.18 ms	
+
+== message text, rebuilt locally with the function's own formatter from its response (SNS does not return it)
+Cafe daily summary for 2026-11-29
+
+Total orders: 14
+Collected orders: 14
+Revenue (collected orders only): Nu 460
+Busiest hour (Thimphu time): 02:00 to 03:00, 12 orders
+
+Top items by quantity (all orders):
+1. Suja (Butter Tea) x 11
+2. Ema Datshi with Rice x 2
+3. Beef Momo (6 pieces) x 1
