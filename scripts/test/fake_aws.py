@@ -78,7 +78,12 @@ elif (service, operation) == ('cloudformation', 'describe-stacks'):
         print(stacks[name]['params'].get('DeployServices', 'true'))
 elif (service, operation) == ('cloudformation', 'list-exports'):
     wanted = re.search(r"Name=='([^']+)'", query).group(1)
-    print(exports(stacks).get(wanted, 'None'))
+    value = exports(stacks).get(wanted)
+    if opt('--output') == 'json':
+        print(json.dumps(value))
+    else:
+        # As the real CLI does with more than one page: one result per page.
+        print(f'{value or "None"}\nNone')
 elif (service, operation) == ('cloudformation', 'package'):
     open(opt('--output-template-file'), 'w').write('packaged')
 elif (service, operation) == ('cloudformation', 'deploy'):

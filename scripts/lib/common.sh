@@ -51,10 +51,12 @@ require_ours() {
 }
 
 # The value of a CloudFormation export, or nothing.
+# The output must be JSON: with text output the CLI runs the query on each page
+# of results separately, and past 100 exports that adds stray "None" lines.
 export_value() {
   local v
-  v=$(aws cloudformation list-exports --query "Exports[?Name=='$1'].Value | [0]" --output text) || die "could not list exports"
-  [ "$v" = None ] || printf '%s' "$v"
+  v=$(aws cloudformation list-exports --query "Exports[?Name=='$1'].Value | [0]" --output json) || die "could not list exports"
+  jq -j '. // empty' <<<"$v"
 }
 
 require_export() {
