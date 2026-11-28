@@ -12,8 +12,27 @@ function formatPickupCode(number) {
   return `A-${String(number).padStart(3, '0')}`;
 }
 
+/**
+ * Returns a function that runs tasks with the same key one after another, while
+ * tasks with different keys still run in parallel.
+ */
+function createKeyedQueue() {
+  const tails = new Map();
+  return (key, task) => {
+    const run = (tails.get(key) ?? Promise.resolve()).then(task);
+    // The tail never rejects, so one failed task does not block the next.
+    const tail = run.catch(() => {}).finally(() => {
+      if (tails.get(key) === tail) tails.delete(key);
+    });
+    tails.set(key, tail);
+    return run;
+  };
+}
+
 /** Order business rules. `now` is injectable so tests can fix the time. */
 function createOrderStore({ db, tables, now = () => new Date() }) {
+  const oneAtATime = createKeyedQueue();
+
   /** Run a query and follow every page. */
   async function queryAll(input) {
     const items = [];
@@ -40,11 +59,7 @@ function createOrderStore({ db, tables, now = () => new Date() }) {
     }));
   }
 
-  /**
-   * Enforce the open order limit with the byStudent index.
-   * Known limit: the index is eventually consistent and this check is separate
-   * from the write, so truly simultaneous requests can pass it together.
-   */
+  /** Enforce the open order limit with the byStudent index. */
   async function assertBelowOpenLimit(studentId) {
     const placeholders = OPEN_STATUSES.map((_, i) => `:s${i}`);
     const open = await queryAll({
@@ -79,30 +94,37 @@ function createOrderStore({ db, tables, now = () => new Date() }) {
   return {
     async create(student, requested) {
       const items = await priceItems(requested);
-      await assertBelowOpenLimit(student.sub);
 
-      // Taken last so that rejected orders do not use up pickup numbers.
-      const createdAt = now();
-      const orderDate = thimphuDate(createdAt);
-      const order = {
-        orderId: crypto.randomUUID(),
-        studentId: student.sub,
-        studentEmail: student.email,
-        items,
-        totalNu: items.reduce((sum, i) => sum + i.priceNu * i.qty, 0),
-        status: STATUSES[0],
-        pickupCode: await nextPickupCode(orderDate),
-        orderDate,
-        createdAt: createdAt.toISOString(),
-      };
+      // The limit check and the write are separate steps, so one student's
+      // requests are queued to stop parallel requests passing the check together.
+      // Known limit: the queue is per task and byStudent is eventually
+      // consistent, so with several tasks the limit can still be exceeded.
+      return oneAtATime(student.sub, async () => {
+        await assertBelowOpenLimit(student.sub);
 
-      // The one and only write to cafe-orders. DynamoDB Streams drives the rest.
-      await db.send(new PutCommand({
-        TableName: tables.orders,
-        Item: order,
-        ConditionExpression: 'attribute_not_exists(orderId)',
-      }));
-      return order;
+        // Taken after the checks so that rejected orders use no pickup number.
+        const createdAt = now();
+        const orderDate = thimphuDate(createdAt);
+        const order = {
+          orderId: crypto.randomUUID(),
+          studentId: student.sub,
+          studentEmail: student.email,
+          items,
+          totalNu: items.reduce((sum, i) => sum + i.priceNu * i.qty, 0),
+          status: STATUSES[0],
+          pickupCode: await nextPickupCode(orderDate),
+          orderDate,
+          createdAt: createdAt.toISOString(),
+        };
+
+        // The one and only write to cafe-orders. DynamoDB Streams drives the rest.
+        await db.send(new PutCommand({
+          TableName: tables.orders,
+          Item: order,
+          ConditionExpression: 'attribute_not_exists(orderId)',
+        }));
+        return order;
+      });
     },
 
     /** A student's orders, newest first. */

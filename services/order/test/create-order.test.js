@@ -113,6 +113,49 @@ describe('open order limit', () => {
   });
 });
 
+describe('simultaneous orders', () => {
+  /** A mocked orders table that remembers what was written. */
+  function statefulDb({ failFirstPut = false } = {}) {
+    const saved = [];
+    let puts = 0;
+    return fakeDb({
+      overrides: {
+        QueryCommand: (input) => ({
+          Items: saved.filter((o) => o.studentId === input.ExpressionAttributeValues[':studentId']),
+        }),
+        PutCommand: (input) => {
+          puts += 1;
+          if (failFirstPut && puts === 1) throw new Error('write failed');
+          saved.push(input.Item);
+          return {};
+        },
+      },
+    });
+  }
+  const burst = (app, who, count) => Promise.all(Array.from({ length: count }, () =>
+    request(app).post('/api/orders').set({ 'x-test-user': who }).send(oneItem)));
+  const statuses = (results) => results.map((r) => r.status).sort();
+
+  test('only 3 of 10 parallel requests from one student succeed', async () => {
+    const db = statefulDb();
+    const results = await burst(buildApp({ db }), 'student-1', 10);
+    expect(statuses(results)).toEqual([...Array(3).fill(201), ...Array(7).fill(409)]);
+    expect(db.of('PutCommand')).toHaveLength(3);
+  });
+
+  test('each student has their own limit', async () => {
+    const app = buildApp({ db: statefulDb() });
+    const [a, b] = await Promise.all([burst(app, 'a', 4), burst(app, 'b', 4)]);
+    for (const results of [a, b]) expect(statuses(results)).toEqual([201, 201, 201, 409]);
+  });
+
+  test('a failed write does not block the requests behind it', async () => {
+    const app = buildApp({ db: statefulDb({ failFirstPut: true }) });
+    const results = await burst(app, 'student-1', 4);
+    expect(statuses(results)).toEqual([201, 201, 201, 500]);
+  });
+});
+
 describe('pickup code and the one write rule', () => {
   test('returns orderId and pickupCode from the atomic counter', async () => {
     const db = fakeDb({ counter: 47 });

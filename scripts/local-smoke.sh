@@ -105,6 +105,15 @@ check "final status is Collected" Collected "$(stored_status "$first")"
 set_status staff no-such-order Preparing; check "unknown order is not found" 404 "$STATUS"
 call student POST "$ORDER_URL/api/orders" "$ONE"; check "a new order is allowed after collection" 201 "$STATUS"
 
+echo "== 6. 10 simultaneous orders from one new student"
+burst_user="$STUDENT-burst"
+codes=$(for _ in 1 2 3 4 5 6 7 8 9 10; do
+  curl -sS --max-time 20 -o /dev/null -w '%{http_code}\n' -X POST -H "x-test-user: $burst_user" \
+    -H 'content-type: application/json' -d "$ONE" "$ORDER_URL/api/orders" &
+done; wait)
+check "accepted in the burst" 3 "$(grep -c '^201$' <<<"$codes")"
+check "rejected in the burst" 7 "$(grep -c '^409$' <<<"$codes")"
+
 echo
 echo "Result: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]
