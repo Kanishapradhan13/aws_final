@@ -1,0 +1,20 @@
+Alarms, errors during the rollout and drift, 2026-11-28T21:13:15Z
+during the rollout window 21:04 to 21:10 UTC: API requests 23, API 5xx 0, ALB 5xx 0, target 5xx 0
+(there was little or no traffic then, so this does not prove the rollout had no downtime)
+
+cafe-api-5xx	OK
+cafe-api-latency-p95	OK
+cafe-dlq-messages	OK
+cafe-lambda-errors	OK
+cafe-summary-missed	OK
+cafe-unhealthy-targets	OK
+
+$ scripts/check-drift.sh compute pipeline
+03:13:26  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+cafe-compute: DRIFTED
+    DRIFT  MenuService MODIFIED /TaskDefinition
+    DRIFT  OrderService MODIFIED /TaskDefinition
+cafe-pipeline: IN SYNC
+
+2 stack(s) checked, 1 drifted
+exit code: 1

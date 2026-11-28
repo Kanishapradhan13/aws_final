@@ -1,0 +1,57 @@
+Pipeline deployed, connection pending approval, 20261128-205450Z
+02:52:33  == Layer 5: pipeline and monitoring
+02:52:39  == Deploying cafe-pipeline
+02:54:24  cafe-pipeline is CREATE_COMPLETE
+02:54:29  == Deploying cafe-monitoring
+02:54:35  cafe-monitoring is CREATE_COMPLETE
+02:54:39  GitHub connection cafe-github is PENDING
+02:54:39  Done in 126 seconds
+
+cafe-pipeline: CREATE_COMPLETE, failed events: 0
+$ connection
+[
+    {
+        "Name": "cafe-github",
+        "Provider": "GitHub",
+        "Status": "PENDING"
+    }
+]
+$ pipeline
+{"Type":"V2","Mode":"SUPERSEDED","Stages":[{"Stage":"Source","Actions":["GitHub"]},{"Stage":"Build","Actions":["TestBuildPush"]},{"Stage":"Deploy","Actions":["MenuService","OrderService","Frontend"]}]}
+source: Kanishapradhan13/aws_final	main
+$ build projects
+[
+    {
+        "Name": "cafe-build",
+        "Type": "ARM_CONTAINER",
+        "Compute": "BUILD_GENERAL1_SMALL",
+        "Image": "aws/codebuild/amazonlinux-aarch64-standard:3.0",
+        "Privileged": true,
+        "BuildSpec": "infra/buildspec.yml",
+        "EnvNames": [
+            "MENU_REPO_URI",
+            "ORDER_REPO_URI"
+        ]
+    },
+    {
+        "Name": "cafe-frontend-deploy",
+        "Type": "ARM_CONTAINER",
+        "Compute": "BUILD_GENERAL1_SMALL",
+        "Image": "aws/codebuild/amazonlinux-aarch64-standard:3.0",
+        "Privileged": false,
+        "BuildSpec": "infra/buildspec-frontend.yml",
+        "EnvNames": [
+            "SITE_BUCKET",
+            "DISTRIBUTION_ID",
+            "WS_URL",
+            "USER_POOL_ID",
+            "CLIENT_ID"
+        ]
+    }
+]
+$ artifact bucket
+{"BlockPublicAcls":true,"IgnorePublicAcls":true,"BlockPublicPolicy":true,"RestrictPublicBuckets":true}
+expire-artifacts	Enabled	7
+$ executions so far (started automatically on creation; the source cannot run until approval)
+Failed	CreatePipeline	2026-11-29T02:53:49.666000+06:00
+Source	GitHub	Failed	Connection cafe-github is not available

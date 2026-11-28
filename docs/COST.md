@@ -1,6 +1,6 @@
 # Daily cost estimate
 
-Worked out from the templates in `infra/`, with us-east-1 on-demand prices read from the AWS Price List API on 2026-11-28. It is an estimate: nothing from these templates is deployed yet. Free tiers are ignored unless stated, because the account is shared.
+Worked out from the templates in `infra/`, with us-east-1 on-demand prices read from the AWS Price List API on 2026-11-28. It is an estimate, not a bill. Free tiers are ignored unless stated, because the account is shared.
 
 ## A normal day (night stop on, about 2 pushes, light class use)
 
@@ -13,7 +13,7 @@ Worked out from the templates in `infra/`, with us-east-1 on-demand prices read 
 | CloudTrail | `monitoring`: 1 trail, management events, logs kept 30 days | first copy of management events is free; S3 storage and about 300 uploads a day | under $0.01 |
 | Parameter Store | `data`, `events`: 5 standard parameters | standard parameters and standard throughput are free | $0.00 |
 | Logs | 7 day retention | about 0.05 GB × $0.50 | $0.03 |
-| Pipeline and builds | `pipeline`: V2, ARM small | per push about 15 action-minutes × $0.002 and 7 build-minutes × $0.0034 = $0.05 | $0.10 |
+| Pipeline and builds | `pipeline`: V2, ARM small | per push (first run measured) about 10 action-minutes × $0.002 and 2 build-minutes × $0.0034 = $0.03 | $0.06 |
 | Requests and data | HTTP and WebSocket APIs, DynamoDB, Lambda, SQS, Pipes, SNS, S3, ECR, KMS | about 50,000 API calls and 500 orders | $0.10 |
 | **Total** | | | **about $1.30** |
 

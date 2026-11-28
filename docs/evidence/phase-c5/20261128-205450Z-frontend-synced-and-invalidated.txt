@@ -1,0 +1,41 @@
+Frontend sync and CloudFront invalidation, 2026-11-28T21:10:47Z  (pushed 2026-11-28T21:04:47Z)
+$ site bucket objects
+2026-11-28T21:08:49+00:00	256	config.json
+2026-11-28T21:08:49+00:00	5186	css/styles.css
+2026-11-28T21:08:49+00:00	1383	index.html
+2026-11-28T21:08:49+00:00	1449	js/alerts.js
+2026-11-28T21:08:49+00:00	2259	js/api.js
+2026-11-28T21:08:49+00:00	3648	js/auth-view.js
+2026-11-28T21:08:49+00:00	6712	js/auth.js
+2026-11-28T21:08:49+00:00	363	js/config.js
+2026-11-28T21:08:49+00:00	1528	js/dom.js
+2026-11-28T21:08:49+00:00	2330	js/live.js
+2026-11-28T21:08:49+00:00	1570	js/order-store.js
+2026-11-28T21:08:49+00:00	1177	js/page.js
+2026-11-28T21:08:49+00:00	5930	js/staff.js
+2026-11-28T21:08:49+00:00	8037	js/student.js
+2026-11-28T21:08:49+00:00	1904	staff.html
+$ invalidations (newest first)
+I4JTZIBJL3YD19TXT8Q9GQ1F3J	Completed	2026-11-28T21:08:49.559000+00:00
+ID3WPO58O0WSFTGK0ZUP9EMWKR	Completed	2026-11-28T19:56:42.628000+00:00
+IBNKDCMF911C0YMYJ6LK525K0T	Completed	2026-11-28T18:58:03.381000+00:00
+$ newest invalidation paths
+["/*"]
+
+== what CloudFront serves compared with commit ea4223dfb534608274766fc9f40b649abc8c8715 (every tracked frontend file except the two config files)
+css/styles.css  served=3880077f020d  commit=3880077f020d  match
+index.html  served=24375a863802  commit=24375a863802  match
+js/alerts.js  served=c117c535b9ac  commit=c117c535b9ac  match
+js/api.js  served=5fda3f23274a  commit=5fda3f23274a  match
+js/auth-view.js  served=cfe6d2c34a21  commit=cfe6d2c34a21  match
+js/auth.js  served=fdbd4865366a  commit=fdbd4865366a  match
+js/config.js  served=fbbd18a0c3ce  commit=fbbd18a0c3ce  match
+js/dom.js  served=aaadccf3ade5  commit=aaadccf3ade5  match
+js/live.js  served=60dcb6dab437  commit=60dcb6dab437  match
+js/order-store.js  served=f41418bd1079  commit=f41418bd1079  match
+js/page.js  served=1728653e181d  commit=1728653e181d  match
+js/staff.js  served=1fa1d33ba080  commit=1fa1d33ba080  match
+js/student.js  served=bb368642e621  commit=bb368642e621  match
+staff.html  served=8d804cd8c099  commit=8d804cd8c099  match
+config.local.json: HTTP 403 (not uploaded)
+config.json: {"apiBase":"/api","wsUrl":"wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod","pollIntervalMs":15000,"devLogin":false}

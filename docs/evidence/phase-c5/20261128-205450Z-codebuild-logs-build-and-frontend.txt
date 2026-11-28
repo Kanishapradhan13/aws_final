@@ -1,0 +1,66 @@
+CodeBuild: cafe-build
+status SUCCEEDED, ARM_CONTAINER BUILD_GENERAL1_SMALL, privileged true
+  SUBMITTED SUCCEEDED 0s
+  QUEUED SUCCEEDED 0s
+  PROVISIONING SUCCEEDED 5s
+  DOWNLOAD_SOURCE SUCCEEDED 0s
+  INSTALL SUCCEEDED 15s
+  PRE_BUILD SUCCEEDED 8s
+  BUILD SUCCEEDED 17s
+  POST_BUILD SUCCEEDED 0s
+  UPLOAD_ARTIFACTS SUCCEEDED 0s
+  FINALIZING SUCCEEDED 0s
+  COMPLETED  0s
+
+-- selected log lines
+19:[Container] 2026/11/28 21:05:05.980682 Phase complete: DOWNLOAD_SOURCE State: SUCCEEDED
+22:[Container] 2026/11/28 21:05:06.108429 Running command npm run install:all
+83:[Container] 2026/11/28 21:05:21.143775 Phase complete: INSTALL State: SUCCEEDED
+86:[Container] 2026/11/28 21:05:21.181608 Running command npm run lint
+104:[Container] 2026/11/28 21:05:23.062813 Running command npm test
+146:Test Suites: 1 passed, 1 total
+147:Tests:       28 passed, 28 total
+160:Test Suites: 4 passed, 4 total
+161:Tests:       75 passed, 75 total
+175:Test Suites: 5 passed, 5 total
+176:Tests:       80 passed, 80 total
+181:[Container] 2026/11/28 21:05:26.800344 Running command aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "${MENU_REPO_URI%%/*}"
+187:Login Succeeded
+189:[Container] 2026/11/28 21:05:29.586217 Phase complete: PRE_BUILD State: SUCCEEDED
+192:[Container] 2026/11/28 21:05:29.626003 Running command bash scripts/build-images.sh
+258:#11 naming to <account>.dkr.ecr.us-east-1.amazonaws.com/cafe-menu-service:ea4223dfb534608274766fc9f40b649abc8c8715 done
+337:#10 naming to <account>.dkr.ecr.us-east-1.amazonaws.com/cafe-order-service:ea4223dfb534608274766fc9f40b649abc8c8715 done
+368:[Container] 2026/11/28 21:05:47.577705 Phase complete: BUILD State: SUCCEEDED
+371:[Container] 2026/11/28 21:05:47.622816 Phase complete: POST_BUILD State: SUCCEEDED
+390:[Container] 2026/11/28 21:05:47.848167 Phase complete: UPLOAD_ARTIFACTS State: SUCCEEDED
+
+CodeBuild: cafe-frontend-deploy
+status SUCCEEDED, privileged false
+Generated config.json:
+{
+  "apiBase": "/api",
+  "wsUrl": "wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod",
+  "pollIntervalMs": 15000,
+  "cognito": {
+    "region": "us-east-1",
+    "userPoolId": "<user-pool-id>",
+    "clientId": "<client-id>"
+  }
+}
+upload: ../../../../tmp/tmp.CWIhpWyiYb/css/styles.css to s3://cafe-site-<account>-us-east-1/css/styles.css
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/alerts.js to s3://cafe-site-<account>-us-east-1/js/alerts.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/config.json to s3://cafe-site-<account>-us-east-1/config.json
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/config.js to s3://cafe-site-<account>-us-east-1/js/config.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/dom.js to s3://cafe-site-<account>-us-east-1/js/dom.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/index.html to s3://cafe-site-<account>-us-east-1/index.html
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/live.js to s3://cafe-site-<account>-us-east-1/js/live.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/auth-view.js to s3://cafe-site-<account>-us-east-1/js/auth-view.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/api.js to s3://cafe-site-<account>-us-east-1/js/api.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/order-store.js to s3://cafe-site-<account>-us-east-1/js/order-store.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/page.js to s3://cafe-site-<account>-us-east-1/js/page.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/student.js to s3://cafe-site-<account>-us-east-1/js/student.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/staff.html to s3://cafe-site-<account>-us-east-1/staff.html
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/staff.js to s3://cafe-site-<account>-us-east-1/js/staff.js
+upload: ../../../../tmp/tmp.CWIhpWyiYb/js/auth.js to s3://cafe-site-<account>-us-east-1/js/auth.js
+I4JTZIBJL3YD19TXT8Q9GQ1F3J	InProgress
+Frontend published

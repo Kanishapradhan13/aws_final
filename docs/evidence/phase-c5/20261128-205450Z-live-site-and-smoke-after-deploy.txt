@@ -1,0 +1,70 @@
+$ scripts/smoke.sh   after pipeline deployment of ea4223dfb534608274766fc9f40b649abc8c8715, 2026-11-28T21:11:44Z
+03:11:47  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+03:11:51  Testing https://d195usxgoze6we.cloudfront.net
+== Without a token
+PASS  GET /api/menu is refused (got 401)
+PASS  POST /api/orders is refused (got 401)
+== Student
+03:11:55  signed in through Cognito
+PASS  student reads the menu (got 200)
+PASS  order is created through CloudFront (got 201)
+PASS  a pickup code is returned (got yes)
+      pickup code A-015, order 2ef9ac17-89b5-49b6-9733-6e103970a59e
+PASS  student is refused on the status route (got 403)
+== Staff finishes the test order
+PASS  staff moves the order to Preparing (got 200)
+PASS  staff moves the order to Ready (got 200)
+PASS  staff moves the order to Collected (got 200)
+== Throttling
+      600 requests, 150 at a time:
+       465 200
+       135 429
+PASS  rapid requests are throttled with 429 (got yes)
+
+Result: 10 passed, 0 failed
+exit code: 0
+
+$ node scripts/check-ui-aws.js
+Testing https://d195usxgoze6we.cloudfront.net
+PASS  student signs in through Cognito in the browser
+PASS  the menu loads through CloudFront
+PASS  an order placed in the browser returns a pickup code (A-016)
+PASS  the order is on the staff board
+PASS  the student page is live over the WebSocket
+PASS  the staff page is live over the WebSocket
+PASS  the Ready banner appears in under 2 seconds (1342 ms after the staff click)
+PASS  staff mark the order collected
+      POST /api/orders -> 201
+      PATCH /api/orders/a496c103-f0b6-4e02-984c-4e0da1eecfd9/status -> 200
+      PATCH /api/orders/a496c103-f0b6-4e02-984c-4e0da1eecfd9/status -> 200
+      PATCH /api/orders/a496c103-f0b6-4e02-984c-4e0da1eecfd9/status -> 200
+PASS  no uncaught page errors
+
+Result: 9 passed, 0 failed
+exit code: 0
+
+$ node scripts/check-events-aws.js live
+== Tokens that must be refused
+PASS  no token is rejected (HTTP 401)
+PASS  not a token is rejected (HTTP 403)
+PASS  ID token with an altered signature is rejected (HTTP 403)
+PASS  access token instead of ID token is rejected (HTTP 403)
+== Valid ID tokens connect
+PASS  student connects with a valid ID token
+PASS  staff connects with a valid ID token
+PASS  a student row is saved with role student
+PASS  a staff row is saved with role staff
+PASS  rows expire in about 2 hours
+== Order and status pushes (timed from sending the request)
+PASS  student places an order (201 A-017)
+PASS  staff receive order.created (1402 ms)
+PASS  staff move the order to Preparing (200)
+PASS  student receives Preparing within 3 s (1226 ms)
+PASS  staff receive Preparing
+PASS  staff move the order to Ready (200)
+PASS  student receives Ready within 3 s (729 ms)
+PASS  staff receive Ready
+PASS  the student is not sent order.created
+== Disconnect
+PASS  disconnect removes the rows
+Result: 19 passed, 0 failed

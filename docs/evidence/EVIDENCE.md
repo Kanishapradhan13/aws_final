@@ -65,3 +65,12 @@
 | phase-c4/20261128-204418Z-summary-email-sns-metrics.txt | SNS metrics show both summaries published and delivered, none failed | Layer 4 checkpoint: email delivery |
 | phase-c4/20261128-204418Z-summary-missed-alarm-ok.txt | cafe-summary-missed went from ALARM to OK; all 6 alarms OK | Monitoring: missed summary alarm |
 | phase-c4/20261128-204418Z-what-is-running.txt | Running resources after layer 4 | Cost control |
+| phase-c5/20261128-205450Z-before-first-pipeline-run.txt | Connection available; images, task definitions, site objects and invalidations before the run | Layer 5: starting point |
+| phase-c5/20261128-205450Z-pipeline-deployed-connection-pending.txt | Pipeline, ARM build projects (privileged only for Docker), artifact bucket; connection pending and expected first failure | Layer 5: pipeline from code |
+| phase-c5/20261128-205450Z-pipeline-all-stages-succeeded.txt | A push to main triggered the pipeline and Source, Build and Deploy succeeded | Layer 5 checkpoint: push redeploys on its own |
+| phase-c5/20261128-205450Z-codebuild-logs-build-and-frontend.txt | ARM build ran lint and 183 tests and pushed both images; frontend published | CI: tests before deploy |
+| phase-c5/20261128-205450Z-new-image-tags-in-ecr.txt | Both repositories have an image tagged with the commit id; scan results | Layer 5: images tagged by commit |
+| phase-c5/20261128-205450Z-ecs-rolled-to-new-task-definition.txt | Both services rolled to revision 2 with the new image and healthy targets | Layer 5: ECS rolling deploy |
+| phase-c5/20261128-205450Z-frontend-synced-and-invalidated.txt | Site objects updated, invalidation of /* completed, served files match the commit | Layer 5: frontend through the pipeline |
+| phase-c5/20261128-205450Z-live-site-and-smoke-after-deploy.txt | Smoke, browser and WebSocket checks pass after the deployment | Deployment did not break the app |
+| phase-c5/20261128-205450Z-alarms-and-drift-after-deploy.txt | All 6 alarms OK; expected task definition drift | Layer 5 checkpoint: 6 alarms exist |

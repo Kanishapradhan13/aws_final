@@ -1,0 +1,14 @@
+State before the first pipeline run, 2026-11-28T21:04:26Z
+$ connection
+[{"Name":"cafe-github","Provider":"GitHub","Status":"AVAILABLE"}]
+$ services
+cafe-menu-service	1	1	arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:1
+cafe-order-service	1	1	arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:1
+$ ECR images
+cafe-menu-service	6465543ac2f4fe3aeff0f7db9e753c62195ff1eb	2026-11-29T00:47:50.896000+06:00
+cafe-order-service	6465543ac2f4fe3aeff0f7db9e753c62195ff1eb	2026-11-29T00:48:28.307000+06:00
+$ site objects
+{"Count":15,"Newest":"2026-11-28T19:56:41+00:00"}
+$ CloudFront invalidations
+ID3WPO58O0WSFTGK0ZUP9EMWKR	Completed	2026-11-28T19:56:42.628000+00:00
+IBNKDCMF911C0YMYJ6LK525K0T	Completed	2026-11-28T18:58:03.381000+00:00
