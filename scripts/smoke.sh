@@ -61,6 +61,7 @@ check "order is created through CloudFront" 201 "$STATUS"
 order=$(jq -r '.orderId // empty' <<<"$BODY" 2>/dev/null || true)
 code=$(jq -r '.pickupCode // empty' <<<"$BODY" 2>/dev/null || true)
 check "a pickup code is returned" yes "$([[ $code =~ ^A-[0-9]{3,}$ ]] && echo yes || echo "no: $BODY")"
+echo "      pickup code ${code:-none}, order ${order:-none}"
 call "$student" PATCH "/api/orders/${order:-none}/status" '{"status":"Preparing"}'
 check "student is refused on the status route" 403 "$STATUS"
 

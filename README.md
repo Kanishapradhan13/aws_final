@@ -19,7 +19,7 @@ The hook removes AI attribution lines from commit messages and keeps human co-au
 
 ## Deploy to AWS
 
-Not deployed yet (Phase C). Stacks are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and running costs in [docs/COST.md](docs/COST.md). Needs the AWS CLI, SAM CLI, cfn-lint, jq, Node 24 and Docker.
+Layers 1 and 2 are deployed (see [docs/PLAN.md](docs/PLAN.md)). Stacks are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and running costs in [docs/COST.md](docs/COST.md). Needs the AWS CLI, SAM CLI, cfn-lint, jq, Node 24 and Docker.
 
 ```sh
 scripts/validate.sh                  # checks every template; creates nothing
@@ -48,6 +48,7 @@ read -rs STUDENT_PASSWORD && export STUDENT_PASSWORD   # typed, not stored in hi
 read -rs STAFF_PASSWORD && export STAFF_PASSWORD
 scripts/create-test-users.sh
 scripts/smoke.sh                     # 401, order through CloudFront, 403, throttling
+CAFE_URL=https://... node scripts/check-ui-aws.js   # the same order flow in a real browser
 ```
 
 ### Remove everything
