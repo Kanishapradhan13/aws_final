@@ -1,0 +1,39 @@
+State at the end of D1, 2026-11-28T23:42:08Z
+cafe-pipeline	UPDATE_COMPLETE
+cafe-monitoring	CREATE_COMPLETE
+cafe-events	UPDATE_COMPLETE
+cafe-edge	UPDATE_COMPLETE
+cafe-alb	CREATE_COMPLETE
+cafe-compute	UPDATE_COMPLETE
+cafe-auth	CREATE_COMPLETE
+cafe-data	CREATE_COMPLETE
+cafe-network	CREATE_COMPLETE
+cafe-budgets	CREATE_COMPLETE
+cafe-menu-service	1	1	cafe-menu:5
+cafe-order-service	1	1	cafe-order:5
+cafe-api-5xx	OK
+cafe-api-latency-p95	OK
+cafe-dlq-messages	OK
+cafe-lambda-errors	OK
+cafe-summary-missed	OK
+cafe-unhealthy-targets	OK
+API throttle rate/burst: 50.0/100
+users: cafe.student@example.com cafe.staff@example.com <a college address, confirmed> 
+notifier trigger: Enabled
+cafe-notify.fifo: 0 messages
+cafe-notify-dlq.fifo: 0 messages
+orders dated 2026-11-29: 4106 , not yet Collected: 2
+$ scripts/check-drift.sh network data auth alb edge events monitoring pipeline
+05:42:36  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+cafe-network: IN SYNC
+cafe-data: IN SYNC
+cafe-auth: IN SYNC
+cafe-alb: IN SYNC
+cafe-edge: IN SYNC
+cafe-events: IN SYNC
+    ok     DailySummarySchedule: reported DELETED, but it exists in group cafe-schedules and matches the template
+cafe-monitoring: IN SYNC
+cafe-pipeline: IN SYNC
+
+8 stack(s) checked, 0 drifted
+The 2 orders not yet Collected (A-1823, A-1824) belong to load test users. They were created during the burst of network errors in the stress run, so the load script never received their ids.

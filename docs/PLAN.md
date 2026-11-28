@@ -28,7 +28,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 | 0 | Prepare | Tools, repo layout, settings, CLAUDE.md rules, budget alerts | All tools found (node 24, docker, aws, sam, cfn-lint, git). Budgets `cafe-warning` and `cafe-cap` exist. No Co-Authored-By in `git log -1 --format=full`. | Done |
 | A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | Done locally (A1 services, A2 Lambdas, frontend, dev server). Cognito, WebSocket and Lambdas not yet run on AWS |
 | B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Done: templates and scripts written and validated. Nothing deployed |
-| C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Deployed. 4 tables exist and a non-college sign-up is rejected. A college sign-up through Cognito is not yet tested (no users created) |
+| C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Done: 4 tables exist, a non-college sign-up is rejected, and a college account is confirmed |
 | C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Done: checkpoint passed through CloudFront (curl and browser), 401, 403, 429 |
 | C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Done: banner 825 ms in the browser, DLQ and alarm verified. Receipt of the alarm email still to be confirmed by a person |
 | C4 | Deploy layer 4 | Daily summary Lambda, Scheduler, SNS | Manual invoke sends the email and writes a row to `cafe-summaries` | Done: two manual runs, totals match, both emails shown as delivered by SNS metrics. Receipt still to be confirmed by a person |
@@ -92,7 +92,7 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 Validation cannot prove these. Check each at its layer:
 
 - C1 (confirmed): the IAM user could create everything in layer 1.
-- Still open from C1: complete one real college-email sign-up with the confirmation code, for example during C2.
+- Closed (seen in D1): a college address account is CONFIRMED with a verified email in the user pool, so sign-up with a confirmation code works.
 - C2 (confirmed): the first `cafe-compute` deployment with `DeployServices=false` works before `cafe-alb` exists.
 - C2 (confirmed): the default smoke settings produced 429s (151 of 600 requests).
 - C3 (confirmed): the notifier parses the real Pipes message unchanged, and the pipe and WebSocket permissions work.
@@ -108,6 +108,7 @@ Validation cannot prove these. Check each at its layer:
 - The account allows only 10 concurrent Lambda runs. The notifier is capped at 3.
 - Cognito's built-in email sender is limited to about 50 messages a day. Create demo users with `scripts/create-test-users.sh`.
 - D1 load test: not met as written. 100 users stay on 1 task; `menu` reached 4 and `order` 3 under heavier load; p95 was 21 ms on the server and 856 ms from Bhutan for 100 users.
+- D1 left 4,100 load test orders dated 2026-11-29, 2 of them still Placed. They are included in that day's summary and sales figures.
 - Open from D1: 502s under overload (check the Node keep-alive timeout), cache the menu, limit order history, add security headers, TLS only bucket policies and a read only root filesystem.
 - X-Ray: the sidecar can be turned on, but the services are not instrumented, so no traces would appear yet.
 - `cafe-alb` cannot be deleted alone (other stacks import from it). CLAUDE.md suggests doing so; use teardown or scale to 0 instead.

@@ -1,0 +1,7 @@
+Docs only push, pushed 2026-11-28T23:39:13Z
+commit bfbcb649e5a191730148e9a5e18ee86e5cb1ef92
+files changed: 24, outside docs/: 0
+newest pipeline execution before the push: 4344dd49-8beb-48b3-ac36-d91cbf098a22	Succeeded	e5cb749d70d5e0229ee70d78b1b156d34f8f8ed1
+newest execution 150 s after the push:  4344dd49-8beb-48b3-ac36-d91cbf098a22	Succeeded	e5cb749d70d5e0229ee70d78b1b156d34f8f8ed1
+executions for this commit: 0
+for comparison, the previous push (which changed scripts) started a run within about 10 s

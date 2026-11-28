@@ -94,3 +94,5 @@
 | phase-d1/20261128-214620Z-load-test-users-deleted.txt | Test users removed | Clean up |
 | phase-d1/20261128-214620Z-pipeline-run-and-trigger-filter.txt | The batched push and the script fix deployed; trigger excludes docs/** | D1: pipeline |
 | phase-d1/20261128-214620Z-security-check.txt | 83 pass, 16 findings, 0 fail across network, S3, IAM, encryption, audit and secrets | Phase D: security check |
+| phase-d1/20261128-214620Z-docs-only-push-did-not-start-pipeline.txt | A push that only changed docs/ started no pipeline run | D1: pipeline ignores docs only changes |
+| phase-d1/20261128-214620Z-final-state.txt | Running resources, restored settings, alarms and drift at the end of D1 | D1: restored state and cost control |
