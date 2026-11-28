@@ -243,7 +243,6 @@ async function broken(student, staff) {
       for (const status of ['Preparing', 'Ready', 'Collected']) await move(staff, probe.data.orderId, status);
     }
     check('delivery has really stopped', quiet, `${Math.round((Date.now() - began) / 1000)} s after Disabled`);
-    const since = Date.now();
     const order = await place(student);
     check('order-service still returns 201', order.status === 201, `${order.status} ${order.data?.pickupCode}`);
     orderId = order.data.orderId;

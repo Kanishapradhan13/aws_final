@@ -110,12 +110,13 @@ check(code === '301', `plain HTTP is redirected (${code})`);
 if (dist.ViewerCertificate.CloudFrontDefaultCertificate) finding(`default CloudFront certificate, so the minimum TLS version is ${dist.ViewerCertificate.MinimumProtocolVersion}`);
 const headers = spawnSync('curl', ['-sI', '--max-time', '15', site], { encoding: 'utf8' }).stdout.toLowerCase();
 const missing = ['strict-transport-security', 'content-security-policy', 'x-content-type-options', 'x-frame-options'].filter((h) => !headers.includes(`${h}:`));
-if (missing.length) finding(`the site sends no ${missing.join(', ')} header`);
+check(missing.length === 0, missing.length ? `the site sends no ${missing.join(', ')} header` : 'the site sends HSTS, content security policy, content type and frame headers');
+const apiHeaders = spawnSync('curl', ['-sI', '--max-time', '15', `${site}/api/menu`], { encoding: 'utf8' }).stdout.toLowerCase();
+check(apiHeaders.includes('strict-transport-security:') && apiHeaders.includes('x-content-type-options:'), 'API responses carry the headers too');
 if (!dist.WebACLId) finding('no AWS WAF web ACL');
 
 section('S3 buckets');
 const buckets = aws('s3api', 'list-buckets').Buckets.map((b) => b.Name).filter((n) => n.startsWith('cafe-'));
-const noTls = [];
 for (const bucket of buckets) {
   const block = aws('s3api', 'get-public-access-block', '--bucket', bucket).PublicAccessBlockConfiguration;
   const status = tryAws('s3api', 'get-bucket-policy-status', '--bucket', bucket);
@@ -125,11 +126,14 @@ for (const bucket of buckets) {
   check(Object.values(block).every(Boolean) && !isPublic, `${bucket.replace(account, '<account>')}: all public access blocked, policy not public`);
   check(Boolean(enc) && own === 'BucketOwnerEnforced', `  encrypted (${enc}), ACLs disabled (${own})`);
   const policy = tryAws('s3api', 'get-bucket-policy', '--bucket', bucket);
-  if (!policy.data || !policy.data.Policy.includes('aws:SecureTransport')) noTls.push(bucket.replace(account, '<account>'));
+  const statements = policy.data ? JSON.parse(policy.data.Policy).Statement : [];
+  const refusesHttp = statements.some((s) => s.Effect === 'Deny' && s.Principal === '*'
+    && s.Condition?.Bool?.['aws:SecureTransport'] === 'false' && list(s.Action).includes('s3:GetObject')
+    && list(s.Action).includes('s3:PutObject') && list(s.Resource).some((r) => r.endsWith('/*')));
+  check(refusesHttp, '  the policy refuses requests that are not HTTPS');
 }
-if (noTls.length) finding(`${noTls.length} bucket(s) have no policy that refuses plain HTTP`);
 const siteBucket = exported('cafe-site-bucket');
-const sitePolicy = JSON.parse(aws('s3api', 'get-bucket-policy', '--bucket', siteBucket).Policy).Statement;
+const sitePolicy = JSON.parse(aws('s3api', 'get-bucket-policy', '--bucket', siteBucket).Policy).Statement.filter((s) => s.Effect === 'Allow');
 check(sitePolicy.length === 1 && sitePolicy[0].Principal.Service === 'cloudfront.amazonaws.com'
   && sitePolicy[0].Condition.StringEquals['AWS:SourceArn'].endsWith(`distribution/${distId}`) && sitePolicy[0].Action === 's3:GetObject',
 'site bucket policy allows only s3:GetObject by this CloudFront distribution');
@@ -248,9 +252,8 @@ for (const family of ['cafe-menu', 'cafe-order']) {
   const c = aws('ecs', 'describe-task-definition', '--task-definition', family).taskDefinition.containerDefinitions[0];
   const names = [...(c.environment ?? []), ...(c.secrets ?? [])].map((e) => e.name);
   check(!names.some((n) => secretName.test(n)) && !names.includes('AUTH_MODE'), `${family} environment: ${names.join(', ')} (no AUTH_MODE, so real token mode)`);
-  if (!c.readonlyRootFilesystem) info(`${family}: writable root filesystem`);
+  check(c.readonlyRootFilesystem === true && c.mountPoints?.some((m) => m.containerPath === '/tmp'), `${family}: read only root filesystem, writable /tmp`);
 }
-finding('containers have a writable root filesystem');
 for (const project of aws('codebuild', 'batch-get-projects', '--names', 'cafe-build', 'cafe-frontend-deploy').projects) {
   const keys = project.environment.environmentVariables.map((v) => v.name);
   check(!keys.some((k) => secretName.test(k)), `${project.name} environment: ${keys.join(', ')}`);

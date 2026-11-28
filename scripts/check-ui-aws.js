@@ -28,6 +28,7 @@ async function run() {
   const url = env('CAFE_URL');
   const browser = await chromium.launch();
   const errors = [];
+  const blocked = [];
   const orderCalls = [];
   const shot = async (page, name) => {
     if (!process.env.EVIDENCE_DIR) return;
@@ -40,6 +41,7 @@ async function run() {
     const page = await (await browser.newContext({ viewport })).newPage();
     page.setDefaultTimeout(60_000);
     page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) blocked.push(m.text()); });
     page.on('response', (res) => {
       if (res.url().includes('/api/orders') && res.request().method() !== 'GET') {
         orderCalls.push(`${res.request().method()} ${new URL(res.url()).pathname} -> ${res.status()}`);
@@ -98,6 +100,9 @@ async function run() {
     check('staff mark the order collected', true);
     for (const call of orderCalls) console.log(`      ${call}`);
     check('no uncaught page errors', errors.length === 0, errors.join('; '));
+    const csp = (await fetch(url)).headers.get('content-security-policy');
+    check('the site sends a content security policy', Boolean(csp));
+    check('the content security policy blocked nothing', blocked.length === 0, blocked.slice(0, 2).join('; '));
   } finally {
     await browser.close();
   }
