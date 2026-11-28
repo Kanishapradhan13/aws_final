@@ -1,0 +1,637 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  cafe-events stack. Orders stream to EventBridge Pipes to SQS FIFO, the
+  WebSocket API and its Lambdas, the notifier, the admin SNS topic and the daily
+  summary with its schedule.
+
+Parameters:
+  AdminEmail:
+    Type: String
+    Description: Receives the daily summary and alarm emails. Must be confirmed.
+    AllowedPattern: '[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
+  StaffGroup:
+    Type: String
+    Default: staff
+
+# CodeUri is set on each function, not here: "aws cloudformation package" does
+# not rewrite paths under Globals. The folder is built by scripts/deploy.sh.
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Architectures: [arm64]
+    MemorySize: 256
+
+Resources:
+  # ---------- Queues and topic ----------
+  NotifyDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      QueueName: cafe-notify-dlq.fifo
+      FifoQueue: true
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  NotifyQueue:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      QueueName: cafe-notify.fifo
+      FifoQueue: true
+      SqsManagedSseEnabled: true
+      # Six times the notifier timeout, as AWS recommends for Lambda.
+      VisibilityTimeout: 180
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt NotifyDeadLetterQueue.Arn
+        maxReceiveCount: 3
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  # Not encrypted with alias/aws/sns on purpose: CloudWatch alarms cannot publish
+  # to a topic that uses that AWS managed key.
+  AdminTopic:
+    Type: AWS::SNS::Topic
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TopicName: cafe-admin
+      DisplayName: CST Cafe
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  AdminSubscription:
+    Type: AWS::SNS::Subscription
+    DeletionPolicy: Delete
+    Properties:
+      TopicArn: !Ref AdminTopic
+      Protocol: email
+      Endpoint: !Ref AdminEmail
+
+  # ---------- Orders stream -> queue ----------
+  PipeRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-pipes-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: pipes.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {'aws:SourceAccount': !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: cafe-pipes
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:DescribeStream
+                  - dynamodb:GetRecords
+                  - dynamodb:GetShardIterator
+                Resource: !ImportValue cafe-orders-stream-arn
+              # Wildcard resource required: dynamodb:ListStreams does not support
+              # resource-level permissions. It only lists stream names.
+              - Effect: Allow
+                Action: dynamodb:ListStreams
+                Resource: '*'
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt NotifyQueue.Arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  # Failed records are retried until they expire from the stream (24 hours).
+  OrdersPipe:
+    Type: AWS::Pipes::Pipe
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Name: cafe-orders-pipe
+      RoleArn: !GetAtt PipeRole.Arn
+      Source: !ImportValue cafe-orders-stream-arn
+      SourceParameters:
+        DynamoDBStreamParameters:
+          StartingPosition: LATEST
+          # One record per message, sent at once.
+          BatchSize: 1
+        FilterCriteria:
+          Filters:
+            - Pattern: '{"eventName": ["INSERT", "MODIFY"]}'
+      Target: !GetAtt NotifyQueue.Arn
+      TargetParameters:
+        SqsQueueParameters:
+          # Order changes stay in sequence within one order.
+          MessageGroupId: $.dynamodb.Keys.orderId.S
+          MessageDeduplicationId: $.eventID
+      Tags:
+        Project: cafe
+
+  # ---------- WebSocket API ----------
+  WebSocketApi:
+    Type: AWS::ApiGatewayV2::Api
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-websocket
+      ProtocolType: WEBSOCKET
+      RouteSelectionExpression: $request.body.action
+      Tags:
+        Project: cafe
+
+  AuthorizerLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/lambda/cafe-ws-authorizer
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  AuthorizerRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-ws-authorizer-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: cafe-ws-authorizer
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # The log group ARN ends in ":*" to cover its log streams only.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt AuthorizerLogGroup.Arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  AuthorizerFunction:
+    Type: AWS::Serverless::Function
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: cafe-ws-authorizer
+      CodeUri: ../.build/lambdas
+      Handler: src/ws-authorizer/index.handler
+      Timeout: 10
+      Role: !GetAtt AuthorizerRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref AuthorizerLogGroup
+      Environment:
+        Variables:
+          USER_POOL_ID: !ImportValue cafe-user-pool-id
+          CLIENT_ID: !ImportValue cafe-user-pool-client-id
+          STAFF_GROUP: !Ref StaffGroup
+      Tags:
+        Project: cafe
+
+  ConnectLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/lambda/cafe-ws-connect
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  ConnectRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-ws-connect-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: cafe-ws-connect
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # The log group ARN ends in ":*" to cover its log streams only.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt ConnectLogGroup.Arn
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !ImportValue cafe-connections-table-arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  ConnectFunction:
+    Type: AWS::Serverless::Function
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: cafe-ws-connect
+      CodeUri: ../.build/lambdas
+      Handler: src/ws-connect/index.handler
+      Timeout: 10
+      Role: !GetAtt ConnectRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref ConnectLogGroup
+      Environment:
+        Variables:
+          CONNECTIONS_TABLE: !ImportValue cafe-connections-table-name
+      Tags:
+        Project: cafe
+
+  DisconnectLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/lambda/cafe-ws-disconnect
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  DisconnectRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-ws-disconnect-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: cafe-ws-disconnect
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # The log group ARN ends in ":*" to cover its log streams only.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt DisconnectLogGroup.Arn
+              - Effect: Allow
+                Action: dynamodb:DeleteItem
+                Resource: !ImportValue cafe-connections-table-arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  DisconnectFunction:
+    Type: AWS::Serverless::Function
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: cafe-ws-disconnect
+      CodeUri: ../.build/lambdas
+      Handler: src/ws-disconnect/index.handler
+      Timeout: 10
+      Role: !GetAtt DisconnectRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref DisconnectLogGroup
+      Environment:
+        Variables:
+          CONNECTIONS_TABLE: !ImportValue cafe-connections-table-name
+      Tags:
+        Project: cafe
+
+  AuthorizerPermission:
+    Type: AWS::Lambda::Permission
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: !Ref AuthorizerFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/authorizers/${WebSocketAuthorizer}
+
+  ConnectPermission:
+    Type: AWS::Lambda::Permission
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: !Ref ConnectFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*/$connect
+
+  DisconnectPermission:
+    Type: AWS::Lambda::Permission
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: !Ref DisconnectFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*/$disconnect
+
+  WebSocketAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref WebSocketApi
+      Name: cafe-ws-authorizer
+      AuthorizerType: REQUEST
+      AuthorizerUri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AuthorizerFunction.Arn}/invocations
+      IdentitySource:
+        - route.request.querystring.token
+
+  ConnectIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref WebSocketApi
+      IntegrationType: AWS_PROXY
+      IntegrationMethod: POST
+      IntegrationUri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ConnectFunction.Arn}/invocations
+
+  DisconnectIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref WebSocketApi
+      IntegrationType: AWS_PROXY
+      IntegrationMethod: POST
+      IntegrationUri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${DisconnectFunction.Arn}/invocations
+
+  ConnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref WebSocketApi
+      RouteKey: $connect
+      AuthorizationType: CUSTOM
+      AuthorizerId: !Ref WebSocketAuthorizer
+      Target: !Sub integrations/${ConnectIntegration}
+
+  DisconnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref WebSocketApi
+      RouteKey: $disconnect
+      Target: !Sub integrations/${DisconnectIntegration}
+
+  # A deployment is a snapshot. If routes change, give this resource a new
+  # logical id (for example WebSocketDeploymentV2) so that a new one is made.
+  WebSocketDeployment:
+    Type: AWS::ApiGatewayV2::Deployment
+    DeletionPolicy: Delete
+    DependsOn: [ConnectRoute, DisconnectRoute]
+    Properties:
+      ApiId: !Ref WebSocketApi
+
+  # No access logging and no execution logging: both can record the connect
+  # URL, and its query string holds the user's token.
+  WebSocketStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DeletionPolicy: Delete
+    Properties:
+      ApiId: !Ref WebSocketApi
+      StageName: prod
+      DeploymentId: !Ref WebSocketDeployment
+      DefaultRouteSettings:
+        LoggingLevel: 'OFF'
+        DataTraceEnabled: false
+        ThrottlingBurstLimit: 100
+        ThrottlingRateLimit: 50
+      Tags:
+        Project: cafe
+
+  # ---------- Notifier ----------
+  NotifierLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/lambda/cafe-notifier
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  NotifierRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-notifier-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: cafe-notifier
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # The log group ARN ends in ":*" to cover its log streams only.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt NotifierLogGroup.Arn
+              - Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:GetQueueAttributes
+                Resource: !GetAtt NotifyQueue.Arn
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource:
+                  - !Sub
+                    - ${Table}/index/byUser
+                    - Table: !ImportValue cafe-connections-table-arn
+                  - !Sub
+                    - ${Table}/index/byRole
+                    - Table: !ImportValue cafe-connections-table-arn
+              - Effect: Allow
+                Action: dynamodb:DeleteItem
+                Resource: !ImportValue cafe-connections-table-arn
+              # The final "*" is the connection id, which only exists at run
+              # time. Limited to POST on this API's prod stage.
+              - Effect: Allow
+                Action: execute-api:ManageConnections
+                Resource: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/prod/POST/@connections/*
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  NotifierFunction:
+    Type: AWS::Serverless::Function
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: cafe-notifier
+      CodeUri: ../.build/lambdas
+      Handler: src/notifier/index.handler
+      Timeout: 30
+      Role: !GetAtt NotifierRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref NotifierLogGroup
+      Environment:
+        Variables:
+          CONNECTIONS_TABLE: !ImportValue cafe-connections-table-name
+          WS_ENDPOINT: !Sub https://${WebSocketApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/prod
+      Tags:
+        Project: cafe
+
+  NotifierEventSource:
+    Type: AWS::Lambda::EventSourceMapping
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: !Ref NotifierFunction
+      EventSourceArn: !GetAtt NotifyQueue.Arn
+      BatchSize: 10
+      FunctionResponseTypes: [ReportBatchItemFailures]
+      # The account allows only 10 Lambda runs at once. Capping the queue
+      # consumer leaves room for sign-up and WebSocket connections.
+      ScalingConfig: {MaximumConcurrency: 3}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  # ---------- Daily summary ----------
+  SummaryLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/lambda/cafe-summary
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  SummaryRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-summary-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: cafe-summary
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # The log group ARN ends in ":*" to cover its log streams only.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt SummaryLogGroup.Arn
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource: !Sub
+                  - ${Table}/index/byDate
+                  - Table: !ImportValue cafe-orders-table-arn
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !ImportValue cafe-summaries-table-arn
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref AdminTopic
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  SummaryFunction:
+    Type: AWS::Serverless::Function
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: cafe-summary
+      CodeUri: ../.build/lambdas
+      Handler: src/summary/index.handler
+      Timeout: 60
+      Role: !GetAtt SummaryRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref SummaryLogGroup
+      Environment:
+        Variables:
+          ORDERS_TABLE: !ImportValue cafe-orders-table-name
+          SUMMARIES_TABLE: !ImportValue cafe-summaries-table-name
+          TOPIC_ARN: !Ref AdminTopic
+      Tags:
+        Project: cafe
+
+  ScheduleGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-schedules
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-scheduler-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+                aws:SourceArn: !GetAtt ScheduleGroup.Arn
+      Policies:
+        - PolicyName: cafe-scheduler
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt SummaryFunction.Arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  DailySummarySchedule:
+    Type: AWS::Scheduler::Schedule
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-daily-summary
+      GroupName: !Ref ScheduleGroup
+      ScheduleExpression: cron(0 20 * * ? *)
+      ScheduleExpressionTimezone: Asia/Thimphu
+      FlexibleTimeWindow: {Mode: 'OFF'}
+      State: ENABLED
+      Target:
+        Arn: !GetAtt SummaryFunction.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        # No date: the function summarises today in Thimphu.
+        Input: '{}'
+        RetryPolicy: {MaximumRetryAttempts: 2}
+
+Outputs:
+  WebSocketUrl:
+    Value: !Sub wss://${WebSocketApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${WebSocketStage}
+    Export: {Name: cafe-ws-url}
+  NotifyQueueName:
+    Value: !GetAtt NotifyQueue.QueueName
+    Export: {Name: cafe-notify-queue-name}
+  DeadLetterQueueName:
+    Value: !GetAtt NotifyDeadLetterQueue.QueueName
+    Export: {Name: cafe-notify-dlq-name}
+  AdminTopicArn:
+    Value: !Ref AdminTopic
+    Export: {Name: cafe-admin-topic-arn}
+  AuthorizerFunctionName:
+    Value: !Ref AuthorizerFunction
+    Export: {Name: cafe-fn-ws-authorizer}
+  ConnectFunctionName:
+    Value: !Ref ConnectFunction
+    Export: {Name: cafe-fn-ws-connect}
+  DisconnectFunctionName:
+    Value: !Ref DisconnectFunction
+    Export: {Name: cafe-fn-ws-disconnect}
+  NotifierFunctionName:
+    Value: !Ref NotifierFunction
+    Export: {Name: cafe-fn-notifier}
+  SummaryFunctionName:
+    Value: !Ref SummaryFunction
+    Export: {Name: cafe-fn-summary}
