@@ -1,0 +1,55 @@
+Cognito user pool, 20261128-184017Z
+
+$ aws cognito-idp describe-user-pool --user-pool-id <user-pool-id> --query UserPool.{Name:Name,SignIn:UsernameAttributes,Email:SchemaAttributes[?Name=='email']|[0].{Name:Name,Required:Required,Mutable:Mutable},PreSignUp:LambdaConfig.PreSignUp,Tier:UserPoolTier,Tags:UserPoolTags} --output json
+{
+    "Name": "cafe-users",
+    "SignIn": [
+        "email"
+    ],
+    "Email": {
+        "Name": "email",
+        "Required": true,
+        "Mutable": false
+    },
+    "PreSignUp": "arn:aws:lambda:us-east-1:<account>:function:cafe-signup",
+    "Tier": "LITE",
+    "Tags": {
+        "Project": "cafe",
+        "aws:cloudformation:logical-id": "UserPool",
+        "aws:cloudformation:stack-id": "arn:aws:cloudformation:us-east-1:<account>:stack/cafe-auth/e0ea6e00-eb5a-11f1-b6bd-0eb99b0e6cff",
+        "aws:cloudformation:stack-name": "cafe-auth"
+    }
+}
+
+$ aws cognito-idp list-groups --user-pool-id <user-pool-id> --query Groups[].{Group:GroupName,Description:Description} --output table
+----------------------------------------
+|              ListGroups              |
++--------------------------+-----------+
+|        Description       |   Group   |
++--------------------------+-----------+
+|  Canteen staff           |  staff    |
+|  Students who order food |  student  |
++--------------------------+-----------+
+
+$ aws cognito-idp describe-user-pool-client --user-pool-id <user-pool-id> --client-id <client-id> --query UserPoolClient.{Name:ClientName,HasSecret:ClientSecret!=null,AuthFlows:ExplicitAuthFlows} --output json
+{
+    "Name": "cafe-web",
+    "HasSecret": false,
+    "AuthFlows": [
+        "ALLOW_REFRESH_TOKEN_AUTH",
+        "ALLOW_USER_PASSWORD_AUTH"
+    ]
+}
+
+$ aws lambda get-function-configuration --function-name cafe-signup --query {Runtime:Runtime,Arch:Architectures,Handler:Handler,Env:Environment.Variables,State:State} --output json
+{
+    "Runtime": "nodejs24.x",
+    "Arch": [
+        "arm64"
+    ],
+    "Handler": "src/signup/index.handler",
+    "Env": {
+        "ALLOWED_EMAIL_DOMAINS": "rub.edu.bt"
+    },
+    "State": "Active"
+}

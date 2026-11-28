@@ -28,7 +28,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 | 0 | Prepare | Tools, repo layout, settings, CLAUDE.md rules, budget alerts | All tools found (node 24, docker, aws, sam, cfn-lint, git). Budgets `cafe-warning` and `cafe-cap` exist. No Co-Authored-By in `git log -1 --format=full`. | Done |
 | A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | Done locally (A1 services, A2 Lambdas, frontend, dev server). Cognito, WebSocket and Lambdas not yet run on AWS |
 | B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Done: templates and scripts written and validated. Nothing deployed |
-| C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Not started |
+| C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Deployed. 4 tables exist and a non-college sign-up is rejected. A college sign-up through Cognito is not yet tested (no users created) |
 | C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Not started |
 | C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Not started |
 | C4 | Deploy layer 4 | Daily summary Lambda, Scheduler, SNS | Manual invoke sends the email and writes a row to `cafe-summaries` | Not started |
@@ -91,7 +91,8 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 
 Validation cannot prove these. Check each at its layer:
 
-- C1: the IAM user can create IAM roles, Cognito, DynamoDB and the other services used.
+- C1 (confirmed): the IAM user could create everything in layer 1.
+- Still open from C1: complete one real college-email sign-up with the confirmation code, for example during C2.
 - C2: the first `cafe-compute` deployment uses `DeployServices=false`, before `cafe-alb` exists. Confirm CloudFormation accepts the skipped imports.
 - C2: the throttling check needs more than 50 requests a second from the testing machine; adjust `THROTTLE_REQUESTS` and `THROTTLE_PARALLEL` if no 429 appears.
 - C3: the message body EventBridge Pipes sends matches what the notifier parses, and the pipe and WebSocket IAM permissions are sufficient.
@@ -118,3 +119,4 @@ Validation cannot prove these. Check each at its layer:
 - 2026-11-28: Phase A2 done: 6 Lambdas, frontend, dev server, browser scripts. 183 unit tests, lint, 38 API smoke checks, 26 local browser checks and 19 mocked Cognito and WebSocket checks pass. College domain set to `rub.edu.bt`.
 - 2026-11-28: Phase B done: 9 stack templates, deploy, teardown, smoke and user scripts, ARCHITECTURE.md and COST.md. cfn-lint, sam validate and validate-template pass on all 10 templates; 44 script tests pass against a fake AWS. Nothing deployed. Estimate about $1.30 a day.
 - 2026-11-28: Added CloudTrail (monitoring) and SSM parameters injected into ECS tasks. All 10 templates validate, 50 script tests pass. Nothing deployed.
+- 2026-11-29: Phase C1: deployed cafe-network, cafe-data and cafe-auth with `deploy.sh layer1` (275 s, no failures). Verified tables, indexes, stream, TTL, groups, immutable email and rejection of a gmail sign-up. No users created. Standing cost about $0 a day.

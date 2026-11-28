@@ -1,0 +1,158 @@
+DynamoDB tables, 20261128-184017Z
+
+$ aws dynamodb list-tables --query TableNames[?starts_with(@,'cafe-')] --output json
+[
+    "cafe-connections",
+    "cafe-menu",
+    "cafe-orders",
+    "cafe-summaries"
+]
+
+$ aws dynamodb describe-table --table-name cafe-menu --query Table.{Name:TableName,Status:TableStatus,Billing:BillingModeSummary.BillingMode,Encryption:SSEDescription.{Status:Status,Type:SSEType},Key:KeySchema,Stream:StreamSpecification,Indexes:GlobalSecondaryIndexes[].{Name:IndexName,Status:IndexStatus,Keys:KeySchema}} --output json
+{
+    "Name": "cafe-menu",
+    "Status": "ACTIVE",
+    "Billing": "PAY_PER_REQUEST",
+    "Encryption": {
+        "Status": "ENABLED",
+        "Type": "KMS"
+    },
+    "Key": [
+        {
+            "AttributeName": "itemId",
+            "KeyType": "HASH"
+        }
+    ],
+    "Stream": null,
+    "Indexes": null
+}
+
+$ aws dynamodb describe-table --table-name cafe-orders --query Table.{Name:TableName,Status:TableStatus,Billing:BillingModeSummary.BillingMode,Encryption:SSEDescription.{Status:Status,Type:SSEType},Key:KeySchema,Stream:StreamSpecification,Indexes:GlobalSecondaryIndexes[].{Name:IndexName,Status:IndexStatus,Keys:KeySchema}} --output json
+{
+    "Name": "cafe-orders",
+    "Status": "ACTIVE",
+    "Billing": "PAY_PER_REQUEST",
+    "Encryption": {
+        "Status": "ENABLED",
+        "Type": "KMS"
+    },
+    "Key": [
+        {
+            "AttributeName": "orderId",
+            "KeyType": "HASH"
+        }
+    ],
+    "Stream": {
+        "StreamEnabled": true,
+        "StreamViewType": "NEW_AND_OLD_IMAGES"
+    },
+    "Indexes": [
+        {
+            "Name": "byDate",
+            "Status": "ACTIVE",
+            "Keys": [
+                {
+                    "AttributeName": "orderDate",
+                    "KeyType": "HASH"
+                },
+                {
+                    "AttributeName": "createdAt",
+                    "KeyType": "RANGE"
+                }
+            ]
+        },
+        {
+            "Name": "byStudent",
+            "Status": "ACTIVE",
+            "Keys": [
+                {
+                    "AttributeName": "studentId",
+                    "KeyType": "HASH"
+                },
+                {
+                    "AttributeName": "createdAt",
+                    "KeyType": "RANGE"
+                }
+            ]
+        }
+    ]
+}
+
+$ aws dynamodb describe-table --table-name cafe-connections --query Table.{Name:TableName,Status:TableStatus,Billing:BillingModeSummary.BillingMode,Encryption:SSEDescription.{Status:Status,Type:SSEType},Key:KeySchema,Stream:StreamSpecification,Indexes:GlobalSecondaryIndexes[].{Name:IndexName,Status:IndexStatus,Keys:KeySchema}} --output json
+{
+    "Name": "cafe-connections",
+    "Status": "ACTIVE",
+    "Billing": "PAY_PER_REQUEST",
+    "Encryption": {
+        "Status": "ENABLED",
+        "Type": "KMS"
+    },
+    "Key": [
+        {
+            "AttributeName": "connectionId",
+            "KeyType": "HASH"
+        }
+    ],
+    "Stream": null,
+    "Indexes": [
+        {
+            "Name": "byRole",
+            "Status": "ACTIVE",
+            "Keys": [
+                {
+                    "AttributeName": "role",
+                    "KeyType": "HASH"
+                }
+            ]
+        },
+        {
+            "Name": "byUser",
+            "Status": "ACTIVE",
+            "Keys": [
+                {
+                    "AttributeName": "userId",
+                    "KeyType": "HASH"
+                }
+            ]
+        }
+    ]
+}
+
+$ aws dynamodb describe-table --table-name cafe-summaries --query Table.{Name:TableName,Status:TableStatus,Billing:BillingModeSummary.BillingMode,Encryption:SSEDescription.{Status:Status,Type:SSEType},Key:KeySchema,Stream:StreamSpecification,Indexes:GlobalSecondaryIndexes[].{Name:IndexName,Status:IndexStatus,Keys:KeySchema}} --output json
+{
+    "Name": "cafe-summaries",
+    "Status": "ACTIVE",
+    "Billing": "PAY_PER_REQUEST",
+    "Encryption": {
+        "Status": "ENABLED",
+        "Type": "KMS"
+    },
+    "Key": [
+        {
+            "AttributeName": "summaryId",
+            "KeyType": "HASH"
+        }
+    ],
+    "Stream": null,
+    "Indexes": null
+}
+
+$ aws dynamodb describe-time-to-live --table-name cafe-connections --output json
+{
+    "TimeToLiveDescription": {
+        "TimeToLiveStatus": "ENABLED",
+        "AttributeName": "expiresAt"
+    }
+}
+
+$ aws ssm get-parameters-by-path --path /cafe/ --recursive --query Parameters[].{Name:Name,Value:Value,Type:Type} --output table
+------------------------------------------------------------
+|                    GetParametersByPath                   |
++---------------------------+---------+--------------------+
+|           Name            |  Type   |       Value        |
++---------------------------+---------+--------------------+
+|  /cafe/tables/connections |  String |  cafe-connections  |
+|  /cafe/tables/menu        |  String |  cafe-menu         |
+|  /cafe/tables/orders      |  String |  cafe-orders       |
+|  /cafe/tables/summaries   |  String |  cafe-summaries    |
++---------------------------+---------+--------------------+

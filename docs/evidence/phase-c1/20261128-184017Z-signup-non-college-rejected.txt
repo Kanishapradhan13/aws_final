@@ -1,0 +1,25 @@
+Sign-up checks, 20261128-184017Z
+
+users in the pool before: 0
+
+== 1. Trigger invoked directly (creates no user)
+-- test@gmail.com (should be rejected)
+{"StatusCode":200,"FunctionError":"Unhandled"}
+response: {"errorType":"Error","errorMessage":"Sign up needs a college email address ending in @rub.edu.bt","requestId":"b02444ee-3b0d-4223-9471-ce0d06eee224"}
+-- a rub.edu.bt address (should be returned unchanged)
+{"StatusCode":200,"FunctionError":null}
+response: {"triggerSource":"PreSignUp_SignUp","request":{"userAttributes":{"email":"nobody@rub.edu.bt"}}}
+
+== 2. Real Cognito SignUp with test@gmail.com
+$ aws cognito-idp sign-up --client-id <client-id> --username test@gmail.com --password <random, not stored> --user-attributes Name=email,Value=test@gmail.com
+
+aws: [ERROR]: An error occurred (UserLambdaValidationException) when calling the SignUp operation: PreSignUp failed with error Sign up needs a college email address ending in @rub.edu.bt.
+exit code: 254
+
+users in the pool after: 0
+
+== 3. The function's log
+2026-11-28T18:41:17.928Z	b02444ee-3b0d-4223-9471-ce0d06eee224	INFO	{"level":"info","service":"signup","message":"sign up rejected","triggerSource":"PreSignUp_SignUp"}
+	2026-11-28T18:41:25.200Z	af3192f6-76e1-444e-be2a-f2b61c488552	INFO	{"level":"info","service":"signup","message":"sign up rejected","triggerSource":"PreSignUp_SignUp"}
+
+log retention (days): 7

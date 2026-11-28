@@ -29,3 +29,9 @@
 | phase-b/20261128-175859Z-ssm-cloudtrail-validate-all-templates.txt | All templates and project rules pass after adding CloudTrail and Parameter Store | Security and config: templates validate |
 | phase-b/20261128-175859Z-ssm-cloudtrail-script-tests-fake-aws.txt | Script tests, including stopping the trail and retrying a failed deletion, against fakes | Phase B: scripts |
 | phase-b/20261128-175859Z-ssm-cloudtrail-nothing-deployed.txt | No cafe trail, parameters or new stacks exist | Phase B: nothing deployed |
+| phase-c1/20261128-184017Z-stacks-create-complete.txt | cafe-network, cafe-data and cafe-auth are CREATE_COMPLETE with no failed events | Layer 1: stacks deployed from code |
+| phase-c1/20261128-184017Z-four-tables-indexes-streams-ttl.txt | Four tables with the byStudent, byDate, byUser and byRole indexes, stream on cafe-orders, TTL on connections, and the parameters | Layer 1: all four tables exist |
+| phase-c1/20261128-184017Z-user-pool-groups-immutable-email.txt | User pool has student and staff groups, immutable email, no client secret and the sign-up trigger | Layer 1: auth configuration |
+| phase-c1/20261128-184017Z-network-subnets-security-groups.txt | Two public subnets in two AZs, no NAT Gateway, security group chain | Network design |
+| phase-c1/20261128-184017Z-signup-non-college-rejected.txt | A gmail sign-up is rejected by the pre-signup Lambda; no users exist. The college address was checked against the Lambda only | Layer 1: non-college email rejected |
+| phase-c1/20261128-184017Z-what-is-running.txt | No hourly billed resources after layer 1 | Cost control |

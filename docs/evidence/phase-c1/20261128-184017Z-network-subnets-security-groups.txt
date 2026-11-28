@@ -1,0 +1,23 @@
+Network, 20261128-184017Z
+
+$ aws ec2 describe-subnets --filters Name=vpc-id,Values=vpc-0a9e55b7277676e49 --query Subnets[].{Name:Tags[?Key==`Name`]|[0].Value,Cidr:CidrBlock,Zone:AvailabilityZone} --output table
+------------------------------------------------
+|                DescribeSubnets               |
++-------------+-----------------+--------------+
+|    Cidr     |      Name       |    Zone      |
++-------------+-----------------+--------------+
+|  10.0.0.0/24|  cafe-public-a  |  us-east-1a  |
+|  10.0.1.0/24|  cafe-public-b  |  us-east-1b  |
++-------------+-----------------+--------------+
+
+$ aws ec2 describe-nat-gateways --filter Name=vpc-id,Values=vpc-0a9e55b7277676e49 --query length(NatGateways) --output text
+0
+
+cafe-vpclink-sg
+{"Ingress":[],"Egress":[{"Port":80,"ToGroup":["sg-00dfdc8a6526c1928"],"Cidr":[]}],"Id":"sg-0994f4234796e07ff"}
+
+cafe-alb-sg
+{"Ingress":[{"Port":80,"FromGroup":["sg-0994f4234796e07ff"],"Cidr":[]}],"Egress":[{"Port":3000,"ToGroup":["sg-09a18c3ab9b633083"],"Cidr":[]}],"Id":"sg-00dfdc8a6526c1928"}
+
+cafe-task-sg
+{"Ingress":[{"Port":3000,"FromGroup":["sg-00dfdc8a6526c1928"],"Cidr":[]}],"Egress":[{"Port":443,"ToGroup":[],"Cidr":["0.0.0.0/0"]}],"Id":"sg-09a18c3ab9b633083"}

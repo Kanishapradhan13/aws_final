@@ -1,0 +1,84 @@
+Layer 1 stacks, 20261128-184017Z (account and Cognito ids masked)
+
+$ aws cloudformation describe-stacks --stack-name cafe-network --query Stacks[0].{Name:StackName,Status:StackStatus,Created:CreationTime,Tags:Tags,Outputs:Outputs[].ExportName} --output json
+{
+    "Name": "cafe-network",
+    "Status": "CREATE_COMPLETE",
+    "Created": "2026-11-28T18:35:29.814000+00:00",
+    "Tags": [
+        {
+            "Key": "Project",
+            "Value": "cafe"
+        }
+    ],
+    "Outputs": [
+        "cafe-vpc-id",
+        "cafe-public-subnet-a",
+        "cafe-public-subnet-b",
+        "cafe-task-sg",
+        "cafe-alb-sg",
+        "cafe-vpclink-sg"
+    ]
+}
+
+$ aws cloudformation describe-stacks --stack-name cafe-data --query Stacks[0].{Name:StackName,Status:StackStatus,Created:CreationTime,Tags:Tags,Outputs:Outputs[].ExportName} --output json
+{
+    "Name": "cafe-data",
+    "Status": "CREATE_COMPLETE",
+    "Created": "2026-11-28T18:36:45.724000+00:00",
+    "Tags": [
+        {
+            "Key": "Project",
+            "Value": "cafe"
+        }
+    ],
+    "Outputs": [
+        "cafe-connections-table-arn",
+        "cafe-orders-table-arn",
+        "cafe-code-bucket",
+        "cafe-summaries-table-name",
+        "cafe-menu-table-name",
+        "cafe-orders-table-name",
+        "cafe-summaries-table-arn",
+        "cafe-orders-stream-arn",
+        "cafe-orders-table-parameter",
+        "cafe-menu-table-arn",
+        "cafe-menu-table-parameter",
+        "cafe-connections-table-name",
+        "cafe-summaries-table-parameter",
+        "cafe-connections-table-parameter"
+    ]
+}
+
+$ aws cloudformation describe-stacks --stack-name cafe-auth --query Stacks[0].{Name:StackName,Status:StackStatus,Created:CreationTime,Tags:Tags,Outputs:Outputs[].ExportName} --output json
+{
+    "Name": "cafe-auth",
+    "Status": "CREATE_COMPLETE",
+    "Created": "2026-11-28T18:38:17.902000+00:00",
+    "Tags": [
+        {
+            "Key": "Project",
+            "Value": "cafe"
+        }
+    ],
+    "Outputs": [
+        "cafe-user-pool-client-id",
+        "cafe-user-pool-id"
+    ]
+}
+
+$ deploy.sh layer1 log
+00:35:25  == Layer 1: network, data, auth
+00:35:28  == Deploying cafe-network
+00:36:41  cafe-network is CREATE_COMPLETE
+00:36:43  == Deploying cafe-data
+00:37:57  cafe-data is CREATE_COMPLETE
+00:37:57  == Building the Lambda code
+00:38:13  == Deploying cafe-auth
+00:40:00  cafe-auth is CREATE_COMPLETE
+00:40:00  Done in 275 seconds
+
+$ failed events in the three stacks (none expected)
+cafe-network: 0 failed events
+cafe-data: 0 failed events
+cafe-auth: 0 failed events
