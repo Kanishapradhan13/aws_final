@@ -4,6 +4,9 @@ FROM --platform=linux/arm64 ${NODE_IMAGE}
 ENV NODE_ENV=production PORT=3000
 WORKDIR /app
 
+# Take the OS security fixes released since the base image was built.
+RUN apk upgrade --no-cache
+
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
