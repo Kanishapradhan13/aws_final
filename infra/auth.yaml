@@ -1,0 +1,154 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: cafe-auth stack. Cognito user pool, groups, web app client and the pre-signup Lambda.
+
+Parameters:
+  AllowedEmailDomains:
+    Type: String
+    Default: rub.edu.bt
+    Description: Comma separated email domains that may sign themselves up.
+    MinLength: 1
+
+Resources:
+  SignupLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: /aws/lambda/cafe-signup
+      RetentionInDays: 7
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  SignupRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Delete
+    Properties:
+      RoleName: cafe-signup-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: cafe-signup
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # The log group ARN ends in ":*" because log stream names are
+              # created at run time. It covers this one log group only.
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt SignupLogGroup.Arn
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  SignupFunction:
+    Type: AWS::Serverless::Function
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: cafe-signup
+      # Built by scripts/deploy.sh: sources plus production dependencies.
+      CodeUri: ../.build/lambdas
+      Handler: src/signup/index.handler
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      MemorySize: 256
+      # Cognito gives a trigger 5 seconds.
+      Timeout: 5
+      Role: !GetAtt SignupRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref SignupLogGroup
+      Environment:
+        Variables:
+          ALLOWED_EMAIL_DOMAINS: !Ref AllowedEmailDomains
+      Tags:
+        Project: cafe
+
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      UserPoolName: cafe-users
+      UserPoolTier: LITE
+      DeletionProtection: INACTIVE
+      UsernameAttributes: [email]
+      UsernameConfiguration: {CaseSensitive: false}
+      AutoVerifiedAttributes: [email]
+      Schema:
+        # Immutable: the domain check runs only at sign-up, so the address must
+        # never change afterwards. This cannot be altered once the pool exists.
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: false
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+          TemporaryPasswordValidityDays: 7
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - {Name: verified_email, Priority: 1}
+      LambdaConfig:
+        PreSignUp: !GetAtt SignupFunction.Arn
+      UserPoolTags:
+        Project: cafe
+
+  SignupPermission:
+    Type: AWS::Lambda::Permission
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: !Ref SignupFunction
+      Action: lambda:InvokeFunction
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
+
+  StudentGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    DeletionPolicy: Delete
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: student
+      Description: Students who order food
+
+  StaffGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    DeletionPolicy: Delete
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: staff
+      Description: Canteen staff
+
+  WebClient:
+    Type: AWS::Cognito::UserPoolClient
+    DeletionPolicy: Delete
+    Properties:
+      ClientName: cafe-web
+      UserPoolId: !Ref UserPool
+      # A browser cannot keep a secret.
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      IdTokenValidity: 60
+      AccessTokenValidity: 60
+      RefreshTokenValidity: 1
+      TokenValidityUnits: {IdToken: minutes, AccessToken: minutes, RefreshToken: days}
+
+Outputs:
+  UserPoolId:
+    Value: !Ref UserPool
+    Export: {Name: cafe-user-pool-id}
+  UserPoolClientId:
+    Value: !Ref WebClient
+    Export: {Name: cafe-user-pool-client-id}
