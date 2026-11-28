@@ -8,7 +8,6 @@ import os
 import re
 import sys
 
-from cfnlint.decode import cfn_yaml
 
 STATE = os.environ['FAKE_AWS_STATE']
 ROOT = os.environ['FAKE_AWS_ROOT']
@@ -43,6 +42,8 @@ def walk(node):
 
 def inspect(short, params):
     """The imports and exports a template really uses with these parameters."""
+    # Imported here because it is slow and most calls do not need it.
+    from cfnlint.decode import cfn_yaml
     template = cfn_yaml.load(os.path.join(ROOT, 'infra', f'{short}.yaml'))
     services = params.get('DeployServices', 'true') == 'true'
     live = lambda item: services or item.get('Condition') != 'Services'
@@ -73,9 +74,44 @@ elif (service, operation) == ('cloudformation', 'describe-stacks'):
     if 'StackStatus' in query:
         print(stacks[name]['status'])
     elif 'Tags' in query:
-        print(stacks[name].get('tag', 'cafe'))
+        tag = stacks[name].get('tag', 'cafe')
+        print(json.dumps(tag) if opt('--output') == 'json' else tag)
     elif 'DeployServices' in query:
         print(stacks[name]['params'].get('DeployServices', 'true'))
+elif (service, operation) == ('cloudformation', 'detect-stack-drift'):
+    print(json.dumps({'StackDriftDetectionId': opt('--stack-name')}))
+elif (service, operation) == ('cloudformation', 'describe-stack-drift-detection-status'):
+    print(json.dumps({'DetectionStatus': os.environ.get('FAKE_DETECTION', 'DETECTION_COMPLETE')}))
+elif (service, operation) == ('cloudformation', 'describe-stack-resource-drifts'):
+    # As the real service: a schedule outside the default group always looks deleted.
+    drifts = []
+    if opt('--stack-name') == 'cafe-events':
+        drifts.append({'LogicalResourceId': 'DailySummarySchedule', 'PhysicalResourceId': 'cafe-daily-summary',
+                       'ResourceType': 'AWS::Scheduler::Schedule', 'StackResourceDriftStatus': 'DELETED'})
+    if opt('--stack-name') == os.environ.get('FAKE_DRIFTED_STACK'):
+        drifts.append({'LogicalResourceId': 'NotifyQueue', 'PhysicalResourceId': 'q', 'ResourceType': 'AWS::SQS::Queue',
+                       'StackResourceDriftStatus': 'MODIFIED', 'PropertyDifferences': [{'PropertyPath': '/VisibilityTimeout'}]})
+    print(json.dumps({'StackResourceDrifts': drifts}))
+elif (service, operation) == ('cloudformation', 'describe-stack-resource'):
+    logical = opt('--logical-resource-id')
+    print(json.dumps({'ScheduleGroup': 'cafe-schedules', 'SummaryFunction': 'cafe-summary',
+                      'SchedulerRole': 'cafe-scheduler-role'}[logical]))
+elif (service, operation) == ('scheduler', 'get-schedule'):
+    case = os.environ.get('FAKE_SCHEDULE', 'good')
+    if opt('--group-name') != 'cafe-schedules' or case == 'missing':
+        fail('An error occurred (ResourceNotFoundException) when calling the GetSchedule operation')
+    live = {'ScheduleExpression': 'cron(0 20 * * ? *)', 'ScheduleExpressionTimezone': 'Asia/Thimphu',
+            'State': 'ENABLED', 'FlexibleTimeWindow': {'Mode': 'OFF'},
+            'Target': {'Arn': 'arn:aws:lambda:us-east-1:x:function:cafe-summary', 'Input': '{}',
+                       'RoleArn': 'arn:aws:iam::x:role/cafe-scheduler-role',
+                       'RetryPolicy': {'MaximumRetryAttempts': 2}}}
+    if case == 'disabled':
+        live['State'] = 'DISABLED'
+    if case == 'wrong-zone':
+        live['ScheduleExpressionTimezone'] = 'UTC'
+    if case == 'wrong-target':
+        live['Target']['Arn'] = 'arn:aws:lambda:us-east-1:x:function:other'
+    print(json.dumps(live))
 elif (service, operation) == ('cloudformation', 'list-exports'):
     wanted = re.search(r"Name=='([^']+)'", query).group(1)
     value = exports(stacks).get(wanted)

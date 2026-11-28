@@ -91,6 +91,28 @@ ADMIN_EMAIL=admin@example.invalid deploy all
 check "a deletion that keeps failing stops the run" bash -c '! echo "delete cafe" | FAKE_AWS_DELETE_ALWAYS_FAILS=cafe-monitoring scripts/teardown.sh'
 check "and the other stacks are left in place" test "$(stacks | wc -w | tr -d ' ')" = 9
 
+echo "== check-drift.sh"
+fresh drift
+ADMIN_EMAIL=admin@example.invalid deploy all
+drift() { scripts/check-drift.sh "$@" >"$FAKE_AWS_STATE/drift.log" 2>&1; }
+says() { grep -q -- "$1" "$FAKE_AWS_STATE/drift.log"; }
+check "the schedule reported as DELETED is not counted as drift" drift
+check "it was looked up in the cafe-schedules group" test "$(calls 'scheduler get-schedule --group-name cafe-schedules --name cafe-daily-summary')" -ge 1
+check "the report explains it" says "exists in group cafe-schedules and matches the template"
+check "all nine stacks were checked" says "9 stack(s) checked, 0 drifted"
+for case in missing disabled wrong-zone wrong-target; do
+  FAKE_SCHEDULE=$case drift events
+  check "a $case schedule is real drift" test "$?" = 1
+done
+check "and the difference is named" says "Target.Arn: expected :function:cafe-summary"
+FAKE_SCHEDULE=disabled drift events
+check "a disabled schedule says which property differs" says "State: expected ENABLED, found DISABLED"
+FAKE_DRIFTED_STACK=cafe-events drift events
+check "other drift in the same stack still fails" test "$?" = 1
+check "and names the resource" says "NotifyQueue MODIFIED /VisibilityTimeout"
+FAKE_DETECTION=DETECTION_FAILED drift events
+check "a failed detection is not reported as in sync" test "$?" = 1
+
 echo "== a failed stack stops the run"
 fresh broken
 check "deploy reports the failure" bash -c '! FAKE_AWS_FAIL_STACK=cafe-data CAFE_YES=1 scripts/deploy.sh layer1'
