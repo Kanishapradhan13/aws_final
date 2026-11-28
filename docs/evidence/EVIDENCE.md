@@ -21,3 +21,8 @@
 | phase-a/20261128-164950Z-ui-staff-board-new-order.png | Staff board shows the new order | Staff page: live board |
 | phase-a/20261128-164950Z-ui-student-ready-banner-through-polling.png | Green Ready banner received through polling | Student page: Ready alert (polling fallback) |
 | phase-a/20261128-164950Z-ui-staff-board-order-ready.png | Order in the Ready column | Staff page: moving orders |
+| phase-b/20261128-174155Z-validate-all-templates.txt | cfn-lint, sam validate --lint and validate-template pass on all 10 templates; tags, deletion policy, IAM and export rules pass | Phase B: templates validate |
+| phase-b/20261128-174155Z-script-tests-fake-aws.txt | Deploy order, idempotence, teardown order and confirmation, password handling and smoke checks, against fakes (not AWS) | Phase B: scripts |
+| phase-b/20261128-174155Z-npm-test-and-lint.txt | Unit tests and lint still pass | Code quality |
+| phase-b/20261128-174155Z-local-smoke-after-dockerfile-change.txt | Service images still work after adding the base image build argument | Phase A checkpoint still passes |
+| phase-b/20261128-174155Z-nothing-deployed.txt | The only live cafe stack is cafe-budgets; no cafe buckets or other tagged resources | Phase B: nothing deployed |

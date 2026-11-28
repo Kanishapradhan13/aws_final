@@ -27,7 +27,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 | --- | --- | --- | --- | --- |
 | 0 | Prepare | Tools, repo layout, settings, CLAUDE.md rules, budget alerts | All tools found (node 24, docker, aws, sam, cfn-lint, git). Budgets `cafe-warning` and `cafe-cap` exist. No Co-Authored-By in `git log -1 --format=full`. | Done |
 | A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | Done locally (A1 services, A2 Lambdas, frontend, dev server). Cognito, WebSocket and Lambdas not yet run on AWS |
-| B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Not started |
+| B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Done: templates and scripts written and validated. Nothing deployed |
 | C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Not started |
 | C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Not started |
 | C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Not started |
@@ -69,6 +69,9 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - Slides use the `cafe-` prefix, so the build uses `cafe-`, not `canteen-`.
 - 9 CloudFormation stacks to match slide 3: network, data, auth, alb, compute, events, edge, pipeline, monitoring.
 - Evidence is captured as we go into `docs/evidence/`.
+- The Lambda code bucket lives in `cafe-data`, so that no extra stack is needed.
+- The pipeline deploys the services and the frontend. Lambdas and stacks are deployed by `scripts/deploy.sh`.
+- The user pool email attribute is immutable.
 - College email domain (resolved 2026-11-28): `rub.edu.bt`, passed as the comma-separated `ALLOWED_EMAIL_DOMAINS` parameter.
 - The 3 open order race is accepted as a known limitation and documented in the README. No code change.
 
@@ -82,15 +85,22 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - A1: the 3 open order limit is enforced by querying `byStudent` and queueing each student's requests inside one task. With several ECS tasks, or `byStudent` lag, parallel requests can still exceed 3. Accepted as a known limitation (see README).
 - A1: Cognito access tokens carry no `email` claim. The frontend should send the ID token, or `studentEmail` will be empty.
 
-## Notes for Phase B and C (from A2)
+## Notes for Phase C (from B)
 
-- Cognito app client: no client secret, allow `USER_PASSWORD_AUTH` and refresh tokens.
-- User pool: require verification before an email change takes effect, and decide how to stop a change to a non-college address. The sign-up check only runs at sign-up.
-- Lambdas: code root `lambdas/`, handler `src/<name>/index.handler`, runtime `nodejs24.x`, arm64.
-- Notifier event source needs `ReportBatchItemFailures`. `WS_ENDPOINT` is the stage's management URL.
-- WebSocket authorizer identity source is the `token` query string. Keep the query string out of access logs.
-- Frontend upload: write `config.json` from stack outputs and leave out `config.local.json`.
-- C3: confirm the message body that EventBridge Pipes sends matches what the notifier parses.
+Validation cannot prove these. Check each at its layer:
+
+- C1: the IAM user can create IAM roles, Cognito, DynamoDB and the other services used.
+- C2: the first `cafe-compute` deployment uses `DeployServices=false`, before `cafe-alb` exists. Confirm CloudFormation accepts the skipped imports.
+- C2: the throttling check needs more than 50 requests a second from the testing machine; adjust `THROTTLE_REQUESTS` and `THROTTLE_PARALLEL` if no 429 appears.
+- C3: the message body EventBridge Pipes sends matches what the notifier parses, and the pipe and WebSocket IAM permissions are sufficient.
+- C3: the DLQ alarm is in `cafe-monitoring`. Run `scripts/deploy.sh monitoring` after layer 3 so the alarm email can arrive.
+- C5: the CodeBuild run and the ECS deploy action have every permission they need.
+- C5: `cafe-summary-missed` is in alarm until the summary has run once.
+- The account allows only 10 concurrent Lambda runs. The notifier is capped at 3.
+- Cognito's built-in email sender is limited to about 50 messages a day. Create demo users with `scripts/create-test-users.sh`.
+- Phase D: raise `THROTTLE_RATE` and `THROTTLE_BURST` for the 100 user load test.
+- X-Ray: the sidecar can be turned on, but the services are not instrumented, so no traces would appear yet.
+- `cafe-alb` cannot be deleted alone (other stacks import from it). CLAUDE.md suggests doing so; use teardown or scale to 0 instead.
 
 ## Progress log (add one line per session)
 
@@ -101,3 +111,4 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - 2026-11-28: Deployed `cafe-budgets` with one alert email and confirmed both budgets. Phase 0 done.
 - 2026-11-28: Phase A1 done: both services, Dockerfiles, docker compose, smoke script. 103 unit tests, lint and 38 smoke checks pass locally. Local ports 18431 (DynamoDB), 18432 (order), 18433 (menu).
 - 2026-11-28: Phase A2 done: 6 Lambdas, frontend, dev server, browser scripts. 183 unit tests, lint, 38 API smoke checks, 26 local browser checks and 19 mocked Cognito and WebSocket checks pass. College domain set to `rub.edu.bt`.
+- 2026-11-28: Phase B done: 9 stack templates, deploy, teardown, smoke and user scripts, ARCHITECTURE.md and COST.md. cfn-lint, sam validate and validate-template pass on all 10 templates; 44 script tests pass against a fake AWS. Nothing deployed. Estimate about $1.30 a day.

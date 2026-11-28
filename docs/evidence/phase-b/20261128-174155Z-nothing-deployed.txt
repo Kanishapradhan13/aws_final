@@ -1,0 +1,9 @@
+Read-only checks, 20261128-174155Z
+$ cloudformation list-stacks: live stacks starting cafe-
+cafe-budgets	CREATE_COMPLETE	2026-11-28T16:13:16.436000+00:00
+$ resourcegroupstaggingapi: resources tagged Project=cafe
+arn:aws:budgets::<account>:budget/cafe-cap
+arn:aws:cloudformation:us-east-1:<account>:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927
+arn:aws:budgets::<account>:budget/cafe-warning
+$ s3 buckets starting cafe-
+(end)

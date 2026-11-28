@@ -1,0 +1,76 @@
+$ scripts/local-smoke.sh
+commit 67bc340, 20261128-174155Z
+== 1. Health and menu
+      GET 127.0.0.1:18433/health as none -> 200 {"status":"ok"}
+PASS  menu-service is healthy (got 200)
+      GET 127.0.0.1:18432/health as none -> 200 {"status":"ok"}
+PASS  order-service is healthy (got 200)
+Seeded 9 items into cafe-menu
+      GET 127.0.0.1:18433/api/menu as student -> 200 {"items":[{"name":"Beef Momo (6 pieces)","priceNu":80,"available":true,"itemId":"beef-momo"},{"name":"Ema Datshi with Rice","priceNu":80,"available":true,"itemId":"ema
+PASS  student can read the menu (got 200)
+PASS  seeded price of Ema Datshi (got 80)
+      GET 127.0.0.1:18432/api/orders/mine as none -> 401 {"error":{"code":"unauthorized","message":"Missing x-test-user header"}}
+PASS  no identity is rejected (got 401)
+      POST 127.0.0.1:18433/api/menu as student -> 403 {"error":{"code":"forbidden","message":"Staff only"}}
+PASS  student cannot edit the menu (got 403)
+== 2. Place an order; the price must come from the server
+      POST 127.0.0.1:18432/api/orders as student -> 201 {"orderId":"1edf68f8-493d-4411-944c-9aa7ed531e8f","pickupCode":"A-001"}
+PASS  order 1 is accepted (got 201)
+PASS  pickup code has the A-000 format (got yes)
+      GET 127.0.0.1:18432/api/orders/mine as student -> 200 {"orders":[{"studentId":"smoke-student-1795887956-94739","studentEmail":"smoke@rub.edu.bt","createdAt":"2026-11-28T17:45:57.276Z","orderId":"1edf68f8-493d-4411-
+PASS  stored unit price ignores the request (got 80)
+PASS  stored total is 2 x 80 (got 160)
+PASS  new order is Placed (got Placed)
+== 3. Place 3 more; the 4th open order must be rejected
+      POST 127.0.0.1:18432/api/orders as student -> 201 {"orderId":"851eb7e6-ca1b-4856-a151-7a7851b17ffe","pickupCode":"A-002"}
+PASS  order 2 is accepted (got 201)
+PASS  pickup numbers count up (got 2)
+      POST 127.0.0.1:18432/api/orders as student -> 201 {"orderId":"622cb802-5a38-4acc-9099-e9b870999ff3","pickupCode":"A-003"}
+PASS  order 3 is accepted (got 201)
+      POST 127.0.0.1:18432/api/orders as student -> 409 {"error":{"code":"conflict","message":"You already have 3 open orders"}}
+PASS  order 4 is rejected (got 409)
+      GET 127.0.0.1:18432/api/orders/mine as student -> 200 {"orders":[{"studentId":"smoke-student-1795887956-94739","studentEmail":"smoke@rub.edu.bt","createdAt":"2026-11-28T17:45:57.463Z","orderId":"622cb802-5a38-4acc-
+PASS  student has exactly 3 orders (got 3)
+PASS  orders are newest first, so order 1 is last (got 1edf68f8-493d-4411-944c-9aa7ed531e8f)
+== 4. Students cannot use staff routes
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as student -> 403 {"error":{"code":"forbidden","message":"Staff only"}}
+PASS  student cannot change status (got 403)
+      GET 127.0.0.1:18432/api/orders as student -> 403 {"error":{"code":"forbidden","message":"Staff only"}}
+PASS  student cannot list all orders (got 403)
+PASS  order is still Placed (got Placed)
+== 5. Staff move the order forward one step at a time
+      GET 127.0.0.1:18432/api/orders as staff -> 200 {"orders":[{"studentId":"smoke-student-1795887956-94739","studentEmail":"smoke@rub.edu.bt","createdAt":"2026-11-28T17:45:57.276Z","orderId":"1edf68f8-493d-4411-944c-9a
+PASS  staff can list today's orders (got 200)
+PASS  today's list includes the order (got 1)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 409 {"error":{"code":"conflict","message":"Only an order that is Preparing can be moved to Ready"}}
+PASS  skipping Placed to Ready is refused (got 409)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 200 {"order":{"studentId":"smoke-student-1795887956-94739","createdAt":"2026-11-28T17:45:57.276Z","studentEmail":"smoke@rub.e
+PASS  Placed to Preparing (got 200)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 409 {"error":{"code":"conflict","message":"An order cannot be moved back to Placed"}}
+PASS  going back to Placed is refused (got 409)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 409 {"error":{"code":"conflict","message":"Only an order that is Ready can be moved to Collected"}}
+PASS  skipping Preparing to Collected is refused (got 409)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 200 {"order":{"studentId":"smoke-student-1795887956-94739","createdAt":"2026-11-28T17:45:57.276Z","studentEmail":"smoke@rub.e
+PASS  Preparing to Ready (got 200)
+PASS  student sees Ready (got Ready)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 409 {"error":{"code":"conflict","message":"Only an order that is Placed can be moved to Preparing"}}
+PASS  going back to Preparing is refused (got 409)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 409 {"error":{"code":"conflict","message":"Only an order that is Preparing can be moved to Ready"}}
+PASS  repeating Ready is refused (got 409)
+      POST 127.0.0.1:18432/api/orders as student -> 409 {"error":{"code":"conflict","message":"You already have 3 open orders"}}
+PASS  a Ready order still counts as open (got 409)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 200 {"order":{"studentId":"smoke-student-1795887956-94739","createdAt":"2026-11-28T17:45:57.276Z","studentEmail":"smoke@rub.e
+PASS  Ready to Collected (got 200)
+      PATCH 127.0.0.1:18432/api/orders/1edf68f8-493d-4411-944c-9aa7ed531e8f/status as staff -> 409 {"error":{"code":"conflict","message":"Only an order that is Preparing can be moved to Ready"}}
+PASS  going back from Collected is refused (got 409)
+PASS  final status is Collected (got Collected)
+      PATCH 127.0.0.1:18432/api/orders/no-such-order/status as staff -> 404 {"error":{"code":"not_found","message":"Order not found"}}
+PASS  unknown order is not found (got 404)
+      POST 127.0.0.1:18432/api/orders as student -> 201 {"orderId":"9c5f4dcc-37c9-499f-bf86-19e4e5a5844f","pickupCode":"A-004"}
+PASS  a new order is allowed after collection (got 201)
+== 6. 10 simultaneous orders from one new student
+PASS  accepted in the burst (got 3)
+PASS  rejected in the burst (got 7)
+
+Result: 38 passed, 0 failed
+exit code: 0

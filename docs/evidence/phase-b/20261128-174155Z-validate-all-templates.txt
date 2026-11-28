@@ -1,0 +1,65 @@
+$ scripts/validate.sh
+commit 67bc340, 20261128-174155Z
+== cfn-lint cfn-lint 1.61.0
+PASS  cfn-lint infra/alb.yaml
+PASS  cfn-lint infra/auth.yaml
+PASS  cfn-lint infra/budgets.yaml
+PASS  cfn-lint infra/compute.yaml
+PASS  cfn-lint infra/data.yaml
+PASS  cfn-lint infra/edge.yaml
+PASS  cfn-lint infra/events.yaml
+PASS  cfn-lint infra/monitoring.yaml
+PASS  cfn-lint infra/network.yaml
+PASS  cfn-lint infra/pipeline.yaml
+== sam validate --lint (SAM CLI, version 1.174.1)
+PASS  sam validate infra/alb.yaml
+        infra/alb.yaml is a valid SAM Template
+PASS  sam validate infra/auth.yaml
+        infra/auth.yaml is a valid SAM Template
+PASS  sam validate infra/budgets.yaml
+        infra/budgets.yaml is a valid SAM Template
+PASS  sam validate infra/compute.yaml
+        infra/compute.yaml is a valid SAM Template
+PASS  sam validate infra/data.yaml
+        infra/data.yaml is a valid SAM Template
+PASS  sam validate infra/edge.yaml
+        infra/edge.yaml is a valid SAM Template
+PASS  sam validate infra/events.yaml
+        infra/events.yaml is a valid SAM Template
+PASS  sam validate infra/monitoring.yaml
+        infra/monitoring.yaml is a valid SAM Template
+PASS  sam validate infra/network.yaml
+        infra/network.yaml is a valid SAM Template
+PASS  sam validate infra/pipeline.yaml
+        infra/pipeline.yaml is a valid SAM Template
+== aws cloudformation validate-template
+PASS  validate-template infra/alb.yaml (3732 bytes)
+        cafe-alb stack. Internal ALB, listener, target groups and the API Gateway VPC Link.
+PASS  validate-template infra/auth.yaml (4553 bytes)
+        cafe-auth stack. Cognito user pool, groups, web app client and the pre-signup Lambda.
+PASS  validate-template infra/budgets.yaml (4822 bytes)
+        cafe-budgets stack. Two account-wide monthly cost budgets with email alerts. Deploy with --stack-name cafe-budgets --tags Project=cafe.
+PASS  validate-template infra/compute.yaml (19128 bytes)
+        cafe-compute stack. ECR repositories, ECS cluster, IAM roles, log groups, ARM64 Fargate task definitions and services with auto scaling and a night-time stop.
+PASS  validate-template infra/data.yaml (4876 bytes)
+        cafe-data stack. The four DynamoDB tables, plus the bucket that holds packaged Lambda code (it must exist before the first stack with a Lambda function).
+PASS  validate-template infra/edge.yaml (6651 bytes)
+        cafe-edge stack. Private site bucket, HTTP API with a Cognito JWT authorizer and the CloudFront distribution in front of both.
+PASS  validate-template infra/events.yaml (20454 bytes)
+        cafe-events stack. Orders stream to EventBridge Pipes to SQS FIFO, the WebSocket API and its Lambdas, the notifier, the admin SNS topic and the daily summary with its schedule.
+PASS  validate-template infra/monitoring.yaml (10840 bytes)
+        cafe-monitoring stack. Six alarms that email the admin topic, and one dashboard.
+PASS  validate-template infra/network.yaml (5232 bytes)
+        cafe-network stack. VPC, two public subnets in two AZs and security groups. No NAT Gateway.
+PASS  validate-template infra/pipeline.yaml (14891 bytes)
+        cafe-pipeline stack. A push to GitHub runs lint and tests, builds and pushes the ARM64 images, deploys both ECS services and publishes the frontend.
+== project rules (tags, deletion policy, IAM, exports, account ids)
+PASS  check-templates
+        templates: 10  resources: 113 (85 tagged Project=cafe, 28 types without tags)
+        IAM statements: 49  actions checked: 85
+        exports: 52  imports: 102
+        wildcard exception: ecs:ListTasks only takes a container instance, which Fargate lacks
+        0 problem(s)
+
+Validation finished: 0 failure(s)
+exit code: 0
