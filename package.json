@@ -2,13 +2,21 @@
   "name": "cafe-ordering",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "install:all": "npm ci --prefix services/menu && npm ci --prefix services/order",
-    "test": "npm test --prefix services/menu && npm test --prefix services/order",
-    "lint": "npm run lint --prefix services/menu && npm run lint --prefix services/order",
+    "install:all": "npm ci && npm ci --prefix services/menu && npm ci --prefix services/order && npm ci --prefix lambdas",
+    "test": "npm test --prefix services/menu && npm test --prefix services/order && npm test --prefix lambdas",
+    "lint": "npm run lint --prefix services/menu && npm run lint --prefix services/order && npm run lint --prefix lambdas",
     "local:up": "docker compose up --build -d --wait menu-service order-service",
     "local:smoke": "scripts/local-smoke.sh",
-    "local:down": "docker compose down"
+    "local:down": "docker compose down",
+    "dev:frontend": "node scripts/dev-frontend.js",
+    "ui:check": "node scripts/check-ui-mocked.js",
+    "ui:evidence": "node scripts/capture-ui-evidence.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }
