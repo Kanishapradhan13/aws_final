@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.pem
+dist/
+coverage/
+.aws-sam/
+.dynamodb/
+dynamodb-data/
+.DS_Store
