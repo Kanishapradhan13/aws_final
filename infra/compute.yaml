@@ -134,6 +134,11 @@ Resources:
                 Resource:
                   - !GetAtt MenuRepository.Arn
                   - !GetAtt OrderRepository.Arn
+              # Parameters injected into containers. "*" is limited to the names
+              # under /cafe/.
+              - Effect: Allow
+                Action: ssm:GetParameters
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/cafe/*
               # Log group ARNs end in ":*" to cover the streams ECS creates.
               - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
@@ -259,8 +264,13 @@ Resources:
             - {ContainerPort: 3000, Protocol: tcp}
           Environment:
             - {Name: AWS_REGION, Value: !Ref AWS::Region}
-            - {Name: MENU_TABLE, Value: !ImportValue cafe-menu-table-name}
             - {Name: STAFF_GROUP, Value: staff}
+          # Table names are read from Parameter Store when the task starts.
+          Secrets:
+            - Name: MENU_TABLE
+              ValueFrom: !Sub
+                - arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Parameter}
+                - Parameter: !ImportValue cafe-menu-table-parameter
           # ECS ignores the image's HEALTHCHECK, so it is repeated here.
           HealthCheck:
             Command: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:3000/health || exit 1']
@@ -403,10 +413,21 @@ Resources:
             - {ContainerPort: 3000, Protocol: tcp}
           Environment:
             - {Name: AWS_REGION, Value: !Ref AWS::Region}
-            - {Name: MENU_TABLE, Value: !ImportValue cafe-menu-table-name}
-            - {Name: ORDERS_TABLE, Value: !ImportValue cafe-orders-table-name}
-            - {Name: SUMMARIES_TABLE, Value: !ImportValue cafe-summaries-table-name}
             - {Name: STAFF_GROUP, Value: staff}
+          # Table names are read from Parameter Store when the task starts.
+          Secrets:
+            - Name: MENU_TABLE
+              ValueFrom: !Sub
+                - arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Parameter}
+                - Parameter: !ImportValue cafe-menu-table-parameter
+            - Name: ORDERS_TABLE
+              ValueFrom: !Sub
+                - arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Parameter}
+                - Parameter: !ImportValue cafe-orders-table-parameter
+            - Name: SUMMARIES_TABLE
+              ValueFrom: !Sub
+                - arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Parameter}
+                - Parameter: !ImportValue cafe-summaries-table-parameter
           # ECS ignores the image's HEALTHCHECK, so it is repeated here.
           HealthCheck:
             Command: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:3000/health || exit 1']

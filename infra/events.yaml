@@ -403,6 +403,19 @@ Resources:
       Tags:
         Project: cafe
 
+  WebSocketEndpointParameter:
+    Type: AWS::SSM::Parameter
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Name: /cafe/websocket/endpoint
+      Description: URL that browsers connect to
+      Type: String
+      Tier: Standard
+      Value: !Sub wss://${WebSocketApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${WebSocketStage}
+      Tags:
+        Project: cafe
+
   # ---------- Notifier ----------
   NotifierLogGroup:
     Type: AWS::Logs::LogGroup

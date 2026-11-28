@@ -116,7 +116,7 @@ def main():
                 counts['untaggable'] += 1
             for key, value in props.items():
                 if NAME_KEYS.match(key) and key not in NOT_RESOURCE_NAMES and isinstance(value, str):
-                    if not re.match(r'^(/(aws/(lambda|codebuild)|ecs)/)?cafe-', value):
+                    if not re.match(r'^(/cafe/|(/(aws/(lambda|codebuild)|ecs)/)?cafe-)', value):
                         fail(stack, f'{logical}.{key} "{value}" does not start with cafe-')
             for key in ('FunctionName', 'GroupName', 'PolicyName'):
                 value = props.get(key)

@@ -1,7 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  cafe-data stack. The four DynamoDB tables, plus the bucket that holds packaged
-  Lambda code (it must exist before the first stack with a Lambda function).
+  cafe-data stack. The four DynamoDB tables and their names in Parameter Store,
+  plus the bucket that holds packaged Lambda code (it must exist before the first
+  stack with a Lambda function).
 
 # On-demand billing everywhere. SSEEnabled selects the AWS managed key
 # (alias/aws/dynamodb). DeletionPolicy is Delete so that teardown removes data.
@@ -94,6 +95,59 @@ Resources:
       Tags:
         - {Key: Project, Value: cafe}
 
+  # Table names for the services, which read them when a task starts.
+  MenuTableParameter:
+    Type: AWS::SSM::Parameter
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Name: /cafe/tables/menu
+      Description: Name of the menu table
+      Type: String
+      Tier: Standard
+      Value: !Ref MenuTable
+      Tags:
+        Project: cafe
+
+  OrdersTableParameter:
+    Type: AWS::SSM::Parameter
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Name: /cafe/tables/orders
+      Description: Name of the orders table
+      Type: String
+      Tier: Standard
+      Value: !Ref OrdersTable
+      Tags:
+        Project: cafe
+
+  ConnectionsTableParameter:
+    Type: AWS::SSM::Parameter
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Name: /cafe/tables/connections
+      Description: Name of the connections table
+      Type: String
+      Tier: Standard
+      Value: !Ref ConnectionsTable
+      Tags:
+        Project: cafe
+
+  SummariesTableParameter:
+    Type: AWS::SSM::Parameter
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Name: /cafe/tables/summaries
+      Description: Name of the summaries table
+      Type: String
+      Tier: Standard
+      Value: !Ref SummariesTable
+      Tags:
+        Project: cafe
+
   CodeBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Delete
@@ -145,3 +199,15 @@ Outputs:
   CodeBucketName:
     Value: !Ref CodeBucket
     Export: {Name: cafe-code-bucket}
+  MenuTableParameterName:
+    Value: !Ref MenuTableParameter
+    Export: {Name: cafe-menu-table-parameter}
+  OrdersTableParameterName:
+    Value: !Ref OrdersTableParameter
+    Export: {Name: cafe-orders-table-parameter}
+  ConnectionsTableParameterName:
+    Value: !Ref ConnectionsTableParameter
+    Export: {Name: cafe-connections-table-parameter}
+  SummariesTableParameterName:
+    Value: !Ref SummariesTableParameter
+    Export: {Name: cafe-summaries-table-parameter}
