@@ -1,0 +1,7 @@
+$ scripts/create-test-users.sh   (passwords from environment variables)
+00:59:04  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+00:59:10  created cafe.student@example.com
+00:59:14  cafe.student@example.com has a permanent password and is in the student group
+00:59:18  created cafe.staff@example.com
+00:59:21  cafe.staff@example.com has a permanent password and is in the staff group
+exit code: 0

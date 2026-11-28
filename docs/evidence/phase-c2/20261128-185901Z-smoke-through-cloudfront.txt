@@ -1,0 +1,25 @@
+$ scripts/smoke.sh   commit 6465543 plus the pickup code line
+00:59:24  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+00:59:28  Testing https://d195usxgoze6we.cloudfront.net
+== Without a token
+PASS  GET /api/menu is refused (got 401)
+PASS  POST /api/orders is refused (got 401)
+== Student
+00:59:31  signed in through Cognito
+PASS  student reads the menu (got 200)
+PASS  order is created through CloudFront (got 201)
+PASS  a pickup code is returned (got yes)
+      pickup code A-001, order 429b6c68-f909-4d78-8ed4-98b6797a99b0
+PASS  student is refused on the status route (got 403)
+== Staff finishes the test order
+PASS  staff moves the order to Preparing (got 200)
+PASS  staff moves the order to Ready (got 200)
+PASS  staff moves the order to Collected (got 200)
+== Throttling
+      600 requests, 150 at a time:
+       449 200
+       151 429
+PASS  rapid requests are throttled with 429 (got yes)
+
+Result: 10 passed, 0 failed
+exit code: 0

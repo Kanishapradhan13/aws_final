@@ -1,0 +1,29 @@
+Layer 2 deployment, 20261128-185901Z
+00:45:46  == Layer 2: images, load balancer, services, edge, frontend
+00:45:54  == Deploying cafe-compute
+00:47:09  cafe-compute is CREATE_COMPLETE
+00:47:09  == Building and pushing ARM64 images, tag 6465543ac2f4fe3aeff0f7db9e753c62195ff1eb
+00:48:32  == Deploying cafe-alb
+00:51:22  cafe-alb is CREATE_COMPLETE
+00:51:27  == Deploying cafe-compute
+00:53:52  cafe-compute is UPDATE_COMPLETE
+00:53:57  == Deploying cafe-edge
+00:57:49  cafe-edge is CREATE_COMPLETE
+00:57:49  == Publishing the frontend
+00:58:05  Site: https://d195usxgoze6we.cloudfront.net
+00:58:05  Done in 739 seconds
+cafe-network: CREATE_COMPLETE, failed events: 0
+cafe-data: CREATE_COMPLETE, failed events: 0
+cafe-auth: CREATE_COMPLETE, failed events: 0
+cafe-alb: CREATE_COMPLETE, failed events: 0
+cafe-compute: UPDATE_COMPLETE, failed events: 0
+cafe-edge: CREATE_COMPLETE, failed events: 0
+
+UserPoolClientId	<client-id>
+CloudFrontUrl	https://d195usxgoze6we.cloudfront.net
+ApiUrl	https://9w075oc5v3.execute-api.us-east-1.amazonaws.com
+UserPoolId	<user-pool-id>
+WebSocketUrl	not deployed yet
+SiteBucketName	cafe-site-<account>-us-east-1
+DistributionId	E3U6TQWJSNANY1
+ApiId	9w075oc5v3

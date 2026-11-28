@@ -1,0 +1,19 @@
+$ node scripts/check-ui-aws.js
+Testing https://d195usxgoze6we.cloudfront.net
+PASS  student signs in through Cognito in the browser
+PASS  the menu loads through CloudFront
+PASS  an order placed in the browser returns a pickup code (A-002)
+      saved 20261128-185901Z-cloudfront-student-pickup-code.png
+PASS  the order is on the staff board
+      saved 20261128-185901Z-cloudfront-staff-board.png
+PASS  the student sees the Ready banner by polling (6357 ms; poll interval 15 s)
+      saved 20261128-185901Z-cloudfront-student-ready-by-polling.png
+PASS  staff mark the order collected
+      POST /api/orders -> 201
+      PATCH /api/orders/49d24497-0edd-4264-a6c0-9ec501ffbe5e/status -> 200
+      PATCH /api/orders/49d24497-0edd-4264-a6c0-9ec501ffbe5e/status -> 200
+      PATCH /api/orders/49d24497-0edd-4264-a6c0-9ec501ffbe5e/status -> 200
+PASS  no uncaught page errors
+
+Result: 7 passed, 0 failed
+exit code: 0

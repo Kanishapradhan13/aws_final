@@ -1,0 +1,17 @@
+What is running after layer 2, 20261128-190307Z
+stacks:
+cafe-edge	CREATE_COMPLETE
+cafe-alb	CREATE_COMPLETE
+cafe-compute	UPDATE_COMPLETE
+cafe-auth	CREATE_COMPLETE
+cafe-data	CREATE_COMPLETE
+cafe-network	CREATE_COMPLETE
+cafe-budgets	CREATE_COMPLETE
+load balancers:
+cafe-alb	internal	active
+Fargate tasks:
+cafe-menu-service	1	1
+cafe-order-service	1	1
+public IPv4 addresses in the cafe VPC: 2
+NAT gateways: 0
+Cognito users: cafe.student@example.com cafe.staff@example.com 

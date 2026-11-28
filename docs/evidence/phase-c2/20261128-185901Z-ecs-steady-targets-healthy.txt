@@ -1,0 +1,91 @@
+ECS services and ALB targets, 20261128-185901Z
+
+$ aws ecs describe-services
+-------------------------------------------------------------------------------------
+|                                 DescribeServices                                  |
++-------------+----------+----------------------+----------+------------+-----------+
+| Deployments | Desired  |        Name          | Pending  |  Rollout   |  Running  |
++-------------+----------+----------------------+----------+------------+-----------+
+|  1          |  1       |  cafe-menu-service   |  0       |  COMPLETED |  1        |
+|  1          |  1       |  cafe-order-service  |  0       |  COMPLETED |  1        |
++-------------+----------+----------------------+----------+------------+-----------+
+(service cafe-menu-service) has reached a steady state.
+(service cafe-order-service) has reached a steady state.
+
+$ aws elbv2 describe-target-health (menu)
+----------------------------------
+|      DescribeTargetHealth      |
++------------+-------+-----------+
+|     Ip     | Port  |   State   |
++------------+-------+-----------+
+|  10.0.0.26 |  3000 |  healthy  |
++------------+-------+-----------+
+
+$ aws elbv2 describe-target-health (order)
+----------------------------------
+|      DescribeTargetHealth      |
++------------+-------+-----------+
+|     Ip     | Port  |   State   |
++------------+-------+-----------+
+|  10.0.0.97 |  3000 |  healthy  |
++------------+-------+-----------+
+
+$ task definitions: architecture, size, injected parameters, image
+{
+    "Family": "cafe-menu",
+    "Cpu": "256",
+    "Memory": "512",
+    "Arch": "ARM64",
+    "Secrets": [
+        "MENU_TABLE"
+    ],
+    "Env": [
+        "STAFF_GROUP",
+        "AWS_REGION"
+    ],
+    "Image": "<account>.dkr.ecr.us-east-1.amazonaws.com/cafe-menu-service:6465543ac2f4fe3aeff0f7db9e753c62195ff1eb",
+    "Containers": 1
+}
+{
+    "Family": "cafe-order",
+    "Cpu": "256",
+    "Memory": "512",
+    "Arch": "ARM64",
+    "Secrets": [
+        "MENU_TABLE",
+        "ORDERS_TABLE",
+        "SUMMARIES_TABLE"
+    ],
+    "Env": [
+        "STAFF_GROUP",
+        "AWS_REGION"
+    ],
+    "Image": "<account>.dkr.ecr.us-east-1.amazonaws.com/cafe-order-service:6465543ac2f4fe3aeff0f7db9e753c62195ff1eb",
+    "Containers": 1
+}
+$ ECR images and scan results
+{"repo":"cafe-menu-service","tag":"6465543ac2f4fe3aeff0f7db9e753c62195ff1eb","mb":62,"scan":null,"findings":null}
+{"repo":"cafe-order-service","tag":"6465543ac2f4fe3aeff0f7db9e753c62195ff1eb","mb":62,"scan":null,"findings":null}
+
+$ auto scaling
+-----------------------------------------------------------
+|                 DescribeScalableTargets                 |
++-------------------------------------------+------+------+
+|                    Id                     | Max  | Min  |
++-------------------------------------------+------+------+
+|  service/cafe-cluster/cafe-menu-service   |  4   |  1   |
+|  service/cafe-cluster/cafe-order-service  |  4   |  1   |
++-------------------------------------------+------+------+
+cafe-order-morning-start	cron(0 7 * * ? *)	Asia/Thimphu	1	4
+cafe-menu-night-stop	cron(0 22 * * ? *)	Asia/Thimphu	0	0
+cafe-order-night-stop	cron(0 22 * * ? *)	Asia/Thimphu	0	0
+cafe-menu-morning-start	cron(0 7 * * ? *)	Asia/Thimphu	1	4
+cafe-menu-cpu-50	50.0
+cafe-order-cpu-50	50.0
+
+$ API throttling
+{
+    "DetailedMetricsEnabled": false,
+    "ThrottlingBurstLimit": 100,
+    "ThrottlingRateLimit": 50.0
+}

@@ -29,7 +29,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 | A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | Done locally (A1 services, A2 Lambdas, frontend, dev server). Cognito, WebSocket and Lambdas not yet run on AWS |
 | B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Done: templates and scripts written and validated. Nothing deployed |
 | C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Deployed. 4 tables exist and a non-college sign-up is rejected. A college sign-up through Cognito is not yet tested (no users created) |
-| C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Not started |
+| C2 | Deploy layer 2 | Images to ECR, alb, compute, edge, frontend and `config.json` | Browser order through CloudFront returns a pickup code. No token gives 401, spam gives 429, student on status route gives 403. | Done: checkpoint passed through CloudFront (curl and browser), 401, 403, 429 |
 | C3 | Deploy layer 3 | events: Streams, Pipes, SQS FIFO, DLQ, WebSocket, Notifier | Staff taps Ready and the student banner appears in under 2 s. Staff board updates live. Forced failure reaches the DLQ and the alarm email arrives. | Not started |
 | C4 | Deploy layer 4 | Daily summary Lambda, Scheduler, SNS | Manual invoke sends the email and writes a row to `cafe-summaries` | Not started |
 | C5 | Deploy layer 5 | pipeline and monitoring | Push to main redeploys on its own. All 6 alarms exist. | Not started |
@@ -93,8 +93,8 @@ Validation cannot prove these. Check each at its layer:
 
 - C1 (confirmed): the IAM user could create everything in layer 1.
 - Still open from C1: complete one real college-email sign-up with the confirmation code, for example during C2.
-- C2: the first `cafe-compute` deployment uses `DeployServices=false`, before `cafe-alb` exists. Confirm CloudFormation accepts the skipped imports.
-- C2: the throttling check needs more than 50 requests a second from the testing machine; adjust `THROTTLE_REQUESTS` and `THROTTLE_PARALLEL` if no 429 appears.
+- C2 (confirmed): the first `cafe-compute` deployment with `DeployServices=false` works before `cafe-alb` exists.
+- C2 (confirmed): the default smoke settings produced 429s (151 of 600 requests).
 - C3: the message body EventBridge Pipes sends matches what the notifier parses, and the pipe and WebSocket IAM permissions are sufficient.
 - C3: the DLQ alarm is in `cafe-monitoring`. Run `scripts/deploy.sh monitoring` after layer 3 so the alarm email can arrive.
 - C5: the CodeBuild run and the ECS deploy action have every permission they need.
@@ -105,7 +105,9 @@ Validation cannot prove these. Check each at its layer:
 - X-Ray: the sidecar can be turned on, but the services are not instrumented, so no traces would appear yet.
 - `cafe-alb` cannot be deleted alone (other stacks import from it). CLAUDE.md suggests doing so; use teardown or scale to 0 instead.
 
-- C2: confirm that tasks start with the values injected from Parameter Store.
+- C2 (confirmed): tasks start with the table names injected from Parameter Store.
+- Open: the ECR scan reports 1 critical (zlib) and 4 high (openssl) findings in both images. A newer zlib is available in Alpine; decide whether to add a package upgrade to the Dockerfiles.
+- The services are stopped from 22:00 to 07:00 Thimphu time, so no ordering works then. Check this before any demo.
 - C5: check that no other trail exists in us-east-1 first (a second copy of events is charged), and that `cafe-trail` is logging.
 
 ## Progress log (add one line per session)
@@ -120,3 +122,4 @@ Validation cannot prove these. Check each at its layer:
 - 2026-11-28: Phase B done: 9 stack templates, deploy, teardown, smoke and user scripts, ARCHITECTURE.md and COST.md. cfn-lint, sam validate and validate-template pass on all 10 templates; 44 script tests pass against a fake AWS. Nothing deployed. Estimate about $1.30 a day.
 - 2026-11-28: Added CloudTrail (monitoring) and SSM parameters injected into ECS tasks. All 10 templates validate, 50 script tests pass. Nothing deployed.
 - 2026-11-29: Phase C1: deployed cafe-network, cafe-data and cafe-auth with `deploy.sh layer1` (275 s, no failures). Verified tables, indexes, stream, TTL, groups, immutable email and rejection of a gmail sign-up. No users created. Standing cost about $0 a day.
+- 2026-11-29: Phase C2: `deploy.sh layer2` succeeded first time (739 s). Site https://d195usxgoze6we.cloudfront.net. Smoke 10 of 10 and browser check 7 of 7 pass, targets healthy, two test orders in cafe-orders. Test users cafe.student@example.com and cafe.staff@example.com. No application or template changes needed. About $1.05 a day.

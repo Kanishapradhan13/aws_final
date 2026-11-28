@@ -1,0 +1,37 @@
+Orders in cafe-orders, 20261128-185901Z (the smoke test order and the browser order)
+$ aws dynamodb scan --table-name cafe-orders
+2
+{
+  "orderId": "429b6c68-f909-4d78-8ed4-98b6797a99b0",
+  "pickupCode": "A-001",
+  "status": "Collected",
+  "orderDate": "2026-11-29",
+  "createdAt": "2026-11-28T18:59:33.395Z",
+  "studentEmail": "cafe.student@example.com",
+  "totalNu": "80",
+  "items": [
+    {
+      "name": "Beef Momo (6 pieces)",
+      "qty": "1",
+      "priceNu": "80"
+    }
+  ]
+}
+{
+  "orderId": "49d24497-0edd-4264-a6c0-9ec501ffbe5e",
+  "pickupCode": "A-002",
+  "status": "Collected",
+  "orderDate": "2026-11-29",
+  "createdAt": "2026-11-28T19:00:28.544Z",
+  "studentEmail": "cafe.student@example.com",
+  "totalNu": "80",
+  "items": [
+    {
+      "name": "Ema Datshi with Rice",
+      "qty": "1",
+      "priceNu": "80"
+    }
+  ]
+}
+$ pickup counter
+{"id":"COUNTER#2026-11-29","count":"2"}

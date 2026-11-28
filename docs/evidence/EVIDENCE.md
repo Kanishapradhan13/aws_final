@@ -35,3 +35,14 @@
 | phase-c1/20261128-184017Z-network-subnets-security-groups.txt | Two public subnets in two AZs, no NAT Gateway, security group chain | Network design |
 | phase-c1/20261128-184017Z-signup-non-college-rejected.txt | A gmail sign-up is rejected by the pre-signup Lambda; no users exist. The college address was checked against the Lambda only | Layer 1: non-college email rejected |
 | phase-c1/20261128-184017Z-what-is-running.txt | No hourly billed resources after layer 1 | Cost control |
+| phase-c2/20261128-185901Z-stacks-complete.txt | Layer 2 stacks complete with no failed events; CloudFront URL | Layer 2: deployed from code |
+| phase-c2/20261128-185901Z-test-users-created.txt | One student and one staff test user created | Layer 2: test users |
+| phase-c2/20261128-185901Z-smoke-through-cloudfront.txt | 401 without a token, order returns a pickup code, student 403 on status route, 429 under load | Layer 2 checkpoint |
+| phase-c2/20261128-185901Z-browser-order-through-cloudfront.txt | Order placed in a real browser through CloudFront and Cognito | Layer 2: browser order |
+| phase-c2/20261128-185901Z-cloudfront-student-pickup-code.png | Pickup code on the live site | Layer 2: browser order |
+| phase-c2/20261128-185901Z-cloudfront-staff-board.png | Order on the live staff board | Staff page on AWS |
+| phase-c2/20261128-185901Z-cloudfront-student-ready-by-polling.png | Ready banner on the live site by polling (no WebSocket yet) | Polling fallback on AWS |
+| phase-c2/20261128-185901Z-ecs-steady-targets-healthy.txt | Services steady, ALB targets healthy, ARM64 task definitions, injected parameters, auto scaling, throttling | ECS and ALB health |
+| phase-c2/20261128-185901Z-orders-in-dynamodb.txt | The test orders and pickup counter in DynamoDB | Order stored in cafe-orders |
+| phase-c2/20261128-185901Z-ecr-image-scan.txt | Scan on push ran; lists 1 critical, 4 high and 1 medium finding per image | Security: image scanning |
+| phase-c2/20261128-185901Z-what-is-running.txt | Running resources after layer 2 | Cost control |
