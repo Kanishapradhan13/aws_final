@@ -39,7 +39,7 @@ scripts/deploy.sh all                # all five in order
 - **Approve the GitHub connection** once after layer 5, in the console under Developer Tools > Settings > Connections.
 - The alarms live in `cafe-monitoring`. To have them before layer 5 (for the layer 3 dead letter check), run `scripts/deploy.sh monitoring` after layer 3.
 
-**What the pipeline deploys:** a push to `main` runs lint and tests, builds and deploys both services, and publishes the frontend. **It does not redeploy the Lambdas or the CloudFormation stacks**: use `scripts/deploy.sh` for those.
+**What the pipeline deploys:** a push to `main` runs lint and tests, builds and deploys both services, and publishes the frontend. A push that only changes files under `docs/` does not start it. **It does not redeploy the Lambdas or the CloudFormation stacks**: use `scripts/deploy.sh` for those.
 
 ### Test users and smoke test
 

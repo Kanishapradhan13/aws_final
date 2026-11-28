@@ -317,6 +317,16 @@ Resources:
       ExecutionMode: SUPERSEDED
       RoleArn: !GetAtt PipelineRole.Arn
       ArtifactStore: {Type: S3, Location: !Ref ArtifactBucket}
+      # A push starts a run unless every changed file is under docs/.
+      Triggers:
+        - ProviderType: CodeStarSourceConnection
+          GitConfiguration:
+            SourceActionName: GitHub
+            Push:
+              - Branches:
+                  Includes: [!Ref BranchName]
+                FilePaths:
+                  Excludes: ['docs/**']
       Stages:
         - Name: Source
           Actions:
@@ -328,7 +338,8 @@ Resources:
                 FullRepositoryId: !Ref GitHubRepo
                 BranchName: !Ref BranchName
                 OutputArtifactFormat: CODE_ZIP
-                DetectChanges: true
+                # Started by the trigger below instead.
+                DetectChanges: false
               OutputArtifacts:
                 - {Name: Source}
         - Name: Build
