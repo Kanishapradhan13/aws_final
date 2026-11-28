@@ -25,7 +25,7 @@ Browser, CloudFront (S3 site plus `/api/*`), HTTP API with Cognito JWT, VPC Link
 
 | # | Phase | Goal | Checkpoint to pass | Status |
 | --- | --- | --- | --- | --- |
-| 0 | Prepare | Tools, repo layout, settings, CLAUDE.md rules, budget alerts | All tools found (node 24, docker, aws, sam, cfn-lint, git). Budgets `cafe-warning` and `cafe-cap` exist. No Co-Authored-By in `git log -1 --format=full`. | Done except budgets (not deployed, waiting for alert emails) |
+| 0 | Prepare | Tools, repo layout, settings, CLAUDE.md rules, budget alerts | All tools found (node 24, docker, aws, sam, cfn-lint, git). Budgets `cafe-warning` and `cafe-cap` exist. No Co-Authored-By in `git log -1 --format=full`. | Done |
 | A | Develop app locally | menu-service, order-service, 6 Lambdas, frontend, unit tests | `npm test` passes. In docker compose a curl places an order, gets a pickup code, marks it Ready. Status cannot go backwards. A 4th open order is rejected. | Not started |
 | B | Infrastructure code | 9 CloudFormation and SAM stacks, deploy, teardown, smoke scripts | `cfn-lint` and `sam validate` pass on every template | Not started |
 | C1 | Deploy layer 1 | network, data, auth | College-email sign-up works, other emails rejected, 4 tables exist | Not started |
@@ -84,3 +84,4 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - 2026-11-28: Installed SAM CLI 1.174.1 and cfn-lint 1.61.0. Wrote `infra/budgets.yaml` (passes cfn-lint and sam validate). Activated the `Project` cost allocation tag. Budgets stack not deployed: waiting for alert emails.
 - 2026-11-28: Chose budgets `cafe-warning` $30 and `cafe-cap` $60. Added and tested the local commit-msg hook (`.git/hooks`, not shared through git, so each clone needs its own).
 - 2026-11-28: Added `scripts/setup-hooks.sh`. Phase 0 done except deploying the `cafe-budgets` stack.
+- 2026-11-28: Deployed `cafe-budgets` with one alert email and confirmed both budgets. Phase 0 done.

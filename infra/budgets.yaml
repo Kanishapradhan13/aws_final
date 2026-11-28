@@ -3,17 +3,24 @@ Description: >-
   cafe-budgets stack. Two account-wide monthly cost budgets with email alerts.
   Deploy with --stack-name cafe-budgets --tags Project=cafe.
 
-# Email addresses are parameters with no default so they are never committed.
+# Email addresses are parameters so they are never committed.
+# AlertEmail1 is required. AlertEmail2 and AlertEmail3 are optional.
 Parameters:
   AlertEmail1:
     Type: String
     AllowedPattern: '[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
   AlertEmail2:
     Type: String
-    AllowedPattern: '[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
+    Default: ''
+    AllowedPattern: '^$|[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
   AlertEmail3:
     Type: String
-    AllowedPattern: '[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
+    Default: ''
+    AllowedPattern: '^$|[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+'
+
+Conditions:
+  HasEmail2: !Not [!Equals [!Ref AlertEmail2, '']]
+  HasEmail3: !Not [!Equals [!Ref AlertEmail3, '']]
 
 Resources:
   # No cost filter: the budgets cover the whole shared account.
@@ -41,10 +48,16 @@ Resources:
           Subscribers:
             - SubscriptionType: EMAIL
               Address: !Ref AlertEmail1
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail2
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail3
+            - !If
+              - HasEmail2
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail2
+              - !Ref AWS::NoValue
+            - !If
+              - HasEmail3
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail3
+              - !Ref AWS::NoValue
         - Notification:
             NotificationType: ACTUAL
             ComparisonOperator: GREATER_THAN
@@ -53,10 +66,16 @@ Resources:
           Subscribers:
             - SubscriptionType: EMAIL
               Address: !Ref AlertEmail1
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail2
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail3
+            - !If
+              - HasEmail2
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail2
+              - !Ref AWS::NoValue
+            - !If
+              - HasEmail3
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail3
+              - !Ref AWS::NoValue
       ResourceTags:
         - Key: Project
           Value: cafe
@@ -83,10 +102,16 @@ Resources:
           Subscribers:
             - SubscriptionType: EMAIL
               Address: !Ref AlertEmail1
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail2
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail3
+            - !If
+              - HasEmail2
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail2
+              - !Ref AWS::NoValue
+            - !If
+              - HasEmail3
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail3
+              - !Ref AWS::NoValue
         - Notification:
             NotificationType: ACTUAL
             ComparisonOperator: GREATER_THAN
@@ -95,10 +120,16 @@ Resources:
           Subscribers:
             - SubscriptionType: EMAIL
               Address: !Ref AlertEmail1
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail2
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail3
+            - !If
+              - HasEmail2
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail2
+              - !Ref AWS::NoValue
+            - !If
+              - HasEmail3
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail3
+              - !Ref AWS::NoValue
         - Notification:
             NotificationType: FORECASTED
             ComparisonOperator: GREATER_THAN
@@ -107,7 +138,13 @@ Resources:
           Subscribers:
             - SubscriptionType: EMAIL
               Address: !Ref AlertEmail1
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail2
-            - SubscriptionType: EMAIL
-              Address: !Ref AlertEmail3
+            - !If
+              - HasEmail2
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail2
+              - !Ref AWS::NoValue
+            - !If
+              - HasEmail3
+              - SubscriptionType: EMAIL
+                Address: !Ref AlertEmail3
+              - !Ref AWS::NoValue

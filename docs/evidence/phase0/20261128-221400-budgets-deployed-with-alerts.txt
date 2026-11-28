@@ -1,0 +1,152 @@
+cafe-budgets deployment, 20261128-221400 (email addresses masked)
+== stack
+{
+    "Name": "cafe-budgets",
+    "Status": "CREATE_COMPLETE",
+    "Tags": [
+        {
+            "Key": "Project",
+            "Value": "cafe"
+        }
+    ]
+}
+== aws budgets describe-budgets
+[
+    {
+        "Name": "cafe-cap",
+        "Limit": "60.0",
+        "Unit": "USD",
+        "Period": "MONTHLY",
+        "Type": "COST",
+        "Filter": null,
+        "IncludeCredit": false,
+        "ActualSpend": "3.292"
+    },
+    {
+        "Name": "cafe-warning",
+        "Limit": "30.0",
+        "Unit": "USD",
+        "Period": "MONTHLY",
+        "Type": "COST",
+        "Filter": null,
+        "IncludeCredit": false,
+        "ActualSpend": "3.292"
+    }
+]
+== alerts: cafe-warning
+{
+    "Notifications": [
+        {
+            "NotificationType": "ACTUAL",
+            "ComparisonOperator": "GREATER_THAN",
+            "Threshold": 100.0,
+            "NotificationState": "OK"
+        },
+        {
+            "NotificationType": "ACTUAL",
+            "ComparisonOperator": "GREATER_THAN",
+            "Threshold": 80.0,
+            "NotificationState": "OK"
+        }
+    ]
+}
+-- subscribers ACTUAL 80%
+[
+    {
+        "SubscriptionType": "EMAIL",
+        "Address": "<email masked>"
+    }
+]
+-- subscribers ACTUAL 100%
+[
+    {
+        "SubscriptionType": "EMAIL",
+        "Address": "<email masked>"
+    }
+]
+-- budget tags
+{
+    "ResourceTags": [
+        {
+            "Key": "Project",
+            "Value": "cafe"
+        },
+        {
+            "Key": "aws:cloudformation:stack-name",
+            "Value": "cafe-budgets"
+        },
+        {
+            "Key": "aws:cloudformation:logical-id",
+            "Value": "WarningBudget"
+        },
+        {
+            "Key": "aws:cloudformation:stack-id",
+            "Value": "arn:aws:cloudformation:us-east-1:589045388436:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927"
+        }
+    ]
+}
+== alerts: cafe-cap
+{
+    "Notifications": [
+        {
+            "NotificationType": "ACTUAL",
+            "ComparisonOperator": "GREATER_THAN",
+            "Threshold": 100.0,
+            "NotificationState": "OK"
+        },
+        {
+            "NotificationType": "ACTUAL",
+            "ComparisonOperator": "GREATER_THAN",
+            "Threshold": 80.0,
+            "NotificationState": "OK"
+        },
+        {
+            "NotificationType": "FORECASTED",
+            "ComparisonOperator": "GREATER_THAN",
+            "Threshold": 100.0,
+            "NotificationState": "OK"
+        }
+    ]
+}
+-- subscribers ACTUAL 80%
+[
+    {
+        "SubscriptionType": "EMAIL",
+        "Address": "<email masked>"
+    }
+]
+-- subscribers ACTUAL 100%
+[
+    {
+        "SubscriptionType": "EMAIL",
+        "Address": "<email masked>"
+    }
+]
+-- subscribers FORECASTED 100%
+[
+    {
+        "SubscriptionType": "EMAIL",
+        "Address": "<email masked>"
+    }
+]
+-- budget tags
+{
+    "ResourceTags": [
+        {
+            "Key": "Project",
+            "Value": "cafe"
+        },
+        {
+            "Key": "aws:cloudformation:stack-name",
+            "Value": "cafe-budgets"
+        },
+        {
+            "Key": "aws:cloudformation:logical-id",
+            "Value": "CapBudget"
+        },
+        {
+            "Key": "aws:cloudformation:stack-id",
+            "Value": "arn:aws:cloudformation:us-east-1:589045388436:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927"
+        }
+    ]
+}
