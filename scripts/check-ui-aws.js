@@ -2,15 +2,20 @@
 'use strict';
 
 /**
- * Layer 2 check in a real browser against the deployed site: a student signs in
- * through Cognito and places an order, and staff move it to Collected. Creates
- * one real order. Reads from the environment:
+ * Check in a real browser against the deployed site: a student signs in through
+ * Cognito and places an order, and staff move it to Collected. When the site has
+ * a WebSocket URL (layer 3) both pages must be live and the Ready banner must
+ * appear within 2 seconds. Creates one real order. Reads from the environment:
  *   CAFE_URL, STUDENT_EMAIL, STUDENT_PASSWORD, STAFF_EMAIL, STAFF_PASSWORD
  *   EVIDENCE_DIR and STAMP (optional) to save screenshots
  */
 const path = require('node:path');
 const { chromium } = require('playwright');
+const net = require('node:net');
 const { createChecks } = require('./lib/ui-harness');
+
+// See check-events-aws.js: the default connect attempt time is too short from here.
+net.setDefaultAutoSelectFamilyAttemptTimeout(3000);
 
 const env = (name) => {
   if (!process.env[name]) throw new Error(`set ${name}`);
@@ -33,6 +38,7 @@ async function run() {
   };
   const signIn = async (viewport, address, role) => {
     const page = await (await browser.newContext({ viewport })).newPage();
+    page.setDefaultTimeout(60_000);
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('response', (res) => {
       if (res.url().includes('/api/orders') && res.request().method() !== 'GET') {
@@ -49,6 +55,9 @@ async function run() {
 
   try {
     console.log(`Testing ${url}`);
+    const config = await (await fetch(`${url}/config.json`)).json();
+    const live = Boolean(config.wsUrl);
+    const how = live ? 'websocket' : 'polling';
     const student = await signIn({ width: 390, height: 844 }, url, 'STUDENT');
     check('student signs in through Cognito in the browser', true);
     const add = student.locator('#menu [data-item="ema-datshi-rice"]').getByRole('button');
@@ -64,14 +73,26 @@ async function run() {
     const card = (status) => staff.locator(`.column[data-status="${status}"] article`, { hasText: code });
     await card('Placed').waitFor({ timeout: 25_000 });
     check('the order is on the staff board', true);
-    await shot(staff, 'cloudfront-staff-board');
+    await shot(staff, `cloudfront-staff-board-${how}`);
+    if (live) {
+      for (const [who, page] of [['student', student], ['staff', staff]]) {
+        await page.locator('#connection.live').waitFor({ timeout: 20_000 });
+        check(`the ${who} page is live over the WebSocket`, true);
+      }
+    }
     await card('Placed').getByRole('button', { name: 'Start preparing' }).click();
-    await card('Preparing').getByRole('button', { name: 'Mark ready' }).click();
-    await card('Ready').waitFor();
+    const markReady = card('Preparing').getByRole('button', { name: 'Mark ready' });
+    await markReady.waitFor();
     const started = Date.now();
+    await markReady.click();
     await student.locator('#ready-banner').waitFor({ timeout: 25_000 });
-    check('the student sees the Ready banner by polling', true, `${Date.now() - started} ms; poll interval 15 s`);
-    await shot(student, 'cloudfront-student-ready-by-polling');
+    const waited = Date.now() - started;
+    if (live) {
+      check('the Ready banner appears in under 2 seconds', waited < 2000, `${waited} ms after the staff click`);
+    } else {
+      check('the student sees the Ready banner by polling', true, `${waited} ms; poll interval ${config.pollIntervalMs} ms`);
+    }
+    await shot(student, `cloudfront-student-ready-by-${how}`);
     await card('Ready').getByRole('button', { name: 'Mark collected' }).click();
     await card('Ready').waitFor({ state: 'detached' });
     check('staff mark the order collected', true);
