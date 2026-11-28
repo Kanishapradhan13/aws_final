@@ -26,3 +26,6 @@
 | phase-b/20261128-174155Z-npm-test-and-lint.txt | Unit tests and lint still pass | Code quality |
 | phase-b/20261128-174155Z-local-smoke-after-dockerfile-change.txt | Service images still work after adding the base image build argument | Phase A checkpoint still passes |
 | phase-b/20261128-174155Z-nothing-deployed.txt | The only live cafe stack is cafe-budgets; no cafe buckets or other tagged resources | Phase B: nothing deployed |
+| phase-b/20261128-175859Z-ssm-cloudtrail-validate-all-templates.txt | All templates and project rules pass after adding CloudTrail and Parameter Store | Security and config: templates validate |
+| phase-b/20261128-175859Z-ssm-cloudtrail-script-tests-fake-aws.txt | Script tests, including stopping the trail and retrying a failed deletion, against fakes | Phase B: scripts |
+| phase-b/20261128-175859Z-ssm-cloudtrail-nothing-deployed.txt | No cafe trail, parameters or new stacks exist | Phase B: nothing deployed |

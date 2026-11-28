@@ -1,0 +1,8 @@
+Read-only checks, 20261128-175859Z
+$ live stacks starting cafe-
+cafe-budgets	CREATE_COMPLETE
+$ cloudtrail trails starting cafe-
+$ trails of any name in us-east-1 (count)
+0
+$ parameters under /cafe/
+(end)

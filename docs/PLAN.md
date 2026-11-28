@@ -72,6 +72,8 @@ Cut in this order: X-Ray and ADOT sidecar, food photo upload, scheduled scale to
 - The Lambda code bucket lives in `cafe-data`, so that no extra stack is needed.
 - The pipeline deploys the services and the frontend. Lambdas and stacks are deployed by `scripts/deploy.sh`.
 - The user pool email attribute is immutable.
+- Table names and the WebSocket endpoint are in Parameter Store under `/cafe/`. ECS injects them; Lambdas get them from CloudFormation.
+- One single-region CloudTrail trail (`cafe-trail`) is in `cafe-monitoring`.
 - College email domain (resolved 2026-11-28): `rub.edu.bt`, passed as the comma-separated `ALLOWED_EMAIL_DOMAINS` parameter.
 - The 3 open order race is accepted as a known limitation and documented in the README. No code change.
 
@@ -102,6 +104,9 @@ Validation cannot prove these. Check each at its layer:
 - X-Ray: the sidecar can be turned on, but the services are not instrumented, so no traces would appear yet.
 - `cafe-alb` cannot be deleted alone (other stacks import from it). CLAUDE.md suggests doing so; use teardown or scale to 0 instead.
 
+- C2: confirm that tasks start with the values injected from Parameter Store.
+- C5: check that no other trail exists in us-east-1 first (a second copy of events is charged), and that `cafe-trail` is logging.
+
 ## Progress log (add one line per session)
 
 - 2026-11-28: Repo cloned. AWS CLI logged in. Docker running. Node 24 installed after finding node@20 disabled and nodejs20.x deprecated. Phase 0 prompt in progress. Budgets not yet created.
@@ -112,3 +117,4 @@ Validation cannot prove these. Check each at its layer:
 - 2026-11-28: Phase A1 done: both services, Dockerfiles, docker compose, smoke script. 103 unit tests, lint and 38 smoke checks pass locally. Local ports 18431 (DynamoDB), 18432 (order), 18433 (menu).
 - 2026-11-28: Phase A2 done: 6 Lambdas, frontend, dev server, browser scripts. 183 unit tests, lint, 38 API smoke checks, 26 local browser checks and 19 mocked Cognito and WebSocket checks pass. College domain set to `rub.edu.bt`.
 - 2026-11-28: Phase B done: 9 stack templates, deploy, teardown, smoke and user scripts, ARCHITECTURE.md and COST.md. cfn-lint, sam validate and validate-template pass on all 10 templates; 44 script tests pass against a fake AWS. Nothing deployed. Estimate about $1.30 a day.
+- 2026-11-28: Added CloudTrail (monitoring) and SSM parameters injected into ECS tasks. All 10 templates validate, 50 script tests pass. Nothing deployed.

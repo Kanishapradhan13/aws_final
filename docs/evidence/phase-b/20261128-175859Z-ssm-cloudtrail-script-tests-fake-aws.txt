@@ -1,0 +1,107 @@
+$ scripts/test/run.sh
+commit bc17692, 20261128-175859Z
+== deploy.sh
+PASS  refuses all without ADMIN_EMAIL
+PASS  and deploys nothing
+PASS  says no when not confirmed
+PASS  all layers deploy in an order that satisfies every import
+PASS  nine stacks exist
+PASS  compute ran twice: repositories first, then services
+PASS  services end up enabled
+PASS  images are tagged with the commit id
+PASS  only ARM64 images are built
+PASS  edge receives the WebSocket URL
+PASS  published config has the real ids and WebSocket URL
+PASS  config.local.json is not uploaded
+PASS  a second run of all succeeds without ADMIN_EMAIL
+PASS  and never switches the services off
+PASS  and keeps the admin email
+PASS  and does not push the same images again
+PASS  layer4 passes a chosen date
+PASS  an unknown layer is rejected
+PASS  a wrong account stops the script
+PASS  a same-named stack without our tag is left alone
+== teardown.sh
+PASS  without the exact phrase nothing happens
+PASS  no delete or empty call was made
+PASS  with the phrase every stack is deleted in a valid order
+PASS  no stacks remain
+PASS  four buckets were emptied
+PASS  the trail is stopped before its bucket is emptied
+PASS  both repositories were emptied
+PASS  task definitions were deregistered
+PASS  budgets are not touched by default
+PASS  running it again is harmless
+== teardown.sh when a deletion fails
+PASS  a deletion that fails once is retried and succeeds
+PASS  the bucket was emptied again before the retry
+PASS  no stacks remain after the retry
+PASS  a deletion that keeps failing stops the run
+PASS  and the other stacks are left in place
+== a failed stack stops the run
+PASS  deploy reports the failure
+PASS  later stacks are not attempted
+== create-test-users.sh
+PASS  creates both users
+PASS  passwords arrive intact and permanent
+PASS  passwords never appear on a command line or in output
+PASS  running again does not create them twice
+PASS  missing passwords are refused
+== build-images.sh (the pipeline's build step)
+PASS  builds both images
+PASS  writes the menu image definition
+PASS  writes the order image definition
+PASS  pushes ARM64 images tagged with the commit
+PASS  stops without a commit id
+== smoke.sh against a mock API
+PASS  all smoke checks pass against a correct API
+      00:05:12  Testing http://127.0.0.1:18437
+      == Without a token
+      PASS  GET /api/menu is refused (got 401)
+      PASS  POST /api/orders is refused (got 401)
+      == Student
+      00:05:12  signed in through Cognito
+      PASS  student reads the menu (got 200)
+      PASS  order is created through CloudFront (got 201)
+      PASS  a pickup code is returned (got yes)
+      PASS  student is refused on the status route (got 403)
+      == Staff finishes the test order
+      PASS  staff moves the order to Preparing (got 200)
+      PASS  staff moves the order to Ready (got 200)
+      PASS  staff moves the order to Collected (got 200)
+      == Throttling
+            60 requests, 20 at a time:
+              19 200
+              41 429
+      PASS  rapid requests are throttled with 429 (got yes)
+      
+      Result: 10 passed, 0 failed
+PASS  it fails when nothing is throttled
+PASS  it fails on a wrong password
+
+== log of the first full deployment (fake AWS)
+      23:59:52  == Layer 1: network, data, auth
+      23:59:52  == Deploying cafe-network
+      23:59:54  == Deploying cafe-data
+      23:59:55  == Building the Lambda code
+      23:59:59  == Deploying cafe-auth
+      00:00:01  == Layer 2: images, load balancer, services, edge, frontend
+      00:00:04  == Deploying cafe-compute
+      00:00:05  == Building and pushing ARM64 images, tag bc17692588b329d960e35826906f363b9a90bbba
+      00:00:09  == Deploying cafe-alb
+      00:00:12  == Deploying cafe-compute
+      00:00:15  == Deploying cafe-edge
+      00:00:16  == Publishing the frontend
+      00:00:20  == Layer 3: events
+      00:00:20  == Building the Lambda code
+      00:00:24  == Deploying cafe-events
+      00:00:27  == Deploying cafe-edge
+      00:00:28  == Publishing the frontend
+      00:00:31  == Layer 4: check the daily summary (this sends the admin email)
+      00:00:32  == Layer 5: pipeline and monitoring
+      00:00:34  == Deploying cafe-pipeline
+      00:00:36  == Deploying cafe-monitoring
+      00:00:37  Done in 45 seconds
+
+Result: 50 passed, 0 failed
+exit code: 0
