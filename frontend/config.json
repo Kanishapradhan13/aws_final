@@ -1,0 +1,10 @@
+{
+  "apiBase": "/api",
+  "wsUrl": "",
+  "pollIntervalMs": 15000,
+  "cognito": {
+    "region": "us-east-1",
+    "userPoolId": "",
+    "clientId": ""
+  }
+}

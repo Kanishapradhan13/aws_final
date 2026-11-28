@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CST Cafe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>CST Cafe</h1>
+    <div class="topbar-right">
+      <span id="connection" class="pill" hidden></span>
+      <span id="who"></span>
+      <a id="staff-link" href="staff.html" hidden>Staff board</a>
+      <button id="sign-out" class="ghost" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+  <div id="ready-banner" class="banner" role="status" aria-live="assertive" hidden></div>
+  <p id="message" class="message" role="alert" hidden></p>
+
+  <main>
+    <section id="auth" hidden></section>
+
+    <div id="app" class="student-layout" hidden>
+      <section id="new-order" class="card pickup" hidden></section>
+      <section class="card">
+        <h2>Menu</h2>
+        <div id="menu" aria-live="polite"></div>
+      </section>
+      <section class="card">
+        <h2>Your cart</h2>
+        <div id="cart"></div>
+      </section>
+      <section class="card wide">
+        <h2>My orders</h2>
+        <div id="orders"></div>
+      </section>
+    </div>
+  </main>
+  <noscript>This page needs JavaScript.</noscript>
+  <script type="module" src="js/student.js"></script>
+</body>
+</html>

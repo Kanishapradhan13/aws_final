@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CST Cafe: Staff</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>CST Cafe staff</h1>
+    <div class="topbar-right">
+      <span id="connection" class="pill" hidden></span>
+      <span id="who"></span>
+      <a href="index.html">Order page</a>
+      <button id="sign-out" class="ghost" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+  <p id="message" class="message" role="alert" hidden></p>
+
+  <main>
+    <section id="auth" hidden></section>
+    <section id="not-staff" class="card" hidden>
+      <h2>Staff only</h2>
+      <p>This account is not in the staff group. Sign out and use a staff account.</p>
+    </section>
+
+    <div id="app" hidden>
+      <div class="board" aria-live="polite">
+        <section class="column" data-status="Placed"><h2>Placed <span class="count">0</span></h2><div class="cards"></div></section>
+        <section class="column" data-status="Preparing"><h2>Preparing <span class="count">0</span></h2><div class="cards"></div></section>
+        <section class="column" data-status="Ready"><h2>Ready <span class="count">0</span></h2><div class="cards"></div></section>
+      </div>
+      <section class="card">
+        <h2>Menu management</h2>
+        <form id="add-item" class="row">
+          <label>Name <input name="name" required maxlength="80"></label>
+          <label>Price (Nu) <input name="priceNu" type="number" required min="1" max="10000" step="1"></label>
+          <button type="submit">Add item</button>
+        </form>
+        <div id="menu-admin"></div>
+      </section>
+    </div>
+  </main>
+  <noscript>This page needs JavaScript.</noscript>
+  <script type="module" src="js/staff.js"></script>
+</body>
+</html>
