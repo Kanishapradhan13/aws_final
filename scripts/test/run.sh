@@ -60,6 +60,10 @@ check "and never switches the services off" test "$(calls 'DeployServices=false'
 check "and keeps the admin email" test "$(param cafe-events AdminEmail)" = admin@example.invalid
 check "and does not push the same images again" test "$(calls 'buildx build')" = 0
 check "layer4 passes a chosen date" env SUMMARY_DATE=2026-02-03 CAFE_YES=1 scripts/deploy.sh layer4
+: >"$FAKE_AWS_STATE/calls.log"
+check "edge changes the throttle limits" env THROTTLE_RATE=200 THROTTLE_BURST=400 CAFE_YES=1 scripts/deploy.sh edge
+check "and deploys only the edge stack" test "$(calls 'cloudformation deploy')" = 1
+check "with the new limits" test "$(param cafe-edge ThrottleRateLimit)/$(param cafe-edge ThrottleBurstLimit)" = 200/400
 check "an unknown layer is rejected" bash -c '! CAFE_YES=1 scripts/deploy.sh layer9'
 check "a wrong account stops the script" bash -c '! CAFE_ACCOUNT_ID=111111111111 CAFE_YES=1 scripts/deploy.sh layer1'
 jq '."cafe-network".tag = "someone-else"' "$FAKE_AWS_STATE/stacks.json" >"$work/t" && cp "$work/t" "$FAKE_AWS_STATE/stacks.json"

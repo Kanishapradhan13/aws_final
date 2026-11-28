@@ -1,7 +1,7 @@
 #!/bin/bash
 # Deploy the cafe stacks. Safe to run again: unchanged stacks are left alone.
 #
-#   scripts/deploy.sh layer1 | layer2 | layer3 | layer4 | layer5 | monitoring | all
+#   scripts/deploy.sh layer1 | layer2 | layer3 | layer4 | layer5 | monitoring | edge | all
 #
 # Optional environment variables (a value not given keeps its current setting):
 #   ADMIN_EMAIL            required the first time layer3 runs
@@ -181,7 +181,7 @@ layer5() {
 }
 
 [ $# -eq 1 ] || usage
-case $1 in layer1|layer2|layer3|layer4|layer5|monitoring|all) ;; *) usage ;; esac
+case $1 in layer1|layer2|layer3|layer4|layer5|monitoring|edge|all) ;; *) usage ;; esac
 need aws jq git npm
 show_account
 if [ "$1" = all ] && ! stack_exists cafe-events && [ -z "${ADMIN_EMAIL:-}" ]; then
@@ -193,7 +193,11 @@ if [ "${CAFE_YES:-}" != 1 ]; then
   [ "$answer" = yes ] || die "not confirmed"
 fi
 started=$(date +%s)
-if [ "$1" = all ]; then
+if [ "$1" = edge ]; then
+  # Only the edge stack, for example to change the API throttling limits.
+  stack_exists cafe-edge || die "deploy layer2 first"
+  deploy_edge
+elif [ "$1" = all ]; then
   layer1; layer2; layer3; layer4; layer5
 else
   "$1"
