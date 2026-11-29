@@ -1,0 +1,20 @@
+Photo upload test, first run: stopped on a network error ('fetch failed'), its cleanup passed, after the pipeline run of commit 389a458 (execution 04154855, all stages Succeeded)
+
+Testing https://d2gtolk77d9qq0.cloudfront.net
+before: 9 menu items, 0 photo(s) in the bucket
+== Staff add an item with a photo in the browser
+PASS  the preview shows the photo resized to 640 wide (2803 KB picked, 640 × 480 pixels, 50 KB)
+PASS  the upload finishes and the page says so
+PASS  the item is saved with its imageUrl
+PASS  one new object is in the bucket under menu/
+== Student sees it through CloudFront
+PASS  the student menu shows the uploaded photo (640 × 480)
+PASS  CloudFront serves it as a JPEG (200 image/jpeg)
+PASS  with the same security headers as the site
+PASS  and "no-cache", so a new photo is picked up (no-cache)
+      cleaned up Upload Test 604465
+PASS  the menu is as it was before (9 items)
+PASS  the bucket holds what it held before (0 photo(s))
+FAIL  script completed (fetch failed)
+
+Result: 10 passed, 1 failed

@@ -267,6 +267,8 @@ Dashboard `cafe-dashboard`: alarm states, API requests and errors, API latency p
 | Photo upload: staff upload, student view, refusals, delete | AWS, 2026-11-29 | **27 of 27** | [e: aws-upload-test](evidence/phase-e-upload/20261129-151948Z-aws-upload-test.txt) |
 | Smoke and browser tests after the photo upload deployment | AWS | **10 of 10**, **11 of 11** | [e: aws-smoke](evidence/phase-e-upload/20261129-151948Z-aws-smoke.txt), [e: aws-browser](evidence/phase-e-upload/20261129-151948Z-aws-browser.txt) |
 | WebSocket test after the same deployment | AWS | **17 of 19**: the 2 failures came from two browser pages already connected | [e: aws-websocket](evidence/phase-e-upload/20261129-151948Z-aws-websocket.txt) |
+| Upload, smoke and browser tests on the pipeline's deployment | AWS | **27 of 27** (after one run stopped on a network error), **10 of 10**, **11 of 11** | [e: upload](evidence/phase-e-upload/20261129-155727Z-post-pipeline-upload-test.txt), [e: first run](evidence/phase-e-upload/20261129-155727Z-post-pipeline-upload-first-run.txt), [e: smoke](evidence/phase-e-upload/20261129-155727Z-post-pipeline-smoke.txt), [e: browser](evidence/phase-e-upload/20261129-155727Z-post-pipeline-browser.txt) |
+| 22:00 night stop | AWS | observed: both services 0 of 0 | [e: night-stop-observed](evidence/phase-e-upload/20261129-162630Z-night-stop-observed.txt) |
 | Security check | AWS, before rebuild | **91 pass, 13 findings, 0 fail** | [d2a: security-check-after-fixes](evidence/phase-d2a/20261129-001135Z-security-check-after-fixes.txt) |
 
 ## Load test results
@@ -318,7 +320,7 @@ Largest items on a normal day: load balancer $0.56, Fargate $0.30, public IPv4 $
 | Uploaded bytes are not inspected | A staff member could store a non-image labelled as an image | Check the file in a function triggered by the upload |
 | A live student page shows an order placed on another device only after its status next changes or the page reloads | A second device looks out of date for a while | Send `order.created` to the owner too, or refresh on focus |
 | Sign-up never run end to end on the deployed site | Demo risk | Rehearse with a college address |
-| Scheduled summary and night stop not yet observed | Configured only | Check after 20:00 and 22:00 |
+| Scheduled summary and 07:00 start not yet checked (the 22:00 stop was observed) | Configured only | Check after 20:00 and 07:00 |
 | HTTP API reachable without CloudFront; TLS 1.0 allowed on the default certificate; no WAF, MFA, flow logs or table backups | Accepted risks | See [SECURITY.md](SECURITY.md) |
 | Pipeline does not deploy Lambdas or templates; pipeline deploys show as drift on the compute stack | Two ways to deploy | Add a deploy stage |
 | Shared AWS account and a team member's IAM user for deployment | Others can change resources | Own account and temporary credentials |

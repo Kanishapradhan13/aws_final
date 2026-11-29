@@ -170,3 +170,9 @@
 | phase-e-upload/20261129-151948Z-cloudfront-student-pickup-code.png | Pickup code in the browser after the deployment | Phase E |
 | phase-e-upload/20261129-151948Z-cloudfront-staff-board-websocket.png | Staff board after the deployment | Phase E |
 | phase-e-upload/20261129-151948Z-cloudfront-student-ready-by-websocket.png | Ready banner after the deployment | Phase E |
+| phase-e-upload/20261129-162630Z-night-stop-observed.txt | Both services scaled to 0 by the 22:00 scheduled action | P7 |
+| phase-e-upload/20261129-155727Z-post-pipeline-upload-test.txt | Upload test on the pipeline deployment (27 of 27) | T5 |
+| phase-e-upload/20261129-155727Z-post-pipeline-upload-first-run.txt | First run, stopped on a network error; kept for honesty | Phase E |
+| phase-e-upload/20261129-155727Z-post-pipeline-smoke.txt | Smoke test on the pipeline deployment (10 of 10) | Phase E |
+| phase-e-upload/20261129-155727Z-post-pipeline-browser.txt | Browser test on the pipeline deployment (11 of 11) | Phase E |
+| phase-e-upload/20261129-155727Z-post-pipeline-cleanup.txt | Two test orders removed; data unchanged | Phase E: no test data left |

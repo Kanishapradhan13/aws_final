@@ -118,7 +118,7 @@ Validation cannot prove these. Check each at its layer:
 - Fixed in D1: the image scan findings, by `apk upgrade` in both Dockerfiles.
 - The services are stopped from 22:00 to 07:00 Thimphu time, so no ordering works then. Check this before any demo.
 
-## Temporary change: scheduled scaling suspended (2026-11-29, 20:47 Thimphu)
+## Temporary change: scheduled scaling suspended (2026-11-29, 20:47 to 21:57 Thimphu, resumed)
 
 For the photo upload work, `ScheduledScalingSuspended` was set to `true` on both ECS scalable targets, so the 22:00 stop and the 07:00 start do not run and the tasks stay up. CPU auto scaling stays on. The tag `demo-backup` (commit 580d0f3) is the version to return to. Resume with:
 
@@ -154,3 +154,4 @@ If scaling is resumed after 22:00, that night's stop has been missed: the tasks 
 - 2026-11-29: Phase D part 2b: REQUIREMENTS.md (57 requirements: 40 met, 11 partial, 1 changed, 2 configured only, 2 missing, 1 not due), TECHNICAL.md, DEMO.md, README.md, and screenshots of the live site, the console, CloudWatch, the command line proofs and both architecture diagrams (docs/screenshots/INDEX.md). One test order for the live site shots. No application code or AWS setting changed. About $1.10 a day.
 - 2026-11-29: Phase D part 3: on the live site, menu management 17 of 17 (student gets 403), 3 open order limit 12 of 12 (10 simultaneous orders gave 3, one task), polling fallback 10 of 10 (polls 15.3 to 15.8 s apart). Two earlier polling attempts failed through mistakes in the test script and are kept as evidence. All test data removed. The staff test user's password was reset on request. No code or template changes.
 - 2026-11-29: Phase E: menu photo upload (private bucket in cafe-edge, `/images/menu/*`, staff-only signed POST, browser resize). Menu task role gained `dynamodb:GetItem` and put/delete under `menu/`. On AWS: upload 27 of 27, smoke 10 of 10, browser 11 of 11, WebSocket 17 of 19 (two open browser pages). Test items, photos and orders removed. Both test passwords reset on request. About $1.10 a day, unchanged.
+- 2026-11-29: Phase E follow up: pipeline run for 389a458 succeeded; upload 27 of 27 (second run), smoke 10 of 10 and browser 11 of 11 on it. Scheduled scaling resumed at 21:57; the 22:00 stop was observed (both services 0 of 0).

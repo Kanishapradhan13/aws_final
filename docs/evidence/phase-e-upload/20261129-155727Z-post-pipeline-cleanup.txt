@@ -1,0 +1,9 @@
+Cleanup of the two test orders, after the pipeline run of commit 389a458 (execution 04154855, all stages Succeeded)
+
+Test order cleanup, 2026-11-29T15:55:44Z
+deleted A-016 (Collected) c3a2482f-d800-4138-ad80-78e73b2b0a4f
+deleted A-015 (Collected) 12f3bb3e-6789-4db0-8248-451e0d5986b9
+orders before the tests: 11, now: 11
+the orders that existed before are unchanged
+the menu is as before (9 items)
+objects in the photo bucket: None

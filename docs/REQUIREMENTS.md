@@ -16,10 +16,10 @@ Built from the functional requirements and fixed rules in [CLAUDE.md](../CLAUDE.
 
 | Status | Count | Requirements |
 | --- | --- | --- |
-| Met | 44 | A2, A3, A4, S1, S2, S3, S4, S5, S6, S7, S8, S10, S11, T1, T2, T3, T4, T5, E1, E2, E3, E4, E5, E6, E7, D2, O1, O2, O4, O6, O8, O9, O10, P1, P2, P3, P4, P5, P6, P9, P10, P11, G3, G5 |
+| Met | 45 | A2, A3, A4, S1, S2, S3, S4, S5, S6, S7, S8, S10, S11, T1, T2, T3, T4, T5, E1, E2, E3, E4, E5, E6, E7, D2, O1, O2, O4, O6, O8, O9, O10, P1, P2, P3, P4, P5, P6, P7, P9, P10, P11, G3, G5 |
 | Partial | 8 | A1, S9, D1, D3, O3, G1, G2, G4 |
 | Changed | 1 | O7 |
-| Configured | 2 | P7, P8 |
+| Configured | 1 | P8 |
 | Missing | 1 | O5 |
 | Not due yet | 1 | G6 |
 
@@ -103,7 +103,7 @@ Built from the functional requirements and fixed rules in [CLAUDE.md](../CLAUDE.
 | P4 | Everything as code; no console changes except the GitHub connection approval | **Met.** A person also has to click the SNS confirmation email | 9 stacks plus budgets | CloudFormation, SAM | Delete and rebuild | [d2a: rebuild-deploy-all](evidence/phase-d2a/20261129-001135Z-rebuild-deploy-all.txt) |
 | P5 | No NAT Gateway, EKS, RDS, EC2 or Secrets Manager; public subnets in two zones; tasks accept only the load balancer | **Met** | `cafe-network` | VPC | Network checks; security check | [c1: network-subnets-security-groups](evidence/phase-c1/20261128-184017Z-network-subnets-security-groups.txt), [d2a: security-check-after-fixes](evidence/phase-d2a/20261129-001135Z-security-check-after-fixes.txt) |
 | P6 | Fargate 0.25 vCPU and 0.5 GB, 1 to 4 tasks on 50% CPU | **Met** | both services | ECS, Application Auto Scaling | Load test | [d1: load-scale-server-metrics](evidence/phase-d1/20261128-214620Z-load-scale-server-metrics.txt) |
-| P7 | Tasks scheduled to 0 at 10 pm | **Configured.** Scheduled actions set 0 at 22:00 and 1 to 4 at 07:00; neither has been observed firing | scheduled actions | Application Auto Scaling | Template | [d2b: validate](evidence/phase-d2b/20261129-073719Z-validate.txt) |
+| P7 | Tasks scheduled to 0 at 10 pm | **Met.** The 22:00 action was observed on 2026-11-29: both services went to 0 desired and 0 running by 22:00:51. The 07:00 start has not been observed | scheduled actions | Application Auto Scaling | Observed on AWS | [e: night-stop-observed](evidence/phase-e-upload/20261129-162630Z-night-stop-observed.txt) |
 | P8 | ECR keeps the last 5 images; smallest CodeBuild size | **Configured** | lifecycle policy, build projects | ECR, CodeBuild | Template; build log shows the small size | [c5: codebuild-logs-build-and-frontend](evidence/phase-c5/20261128-205450Z-codebuild-logs-build-and-frontend.txt) |
 | P9 | Cost alerts, cap $60 | **Met.** Budgets cover the whole shared account | `cafe-budgets` | AWS Budgets | Deployment check | [phase 0: budgets-deployed-with-alerts](evidence/phase0/20261128-221400-budgets-deployed-with-alerts.txt) |
 | P10 | Unit tests for the business rules | **Met**: 187 tests | `services/`, `lambdas/` | none | `npm test` | [d2b: npm-test-and-lint](evidence/phase-d2b/20261129-073719Z-npm-test-and-lint.txt) |

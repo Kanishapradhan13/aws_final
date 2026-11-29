@@ -1,0 +1,25 @@
+Smoke test, after the pipeline run of commit 389a458 (execution 04154855, all stages Succeeded)
+
+21:54:39  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+21:54:50  Testing https://d2gtolk77d9qq0.cloudfront.net
+== Without a token
+PASS  GET /api/menu is refused (got 401)
+PASS  POST /api/orders is refused (got 401)
+== Student
+21:55:00  signed in through Cognito
+PASS  student reads the menu (got 200)
+PASS  order is created through CloudFront (got 201)
+PASS  a pickup code is returned (got yes)
+      pickup code A-015, order 12f3bb3e-6789-4db0-8248-451e0d5986b9
+PASS  student is refused on the status route (got 403)
+== Staff finishes the test order
+PASS  staff moves the order to Preparing (got 200)
+PASS  staff moves the order to Ready (got 200)
+PASS  staff moves the order to Collected (got 200)
+== Throttling
+      600 requests, 150 at a time:
+       478 200
+       122 429
+PASS  rapid requests are throttled with 429 (got yes)
+
+Result: 10 passed, 0 failed

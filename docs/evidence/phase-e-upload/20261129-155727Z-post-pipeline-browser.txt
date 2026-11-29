@@ -1,0 +1,20 @@
+Browser test, after the pipeline run of commit 389a458 (execution 04154855, all stages Succeeded)
+
+Testing https://d2gtolk77d9qq0.cloudfront.net
+PASS  student signs in through Cognito in the browser
+PASS  the menu loads through CloudFront
+PASS  an order placed in the browser returns a pickup code (A-016)
+PASS  the order is on the staff board
+PASS  the student page is live over the WebSocket
+PASS  the staff page is live over the WebSocket
+PASS  the Ready banner appears in under 2 seconds (1333 ms after the staff click)
+PASS  staff mark the order collected
+      POST /api/orders -> 201
+      PATCH /api/orders/c3a2482f-d800-4138-ad80-78e73b2b0a4f/status -> 200
+      PATCH /api/orders/c3a2482f-d800-4138-ad80-78e73b2b0a4f/status -> 200
+      PATCH /api/orders/c3a2482f-d800-4138-ad80-78e73b2b0a4f/status -> 200
+PASS  no uncaught page errors
+PASS  the site sends a content security policy
+PASS  the content security policy blocked nothing
+
+Result: 11 passed, 0 failed

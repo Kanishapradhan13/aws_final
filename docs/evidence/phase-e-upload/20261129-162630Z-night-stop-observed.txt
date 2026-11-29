@@ -1,0 +1,21 @@
+22:00 night stop, observed. Saved 2026-11-29T16:26:30Z. Scheduled scaling had been resumed at 21:57:39 Thimphu.
+
+== watch output (time checked, services: desired, running; targets: min, max, scheduled suspended; menu activities)
+22:00:51
+cafe-menu-service	0	0
+cafe-order-service	0	0
+service/cafe-cluster/cafe-menu-service	0	0	False
+service/cafe-cluster/cafe-order-service	0	0	False
+2026-11-29T22:00:28.644000+06:00	Setting desired count to 0.	InProgress
+2026-11-29T22:00:28.327000+06:00	Setting min capacity to 0 and max capacity to 0	Successful
+
+
+== scaling activities, cafe-menu-service
+2026-11-29T22:00:28.644000+06:00 | Successful | Setting desired count to 0. | maximum capacity was set to 0
+2026-11-29T22:00:28.327000+06:00 | Successful | Setting min capacity to 0 and max capacity to 0 | scheduled action name cafe-menu-night-stop was triggered
+2026-11-29T05:14:40.321000+06:00 | Successful | Setting desired count to 1. | monitor alarm TargetTracking-service/cafe-cluster/cafe-menu-service-AlarmLow-eec4d228-dee6-4d39-a123-ea99e4397f55 in state ALARM triggered policy cafe-menu-cpu-50
+
+== scaling activities, cafe-order-service
+2026-11-29T22:00:06.622000+06:00 | Successful | Setting desired count to 0. | maximum capacity was set to 0
+2026-11-29T22:00:06.385000+06:00 | Successful | Setting min capacity to 0 and max capacity to 0 | scheduled action name cafe-order-night-stop was triggered
+2026-11-29T05:10:16.393000+06:00 | Successful | Setting desired count to 1. | monitor alarm TargetTracking-service/cafe-cluster/cafe-order-service-AlarmLow-25a10dee-d1a6-484e-9262-8281b707f1b7 in state ALARM triggered policy cafe-order-cpu-50
