@@ -147,6 +147,6 @@ About $1.30 on a normal day and $1.10 when idle (estimates; the tasks stop from 
 - Self sign-up has not been run end to end on the deployed system. Menu editing (add, edit, mark unavailable, delete), the 3 order limit and the polling fallback have been proven there.
 - A live student page shows an order placed on another device only after its status next changes, or after a reload.
 - Menu sections, descriptions and drawings are worked out in the browser from the item name; the menu table stores only name, price and availability.
-- There are no menu photos yet, only drawings. A `.jpg` added to `frontend/images/` (names in its README) replaces a drawing after the next publish.
+- Eight menu items have a photo; Kewa Datshi, and any item without one, shows a drawing. Names are listed in `frontend/images/README.md`. Milk tea and butter tea currently share the same picture.
 
 The full list is in [docs/TECHNICAL.md](docs/TECHNICAL.md#known-limitations).

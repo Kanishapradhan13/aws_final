@@ -1,4 +1,4 @@
-# Menu photos (none yet)
+# Menu photos
 
 A photo here replaces the drawing in a menu item's tile. Items are matched by name.
 
