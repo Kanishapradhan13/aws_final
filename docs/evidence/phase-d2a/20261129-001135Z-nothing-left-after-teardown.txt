@@ -1,0 +1,67 @@
+$ node scripts/check-leftovers.js
+Left over check, 2026-11-29T01:10:13.150Z
+none  CloudFormation stacks
+none  DynamoDB tables
+none  S3 buckets
+none  ECR repositories
+none  ECS clusters
+none  ECS task definitions (ACTIVE)
+none  ECS task definitions (INACTIVE)
+none  auto scaling targets
+none  load balancers
+none  target groups
+none  VPCs
+none  subnets
+none  internet gateways
+none  route tables
+none  security groups
+none  API Gateway APIs
+none  VPC links
+none  Cognito user pools
+none  Lambda functions
+none  Lambda event sources
+none  SQS queues
+none  SNS topics
+none  EventBridge pipes
+none  Scheduler groups
+none  CodeBuild projects
+none  pipelines
+none  GitHub connections
+none  CloudTrail trails
+none  Parameter Store parameters
+none  log groups
+none  CloudWatch alarms
+none  dashboards
+none  IAM roles
+none  CloudFront distributions
+none  CloudFront origin access controls
+none  CloudFront response header policies
+kept  budgets (expected): cafe-cap, cafe-warning
+info  the tagging index still lists 24 ARN(s) tagged Project=cafe:
+        arn:aws:budgets::<account>:budget/cafe-cap
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:5
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:7
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:2
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:4
+        arn:aws:ecs:us-east-1:<account>:cluster/cafe-cluster
+        arn:aws:ecs:us-east-1:<account>:task/cafe-cluster/b4d7eb45e52844e5bb16a0e9201fb18c
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:6
+        arn:aws:ecs:us-east-1:<account>:service/cafe-cluster/cafe-order-service
+        arn:aws:ecs:us-east-1:<account>:service/cafe-cluster/cafe-menu-service
+        arn:aws:cloudformation:us-east-1:<account>:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927
+        arn:aws:dynamodb:us-east-1:<account>:table/cafe-orders/stream/2026-11-28T18:36:56.537
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:2
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:5
+        arn:aws:cognito-idp:us-east-1:<account>:userpool/<user-pool-id>
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:3
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:4
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:6
+        arn:aws:budgets::<account>:budget/cafe-warning
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:1
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:3
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:1
+        arn:aws:ecs:us-east-1:<account>:task/cafe-cluster/4b366d1e64da4171b5b663dad2d0b66f
+        arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:7
+
+36 kinds of resource checked, 0 left over
+exit code: 0

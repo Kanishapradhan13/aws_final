@@ -107,3 +107,16 @@
 | phase-d2a/20261129-001135Z-clean-data-before.txt | What was to be deleted, all test accounts | D2a: test data cleanup |
 | phase-d2a/20261129-001135Z-clean-data-deleted.txt | Orders, connections and summaries cleared, menu unchanged, staff board empty | D2a: clean data |
 | phase-d2a/20261129-001135Z-staff-board-empty.png | Empty staff board with the menu intact | D2a: clean data |
+| phase-d2a/20261129-001135Z-teardown.txt | scripts/teardown.sh deleted all 9 stacks in 2325 s | D2a: delete test |
+| phase-d2a/20261129-001135Z-nothing-left-after-teardown.txt | 36 kinds of resource checked, only the budgets left | D2a: nothing left after teardown |
+| phase-d2a/20261129-001135Z-rebuild-deploy-all.txt | deploy.sh all rebuilt 9 stacks from code in 1354 s with no failed events | Phase D: rebuild from code |
+| phase-d2a/20261129-001135Z-rebuild-approvals-and-users.txt | GitHub connection available, email subscription confirmed, two test users created | D2a: manual steps and users |
+| phase-d2a/20261129-001135Z-rebuild-smoke.txt | Smoke 10 of 10 on the rebuilt site | D2a: rebuilt app works |
+| phase-d2a/20261129-001135Z-rebuild-browser.txt | Browser check 11 of 11, Ready banner in 1310 ms | D2a: rebuilt app works |
+| phase-d2a/20261129-001135Z-rebuild-websocket.txt | WebSocket check 19 of 19 | D2a: live updates after rebuild |
+| phase-d2a/20261129-001135Z-rebuild-cloudfront-student-pickup-code.png | Pickup code on the new site | D2a: rebuilt app works |
+| phase-d2a/20261129-001135Z-rebuild-cloudfront-staff-board-websocket.png | Staff board with the new order on the new site | D2a: rebuilt app works |
+| phase-d2a/20261129-001135Z-rebuild-cloudfront-student-ready-by-websocket.png | Ready banner on the new site | D2a: rebuilt app works |
+| phase-d2a/20261129-001135Z-rebuild-summary-email.txt | Daily summary run after the subscription was confirmed | Layer 4 after rebuild |
+| phase-d2a/20261129-001135Z-rebuild-pipeline.txt | One pipeline run succeeded, then smoke 10 of 10 | Layer 5 after rebuild |
+| phase-d2a/20261129-001135Z-rebuild-clean-data.txt | Rebuild test orders removed, queues empty, menu 9 items | D2a: clean data |

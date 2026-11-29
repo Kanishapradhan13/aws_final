@@ -1,0 +1,35 @@
+2026-11-29T07:26:35Z
+== One pipeline run after the connection was approved
+Source	GitHub	Succeeded	2026-11-29T13:22:13.508000+06:00	2026-11-29T13:22:16.513000+06:00
+Build	TestBuildPush	Succeeded	2026-11-29T13:22:17.101000+06:00	2026-11-29T13:23:19.879000+06:00
+Deploy	MenuService	Succeeded	2026-11-29T13:23:20.437000+06:00	2026-11-29T13:25:57.717000+06:00
+Deploy	OrderService	Succeeded	2026-11-29T13:23:20.730000+06:00	2026-11-29T13:25:56.826000+06:00
+Deploy	Frontend	Succeeded	2026-11-29T13:25:58.064000+06:00	2026-11-29T13:26:29.754000+06:00
+2ae30f9e116cd7186387734c5262f47a5989d32f	Succeeded
+cafe-menu-service	1	1	COMPLETED	arn:aws:ecs:us-east-1:************:task-definition/cafe-menu:9
+cafe-order-service	1	1	COMPLETED	arn:aws:ecs:us-east-1:************:task-definition/cafe-order:9
+== Smoke test after the pipeline deploy
+13:26:43  AWS account ************, region us-east-1, as arn:aws:iam::************:user/Namgyel
+13:26:47  Testing https://d2gtolk77d9qq0.cloudfront.net
+== Without a token
+PASS  GET /api/menu is refused (got 401)
+PASS  POST /api/orders is refused (got 401)
+== Student
+13:26:50  signed in through Cognito
+PASS  student reads the menu (got 200)
+PASS  order is created through CloudFront (got 201)
+PASS  a pickup code is returned (got yes)
+      pickup code A-004, order 484bd26c-34b8-45f1-a096-b90c8213d3b1
+PASS  student is refused on the status route (got 403)
+== Staff finishes the test order
+PASS  staff moves the order to Preparing (got 200)
+PASS  staff moves the order to Ready (got 200)
+PASS  staff moves the order to Collected (got 200)
+== Throttling
+      600 requests, 150 at a time:
+       452 200
+       148 429
+PASS  rapid requests are throttled with 429 (got yes)
+
+Result: 10 passed, 0 failed
+exit 0

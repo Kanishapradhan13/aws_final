@@ -1,0 +1,11 @@
+2026-11-29T07:19:54Z
+== GitHub connection and SNS subscription after the user's approval
+cafe-github	AVAILABLE
+1	0
+== Test users
+13:20:01  AWS account ************, region us-east-1, as arn:aws:iam::************:user/Namgyel
+13:20:08  created <email>
+13:20:12  <email> has a permanent password and is in the student group
+13:20:15  created <email>
+13:20:19  <email> has a permanent password and is in the staff group
+exit 0

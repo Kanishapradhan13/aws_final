@@ -1,0 +1,16 @@
+2026-11-29T07:27:09Z
+== Test orders from the rebuild checks removed
+cafe-menu: 9 items (kept)
+cafe-orders: 4 items before, 0 after
+cafe-connections: 0 items before, 0 after
+cafe-summaries: 2 items before, 0 after
+cafe-menu: 9 items after
+== After one more minute
+cafe-menu: 9 items (kept)
+cafe-orders: 0 items would be deleted
+cafe-connections: 0 items would be deleted
+cafe-summaries: 0 items would be deleted
+Nothing was changed. Run again with --yes to delete.
+== Queues (waiting messages)
+cafe-notify-dlq.fifo 0
+cafe-notify.fifo 0

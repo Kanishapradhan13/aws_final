@@ -1,0 +1,10 @@
+2026-11-29T07:22:17Z
+== Daily summary sent to the confirmed subscription
+13:22:20  AWS account ************, region us-east-1, as arn:aws:iam::************:user/Namgyel
+
+13:22:20  == Layer 4: check the daily summary (this sends the admin email)
+{"date":"2026-11-29","totalOrders":3,"collectedOrders":3,"revenueNu":180,"topItems":[{"name":"Beef Momo (6 pieces)","qty":1},{"name":"Ema Datshi with Rice","qty":1},{"name":"Suja (Butter Tea)","qty":1}],"busiestHour":{"hour":13,"orders":3}}
+13:22:26  Row DATE#2026-11-29 is in cafe-summaries. Check the admin inbox for the email.
+13:22:26  Done in 6 seconds
+exit 0
+{"date":"2026-11-29","totalOrders":3,"collectedOrders":3,"revenueNu":180,"topItems":[{"name":"Beef Momo (6 pieces)","qty":1},{"name":"Ema Datshi with Rice","qty":1},{"name":"Suja (Butter Tea)","qty":1}],"busiestHour":{"hour":13,"orders":3}}

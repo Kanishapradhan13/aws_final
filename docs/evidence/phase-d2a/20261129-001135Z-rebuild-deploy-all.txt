@@ -1,0 +1,52 @@
+Rebuild from code with scripts/deploy.sh all, 2026-11-29T01:11:25Z to 2026-11-29T01:34:03Z, commit 2ae30f9e116cd7186387734c5262f47a5989d32f
+07:11:29  == Layer 1: network, data, auth
+07:11:32  == Deploying cafe-network
+07:12:47  cafe-network is CREATE_COMPLETE
+07:12:50  == Deploying cafe-data
+07:14:02  cafe-data is CREATE_COMPLETE
+07:14:03  == Building the Lambda code
+07:14:14  == Deploying cafe-auth
+07:16:00  cafe-auth is CREATE_COMPLETE
+07:16:00  == Layer 2: images, load balancer, services, edge, frontend
+07:16:07  == Deploying cafe-compute
+07:17:22  cafe-compute is CREATE_COMPLETE
+07:17:22  == Building and pushing ARM64 images, tag 2ae30f9e116cd7186387734c5262f47a5989d32f
+07:18:30  == Deploying cafe-alb
+07:21:17  cafe-alb is CREATE_COMPLETE
+07:21:22  == Deploying cafe-compute
+07:23:47  cafe-compute is UPDATE_COMPLETE
+07:23:52  == Deploying cafe-edge
+07:27:42  cafe-edge is CREATE_COMPLETE
+07:27:42  == Publishing the frontend
+07:27:59  Site: https://d2gtolk77d9qq0.cloudfront.net
+07:27:59  == Layer 3: events
+07:28:00  == Building the Lambda code
+07:28:16  == Deploying cafe-events
+07:30:39  cafe-events is CREATE_COMPLETE
+07:30:46  == Deploying cafe-edge
+07:31:29  cafe-edge is UPDATE_COMPLETE
+07:31:29  == Publishing the frontend
+07:31:45  == Layer 4: check the daily summary (this sends the admin email)
+07:31:51  Row DATE#2026-11-29 is in cafe-summaries. Check the admin inbox for the email.
+07:31:51  == Layer 5: pipeline and monitoring
+07:31:56  == Deploying cafe-pipeline
+07:33:12  cafe-pipeline is CREATE_COMPLETE
+07:33:16  == Deploying cafe-monitoring
+07:33:59  cafe-monitoring is CREATE_COMPLETE
+07:34:03  GitHub connection cafe-github is PENDING
+07:34:03  Done in 1354 seconds
+
+cafe-network: CREATE_COMPLETE, failed events: 0
+cafe-data: CREATE_COMPLETE, failed events: 0
+cafe-auth: CREATE_COMPLETE, failed events: 0
+cafe-alb: CREATE_COMPLETE, failed events: 0
+cafe-compute: UPDATE_COMPLETE, failed events: 0
+cafe-edge: UPDATE_COMPLETE, failed events: 0
+cafe-events: CREATE_COMPLETE, failed events: 0
+cafe-pipeline: CREATE_COMPLETE, failed events: 0
+cafe-monitoring: CREATE_COMPLETE, failed events: 0
+
+Seeded 9 items into cafe-menu
+pending after the rebuild: GitHub connection PENDING, admin email subscription PendingConfirmation
+site: 200, API without token: 401
+{"wsUrl":"wss://hzf5s125qk.execute-api.us-east-1.amazonaws.com/prod","devLogin":false}

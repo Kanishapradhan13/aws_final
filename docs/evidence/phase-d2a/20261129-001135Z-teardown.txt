@@ -1,0 +1,79 @@
+Teardown, 2026-11-29T00:30:48Z to 2026-11-29T01:10:03Z
+State before teardown, 2026-11-29T00:30:26Z
+cafe-pipeline	UPDATE_COMPLETE
+cafe-monitoring	UPDATE_COMPLETE
+cafe-events	UPDATE_COMPLETE
+cafe-edge	UPDATE_COMPLETE
+cafe-alb	UPDATE_COMPLETE
+cafe-compute	UPDATE_COMPLETE
+cafe-auth	UPDATE_COMPLETE
+cafe-data	UPDATE_COMPLETE
+cafe-network	CREATE_COMPLETE
+cafe-budgets	CREATE_COMPLETE
+cafe-cloudfront-url https://d195usxgoze6we.cloudfront.net
+cafe-api-url https://9w075oc5v3.execute-api.us-east-1.amazonaws.com
+cafe-ws-url wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod
+users in the pool: 3
+
+$ echo "delete cafe" | scripts/teardown.sh
+06:30:51  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+06:31:18  Stacks to delete, in this order: monitoring pipeline edge events compute alb auth data network
+This permanently deletes them and their data. Type "delete cafe" to continue: 
+06:31:18  == Deleting cafe-monitoring
+06:31:20  stopping trail cafe-trail
+06:31:26  emptying bucket cafe-trail-logs-<account>-us-east-1
+06:32:14  cafe-monitoring deleted
+06:32:14  == Deleting cafe-pipeline
+06:32:19  emptying bucket cafe-artifacts-<account>-us-east-1
+06:32:57  cafe-pipeline deleted
+06:32:57  == Deleting cafe-edge
+06:33:02  emptying bucket cafe-site-<account>-us-east-1
+aws: [ERROR]: Waiter StackDeleteComplete failed: Waiter encountered a terminal failure state: For expression "Stacks[].StackStatus" we matched expected path: "DELETE_FAILED" at least once
+06:54:35  Failed events for cafe-edge:
+cafe-edge	The following resource(s) failed to delete: [Distribution]. 
+Distribution	Resource handler returned message: "Exceeded attempts to wait" (RequestToken: 263afe58-185b-cf04-978a-6c87099952d5, HandlerErrorCode: NotStabilized)
+None
+06:54:38  trying cafe-edge once more
+06:54:41  emptying bucket cafe-site-<account>-us-east-1
+06:55:49  cafe-edge deleted
+06:55:49  == Deleting cafe-events
+06:58:33  cafe-events deleted
+06:58:33  == Deleting cafe-compute
+06:58:43  deleting 6 images from cafe-menu-service
+06:58:48  deleting 6 images from cafe-order-service
+07:03:05  cafe-compute deleted
+07:03:05  == Deleting cafe-alb
+07:04:46  cafe-alb deleted
+07:04:46  == Deleting cafe-auth
+07:05:56  cafe-auth deleted
+07:05:56  == Deleting cafe-data
+07:06:12  emptying bucket cafe-code-<account>-us-east-1
+07:07:23  cafe-data deleted
+07:07:23  == Deleting cafe-network
+07:08:23  cafe-network deleted
+07:08:28  deregistered cafe-menu:2
+07:08:29  deregistered cafe-menu:3
+07:08:32  deregistered cafe-menu:4
+07:09:05  deregistered cafe-menu:5
+07:09:07  deregistered cafe-menu:6
+07:09:12  deleted cafe-menu:1
+07:09:32  deleted cafe-menu:2
+07:09:34  deleted cafe-menu:3
+07:09:35  deleted cafe-menu:4
+07:09:37  deleted cafe-menu:5
+07:09:38  deleted cafe-menu:6
+07:09:40  deleted cafe-menu:7
+07:09:43  deregistered cafe-order:2
+07:09:44  deregistered cafe-order:3
+07:09:46  deregistered cafe-order:4
+07:09:47  deregistered cafe-order:5
+07:09:49  deregistered cafe-order:6
+07:09:52  deleted cafe-order:1
+07:09:54  deleted cafe-order:2
+07:09:55  deleted cafe-order:3
+07:09:57  deleted cafe-order:4
+07:09:58  deleted cafe-order:5
+07:09:59  deleted cafe-order:6
+07:10:01  deleted cafe-order:7
+07:10:01  == Left over resources tagged Project=cafe (the list can lag by a few minutes)
+07:10:03  Done in 2325 seconds
