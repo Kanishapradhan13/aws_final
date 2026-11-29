@@ -120,3 +120,12 @@
 | phase-d2a/20261129-001135Z-rebuild-summary-email.txt | Daily summary run after the subscription was confirmed | Layer 4 after rebuild |
 | phase-d2a/20261129-001135Z-rebuild-pipeline.txt | One pipeline run succeeded, then smoke 10 of 10 | Layer 5 after rebuild |
 | phase-d2a/20261129-001135Z-rebuild-clean-data.txt | Rebuild test orders removed, queues empty, menu 9 items | D2a: clean data |
+| phase-d2b/20261129-073719Z-npm-test-and-lint.txt | 187 unit tests and lint pass | D2b: current test counts |
+| phase-d2b/20261129-073719Z-script-tests.txt | 67 script tests pass against a fake AWS | D2b: current test counts |
+| phase-d2b/20261129-073719Z-validate.txt | 10 templates, 0 failures | D2b: templates validate |
+| phase-d2b/20261129-073719Z-stack-statuses.txt | All cafe stacks complete | D2b: screenshot source |
+| phase-d2b/20261129-073719Z-healthy-targets.txt | Healthy targets in two zones, services 1 of 1 | D2b: screenshot source |
+| phase-d2b/20261129-073719Z-pipeline-stages.txt | Latest pipeline run succeeded | D2b: screenshot source |
+| phase-d2b/20261129-073719Z-alarms.txt | State of the six alarms | D2b: screenshot source |
+| phase-d2b/20261129-073719Z-api-routes-and-stages.txt | Routes, authorisation and stage throttling | D2b: screenshot source |
+| phase-d2b/20261129-073719Z-live-site-screenshots.txt | One order through the live site while taking screenshots, Ready banner in 808 ms, board left empty | D2b: screenshot source |

@@ -1,0 +1,18 @@
+2026-11-29T07:48:13.062Z (read only)
+$ aws cloudformation describe-stacks (cafe- only)
+----------------------------------------
+|            DescribeStacks            |
++------------------+-------------------+
+|       Stack      |      Status       |
++------------------+-------------------+
+|  cafe-alb        |  CREATE_COMPLETE  |
+|  cafe-auth       |  CREATE_COMPLETE  |
+|  cafe-budgets    |  CREATE_COMPLETE  |
+|  cafe-compute    |  UPDATE_COMPLETE  |
+|  cafe-data       |  CREATE_COMPLETE  |
+|  cafe-edge       |  UPDATE_COMPLETE  |
+|  cafe-events     |  CREATE_COMPLETE  |
+|  cafe-monitoring |  CREATE_COMPLETE  |
+|  cafe-network    |  CREATE_COMPLETE  |
+|  cafe-pipeline   |  CREATE_COMPLETE  |
++------------------+-------------------+

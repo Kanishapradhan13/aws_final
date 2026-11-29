@@ -1,0 +1,22 @@
+$ node docs/screenshots/tools/live-site.js
+Screenshots of https://d2gtolk77d9qq0.cloudfront.net at 2026-11-29T08:11:17.107Z
+saved 01-site-sign-in.png
+student signed in
+saved 02-site-student-menu.png
+staff signed in
+saved 03-site-student-cart.png
+order placed, pickup code A-001
+saved 04-site-order-confirmation-pickup-code.png
+saved 06-site-staff-board-new-order.png
+saved 07-site-staff-status-preparing.png
+saved 05-site-student-status-before-ready.png
+Ready banner 808 ms after the staff click
+saved 08-site-staff-board-ready.png
+saved 09-site-student-ready-banner.png
+student signed in
+saved 10-site-student-mobile.png
+A-001 marked collected
+saved 11-site-staff-board-empty.png
+orders left on the staff board: 0
+page errors: none
+exit 0

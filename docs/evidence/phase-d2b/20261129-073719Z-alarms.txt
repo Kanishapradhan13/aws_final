@@ -1,0 +1,14 @@
+2026-11-29T07:48:21.941Z (read only)
+$ aws cloudwatch describe-alarms --alarm-name-prefix cafe-
+-------------------------------------
+|          DescribeAlarms           |
++-------------------------+---------+
+|          Alarm          |  State  |
++-------------------------+---------+
+|  cafe-api-5xx           |  OK     |
+|  cafe-api-latency-p95   |  OK     |
+|  cafe-dlq-messages      |  OK     |
+|  cafe-lambda-errors     |  OK     |
+|  cafe-summary-missed    |  OK     |
+|  cafe-unhealthy-targets |  OK     |
++-------------------------+---------+

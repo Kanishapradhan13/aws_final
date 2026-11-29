@@ -1,88 +1,52 @@
-# aws_final
-## Cafe Food Ordering System on AWS
+# Campus Cafe Food Ordering System on AWS
 
-DSO303 final project (Royal University of Bhutan). Students order from a cafe menu for pickup; canteen staff track orders live. See [CLAUDE.md](CLAUDE.md) for the architecture, decisions and working rules.
+DSO303 (AWS cloud architecture) final project, College of Science and Technology, Royal University of Bhutan.
+Team: Kanisa Pradhan, Namgyel Wangchuk, Tenzin Namgay.
 
-## Setup
+## What it is
 
-After cloning, install the git commit-msg hook (git does not share hooks between clones):
+Students sign in with a college email, view the cafe menu and place a pickup order. Canteen staff watch new orders arrive on a live board and move each one through Placed, Preparing, Ready and Collected. The student's screen shows a green banner and plays a sound when the order is Ready. Every evening the admin is emailed a sales summary. Payment is at pickup.
+
+![As-built architecture](docs/screenshots/61-architecture-as-built.png)
+
+## Architecture
+
+A static site on S3 behind CloudFront calls `/api/*`, which goes through an API Gateway HTTP API (Cognito token check, throttling) and a VPC Link to an internal load balancer and two ECS Fargate services (menu and order, Node.js 24 on ARM64) in two Availability Zones, with no NAT Gateway. One DynamoDB write per order drives the live updates: Streams → EventBridge Pipes → SQS FIFO (with a dead letter queue) → Lambda → WebSocket API. EventBridge Scheduler runs a summary Lambda at 8 pm Thimphu time that publishes to SNS. CodePipeline and CodeBuild deploy on push; CloudWatch, CloudTrail, IAM and Parameter Store cover operations. Nine CloudFormation stacks define it all.
+
+| Document | Contents |
+| --- | --- |
+| [docs/TECHNICAL.md](docs/TECHNICAL.md) | As-built design, data model, API, security, deployment, testing, limitations |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Every requirement, its proof, and what is not fully met |
+| [docs/DEMO.md](docs/DEMO.md) | Demo script and checklist |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stacks, parameters and exports |
+| [docs/LOADTEST.md](docs/LOADTEST.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/COST.md](docs/COST.md) | Load test, security review, cost |
+| [docs/screenshots/INDEX.md](docs/screenshots/INDEX.md), [docs/evidence/EVIDENCE.md](docs/evidence/EVIDENCE.md) | Screenshots and saved proof |
+| [docs/PLAN.md](docs/PLAN.md), [CLAUDE.md](CLAUDE.md) | Phase log and project rules |
+
+## Prerequisites
+
+| To | You need |
+| --- | --- |
+| Run locally | Node.js 24, Docker, curl, jq |
+| Browser checks | the above, and `npx playwright install chromium` |
+| Validate or deploy | AWS CLI (signed in), SAM CLI, cfn-lint, jq, Node.js 24, Docker (ARM64, for example Apple Silicon) |
+
+After cloning, install the commit-msg hook (git does not share hooks between clones). It removes AI attribution lines and keeps human co-authors.
 
 ```sh
 sh scripts/setup-hooks.sh
+npm run install:all       # root tools, both services and the Lambdas
 ```
-
-The hook removes AI attribution lines from commit messages and keeps human co-authors.
-
-## Known limitations
-
-- **The 3 open order limit is not strict under load.** order-service checks the `byStudent` index and then writes the order. It handles each student's requests one at a time inside a task, but with several ECS tasks, or if the index lags behind a write, simultaneous requests from one student can go over 3.
-
-## Deploy to AWS
-
-All five layers are deployed (see [docs/PLAN.md](docs/PLAN.md)). Stacks are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and running costs in [docs/COST.md](docs/COST.md). Needs the AWS CLI, SAM CLI, cfn-lint, jq, Node 24 and Docker.
-
-```sh
-scripts/validate.sh                  # checks every template; creates nothing
-scripts/check-drift.sh               # was anything changed outside CloudFormation? (reads only)
-scripts/test/run.sh                  # tests the scripts against a fake AWS
-scripts/deploy.sh layer1             # network, data, auth
-scripts/deploy.sh layer2             # images, load balancer, services, edge, frontend
-AWS_REGION=us-east-1 node services/menu/scripts/seed-menu.js   # sample menu
-ADMIN_EMAIL=you@example.edu scripts/deploy.sh layer3           # events
-scripts/deploy.sh layer4             # run the daily summary once (sends the email)
-scripts/deploy.sh layer5             # pipeline and monitoring
-scripts/deploy.sh all                # all five in order
-```
-
-- `deploy.sh` is safe to run again. It asks for confirmation (`CAFE_YES=1` skips it), and `CAFE_ACCOUNT_ID` makes it stop in any other account. Run it with no arguments to see every option.
-- **Confirm the SNS subscription email** after layer 3, or no summary or alarm will arrive.
-- **Approve the GitHub connection** once after layer 5, in the console under Developer Tools > Settings > Connections.
-- The alarms live in `cafe-monitoring`. To have them before layer 5 (for the layer 3 dead letter check), run `scripts/deploy.sh monitoring` after layer 3.
-
-**What the pipeline deploys:** a push to `main` runs lint and tests, builds and deploys both services, and publishes the frontend. A push that only changes files under `docs/` does not start it. **It does not redeploy the Lambdas or the CloudFormation stacks**: use `scripts/deploy.sh` for those.
-
-### Test users and smoke test
-
-```sh
-export STUDENT_EMAIL=... STAFF_EMAIL=...
-read -rs STUDENT_PASSWORD && export STUDENT_PASSWORD   # typed, not stored in history
-read -rs STAFF_PASSWORD && export STAFF_PASSWORD
-scripts/create-test-users.sh
-scripts/smoke.sh                     # 401, order through CloudFront, 403, throttling
-CAFE_URL=https://... node scripts/check-ui-aws.js   # the same order flow in a real browser
-node scripts/check-events-aws.js live    # WebSocket sign-in and live status pushes (also: stale, broken)
-scripts/check-dlq-aws.sh             # poisoned message to the dead letter queue and its alarm (about 15 minutes)
-```
-
-### Remove everything
-
-```sh
-scripts/teardown.sh                  # asks you to type "delete cafe"; keeps cafe-budgets
-```
-
-## Load test and security check
-
-```sh
-export LOAD_PASSWORD="Aa1-$(openssl rand -hex 16)"   # throwaway, kept only in this shell
-node scripts/loadtest.js setup && node scripts/loadtest.js run && node scripts/loadtest.js watch
-node scripts/loadtest.js cleanup
-node scripts/security-check.js                       # reads only
-```
-
-Results are in [docs/LOADTEST.md](docs/LOADTEST.md) and findings in [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Run locally
 
-Needs Node 24, Docker, curl and jq. Nothing here uses AWS.
+Nothing here uses AWS.
 
 ```sh
-npm run install:all       # root tools, both services and the Lambdas
-npm test                  # unit tests for both services and the Lambdas
-npm run lint
-docker compose up --build # DynamoDB Local, tables and both services
-scripts/local-smoke.sh    # in a second terminal: seeds the menu and runs the API checkpoint
-npm run dev:frontend      # then open http://127.0.0.1:18430
-docker compose down       # stop (local data is in memory and is discarded)
+docker compose up --build     # DynamoDB Local, tables and both services
+scripts/local-smoke.sh        # second terminal: seeds the menu, runs the API checkpoint
+npm run dev:frontend          # then open http://127.0.0.1:18430
+docker compose down           # stop (local data is in memory and is discarded)
 ```
 
 | Service | Address |
@@ -92,45 +56,94 @@ docker compose down       # stop (local data is in memory and is discarded)
 | order-service | http://127.0.0.1:18432 |
 | menu-service | http://127.0.0.1:18433 |
 
-To load the menu on its own: `docker compose exec menu-service node scripts/seed-menu.js`.
+Locally the services run with `AUTH_MODE=local`, which takes the identity from the `x-test-user`, `x-test-email` and `x-test-groups` headers (it refuses to start on ECS). The page offers **Dev login**: pick a name and a role, using one tab for a student and another for staff. There is no local WebSocket, so a local run exercises the polling fallback. To load the menu on its own: `docker compose exec menu-service node scripts/seed-menu.js`.
 
-Compose runs the services with `AUTH_MODE=local`, which takes the identity from the `x-test-user`, `x-test-email` and `x-test-groups` headers. The default mode reads the bearer token, and expects API Gateway to have verified it.
+## Deploy
+
+The account is shared: the scripts only touch resources named `cafe-` or tagged `Project=cafe`. Running resources cost money.
 
 ```sh
-curl -H 'x-test-user: me' http://127.0.0.1:18433/api/menu
+scripts/validate.sh                       # checks every template; creates nothing
+ADMIN_EMAIL=you@example.edu scripts/deploy.sh all
+AWS_REGION=us-east-1 node services/menu/scripts/seed-menu.js
 ```
 
-## Frontend
+Or one layer at a time: `layer1` (network, data, auth), `layer2` (images, load balancer, services, edge, frontend), `layer3` (events; needs `ADMIN_EMAIL` the first time), `layer4` (sends one summary), `layer5` (pipeline, monitoring). `deploy.sh` is safe to repeat; `CAFE_YES=1` skips the confirmation and `CAFE_ACCOUNT_ID` stops it in any other account.
 
-Plain HTML, CSS and ES modules in `frontend/`, with no build step. `index.html` is the student page and `staff.html` is the staff board.
+Two steps need a person:
 
-- `config.json` holds `apiBase`, `wsUrl`, `pollIntervalMs` (default 15000) and the Cognito `region`, `userPoolId` and `clientId`. The deploy script fills it in.
-- `config.local.json` is for local use only and is never uploaded. The dev server serves it as `config.json`. It turns on **Dev login** and polls every 3 seconds.
-- On the dev server, **Dev login** picks a name and the student or staff role. The server turns that into the `x-test-*` headers. Use one browser tab for a student and another for staff.
+1. **Confirm the SNS subscription email**, or no summary or alarm arrives.
+2. **Approve the GitHub connection**: console → Developer Tools → Settings → Connections → `cafe-github` → Update pending connection. Then `aws codepipeline start-pipeline-execution --region us-east-1 --name cafe-pipeline`.
 
-**WebSocket cannot be tested locally.** There is no local API Gateway, so a local run only exercises the polling fallback.
+Test users (passwords are typed, never stored):
 
-## Browser checks
+```sh
+export STUDENT_EMAIL=... STAFF_EMAIL=...
+read -rs STUDENT_PASSWORD && export STUDENT_PASSWORD
+read -rs STAFF_PASSWORD && export STAFF_PASSWORD
+scripts/create-test-users.sh
+```
 
-Install the browser once with `npx playwright install chromium`.
+## Tear down
 
-| Command | What it does |
-| --- | --- |
-| `npm run ui:evidence` | Starts the local stack, orders as a student, marks it Ready as staff, checks the banner arrives by polling, and saves screenshots to `docs/evidence/phase-a/` |
-| `npm run ui:check` | Checks Cognito sign-in and the WebSocket client with both **faked in the browser**. It does not test the AWS services |
+```sh
+scripts/teardown.sh                 # asks you to type "delete cafe"; keeps cafe-budgets
+node scripts/check-leftovers.js     # reads only: confirms nothing is left
+```
 
-## Lambdas
+All data and user accounts are lost, and the site gets a new address when rebuilt. The last teardown took about 39 minutes and the rebuild 22 and a half.
 
-One package in `lambdas/`, with a handler in `src/<name>/index.mjs` for each of `signup`, `ws-authorizer`, `ws-connect`, `ws-disconnect`, `notifier` and `summary`. They have unit tests with a mocked SDK and have not run on AWS yet. `scripts/deploy.sh` packages and deploys them.
+## Pipeline
 
-| Variable | Used by | Default |
+A push to `main` runs lint and tests, builds both ARM64 images (tagged with the commit id), rolls out both ECS services and publishes the frontend. A push that only changes files under `docs/` does not start it. **It does not deploy the Lambdas or the CloudFormation stacks**: use `scripts/deploy.sh` for those.
+
+## Tests
+
+| Command | What it checks | Last result |
 | --- | --- | --- |
-| `ALLOWED_EMAIL_DOMAINS` | signup | `rub.edu.bt` |
-| `USER_POOL_ID`, `CLIENT_ID` | ws-authorizer | required |
-| `STAFF_GROUP` | ws-authorizer | `staff` |
-| `CONNECTIONS_TABLE` | ws-connect, ws-disconnect, notifier | `cafe-connections` |
-| `WS_ENDPOINT` | notifier | required |
-| `ORDERS_TABLE`, `SUMMARIES_TABLE` | summary | `cafe-orders`, `cafe-summaries` |
-| `TOPIC_ARN` | summary | required |
+| `npm test` and `npm run lint` | unit tests for both services and the Lambdas | 187 passed |
+| `scripts/test/run.sh` | scripts against a fake AWS | 67 passed |
+| `scripts/validate.sh` | templates | 10 templates, 0 failures |
+| `scripts/local-smoke.sh` | business rules through the local API | 38 passed |
+| `npm run ui:check` | Cognito and WebSocket page behaviour, faked | 19 passed |
+| `npm run ui:evidence` | local browser checkpoint; saves screenshots to `docs/evidence/phase-a/` | 26 passed |
+| `scripts/smoke.sh` | deployed: 401, order, 403, throttling | 10 of 10 |
+| `CAFE_URL=https://… node scripts/check-ui-aws.js` | deployed, in a real browser | 11 of 11 |
+| `node scripts/check-events-aws.js live` (also `stale`, `broken`) | WebSocket and event path | 19 of 19 |
+| `scripts/check-dlq-aws.sh` | dead letter queue and alarm (about 15 minutes) | passed |
+| `node scripts/security-check.js` | reads only | 91 pass, 13 findings, 0 fail |
+| `scripts/check-drift.sh` | changes made outside CloudFormation (reads only) | |
 
-When one notifier message fails, later messages for the same order in that batch are returned as failed too, so a retry cannot arrive out of order.
+Load test:
+
+```sh
+export LOAD_PASSWORD="Aa1-$(openssl rand -hex 16)"   # throwaway, kept only in this shell
+node scripts/loadtest.js setup && node scripts/loadtest.js run && node scripts/loadtest.js watch
+node scripts/loadtest.js cleanup
+```
+
+The load target in the project brief (100 users scaling 1 to 4 tasks with p95 under 500 ms) is **only partly met**: see [docs/LOADTEST.md](docs/LOADTEST.md).
+
+## Cost
+
+About $1.30 on a normal day and $1.10 when idle (estimates; the tasks stop from 22:00 to 07:00 Thimphu time). About $39 if left running for 30 days. Budgets alert at $30 and $60. After a teardown it costs nothing. See [docs/COST.md](docs/COST.md).
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `services/menu`, `services/order` | Express services, Dockerfiles, unit tests |
+| `lambdas/` | `signup`, `ws-authorizer`, `ws-connect`, `ws-disconnect`, `notifier`, `summary`, with tests |
+| `frontend/` | plain HTML, CSS and ES modules, no build step (`index.html` students, `staff.html` staff) |
+| `infra/` | one CloudFormation or SAM template per stack, `budgets.yaml`, two buildspecs |
+| `scripts/` | deploy, teardown, checks, load test |
+| `docs/` | documents, screenshots, evidence |
+| `docker-compose.yml` | local stack |
+
+## Known limitations
+
+- **The 3 open order limit is not strict under load.** order-service checks the `byStudent` index and then writes. It handles each student's requests one at a time inside a task, but with several tasks, or if the index lags, simultaneous requests from one student can go over 3.
+- No food photos and no X-Ray tracing.
+- Menu editing and self sign-up have not been exercised end to end on the deployed system.
+
+The full list is in [docs/TECHNICAL.md](docs/TECHNICAL.md#known-limitations).

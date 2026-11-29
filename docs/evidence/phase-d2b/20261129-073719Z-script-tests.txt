@@ -1,0 +1,125 @@
+$ scripts/test/run.sh (fake AWS), 20261129-073719Z
+== deploy.sh
+PASS  refuses all without ADMIN_EMAIL
+PASS  and deploys nothing
+PASS  says no when not confirmed
+PASS  all layers deploy in an order that satisfies every import
+PASS  nine stacks exist
+PASS  compute ran twice: repositories first, then services
+PASS  services end up enabled
+PASS  images are tagged with the commit id
+PASS  only ARM64 images are built
+PASS  edge receives the WebSocket URL
+PASS  published config has the real ids and WebSocket URL
+PASS  config.local.json is not uploaded
+PASS  a second run of all succeeds without ADMIN_EMAIL
+PASS  and never switches the services off
+PASS  and keeps the admin email
+PASS  and does not push the same images again
+PASS  layer4 passes a chosen date
+PASS  edge changes the throttle limits
+PASS  and deploys only the edge stack
+PASS  with the new limits
+PASS  an unknown layer is rejected
+PASS  a wrong account stops the script
+PASS  a same-named stack without our tag is left alone
+== teardown.sh
+PASS  without the exact phrase nothing happens
+PASS  no delete or empty call was made
+PASS  with the phrase every stack is deleted in a valid order
+PASS  no stacks remain
+PASS  four buckets were emptied
+PASS  the trail is stopped before its bucket is emptied
+PASS  both repositories were emptied
+PASS  task definitions were deregistered
+PASS  and the inactive revisions deleted
+PASS  budgets are not touched by default
+PASS  running it again is harmless
+== teardown.sh when a deletion fails
+PASS  a deletion that fails once is retried and succeeds
+PASS  the bucket was emptied again before the retry
+PASS  no stacks remain after the retry
+PASS  a deletion that keeps failing stops the run
+PASS  and the other stacks are left in place
+== check-drift.sh
+PASS  the schedule reported as DELETED is not counted as drift
+PASS  it was looked up in the cafe-schedules group
+PASS  the report explains it
+PASS  all nine stacks were checked
+PASS  a missing schedule is real drift
+PASS  a disabled schedule is real drift
+PASS  a wrong-zone schedule is real drift
+PASS  a wrong-target schedule is real drift
+PASS  and the difference is named
+PASS  a disabled schedule says which property differs
+PASS  other drift in the same stack still fails
+PASS  and names the resource
+PASS  a failed detection is not reported as in sync
+== a failed stack stops the run
+PASS  deploy reports the failure
+PASS  later stacks are not attempted
+== create-test-users.sh
+PASS  creates both users
+PASS  passwords arrive intact and permanent
+PASS  passwords never appear on a command line or in output
+PASS  running again does not create them twice
+PASS  missing passwords are refused
+== build-images.sh (the pipeline's build step)
+PASS  builds both images
+PASS  writes the menu image definition
+PASS  writes the order image definition
+PASS  pushes ARM64 images tagged with the commit
+PASS  stops without a commit id
+== smoke.sh against a mock API
+PASS  all smoke checks pass against a correct API
+      13:39:00  Testing http://127.0.0.1:18437
+      == Without a token
+      PASS  GET /api/menu is refused (got 401)
+      PASS  POST /api/orders is refused (got 401)
+      == Student
+      13:39:00  signed in through Cognito
+      PASS  student reads the menu (got 200)
+      PASS  order is created through CloudFront (got 201)
+      PASS  a pickup code is returned (got yes)
+            pickup code A-001, order o1
+      PASS  student is refused on the status route (got 403)
+      == Staff finishes the test order
+      PASS  staff moves the order to Preparing (got 200)
+      PASS  staff moves the order to Ready (got 200)
+      PASS  staff moves the order to Collected (got 200)
+      == Throttling
+            60 requests, 20 at a time:
+              19 200
+              41 429
+      PASS  rapid requests are throttled with 429 (got yes)
+      
+      Result: 10 passed, 0 failed
+PASS  it fails when nothing is throttled
+PASS  it fails on a wrong password
+
+== log of the first full deployment (fake AWS)
+      13:37:29  == Layer 1: network, data, auth
+      13:37:29  == Deploying cafe-network
+      13:37:30  == Deploying cafe-data
+      13:37:30  == Building the Lambda code
+      13:37:33  == Deploying cafe-auth
+      13:37:33  == Layer 2: images, load balancer, services, edge, frontend
+      13:37:34  == Deploying cafe-compute
+      13:37:35  == Building and pushing ARM64 images, tag 9b2a07fc8d1aa65c8274d0dec53a2a6be93b4017
+      13:37:35  == Deploying cafe-alb
+      13:37:36  == Deploying cafe-compute
+      13:37:36  == Deploying cafe-edge
+      13:37:37  == Publishing the frontend
+      13:37:38  == Layer 3: events
+      13:37:38  == Building the Lambda code
+      13:37:40  == Deploying cafe-events
+      13:37:40  == Deploying cafe-edge
+      13:37:41  == Publishing the frontend
+      13:37:41  == Layer 4: check the daily summary (this sends the admin email)
+      13:37:41  == Layer 5: pipeline and monitoring
+      13:37:42  == Deploying cafe-pipeline
+      13:37:42  == Deploying cafe-monitoring
+      13:37:43  Done in 14 seconds
+
+Result: 67 passed, 0 failed
+exit 0
