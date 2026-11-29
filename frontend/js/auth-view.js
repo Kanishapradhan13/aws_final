@@ -1,21 +1,20 @@
 /** The sign-in screens: Cognito forms, or the Dev login picker when running locally. */
 import { $, el, showMessage, withBusy } from './dom.js';
-import { icon } from './icons.js';
 
 function field(label, name, type, extra = {}) {
   return el('label', {}, label, el('input', { name, type, required: true, ...extra }));
 }
 
 function form(title, fields, submitText, onSubmit, ...footer) {
-  const button = el('button', { type: 'submit', className: 'block big' }, submitText);
+  const button = el('button', { type: 'submit', className: 'block' }, submitText);
   return el('form', {
-    className: 'card form auth-card',
+    className: 'auth-form',
     onsubmit(event) {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(event.target));
       withBusy(button, () => onSubmit(values));
     },
-  }, el('div', { className: 'auth-mark' }, icon('drinks')), el('h2', {}, title), ...fields, button, ...footer);
+  }, el('h2', {}, title), ...fields, button, ...footer);
 }
 
 const link = (text, onclick) => el('button', { type: 'button', className: 'link', onclick }, text);

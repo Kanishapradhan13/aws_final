@@ -1,52 +1,110 @@
 /**
  * How a menu item looks. The API stores only a name, a price and availability, so
- * the category and the description are worked out here, in the browser.
+ * the section, the description and the picture are worked out here from the name.
  */
 import { el } from './dom.js';
-import { icon } from './icons.js';
+import { illustration } from './illustrations.js';
 
-export const CATEGORY_LABELS = {
-  drinks: 'Drinks',
-  momos: 'Momos',
-  rice: 'Rice dishes',
-  snacks: 'Snacks',
-  desserts: 'Desserts',
-  other: 'From the kitchen',
-};
+/** Menu sections, in the order they are printed. */
+export const SECTIONS = [
+  ['rice', 'Rice dishes'],
+  ['momos', 'Momos'],
+  ['snacks', 'Snacks and noodles'],
+  ['desserts', 'Desserts'],
+  ['drinks', 'Drinks'],
+  ['other', 'From the kitchen'],
+];
 
 // The first match wins, so "rice pudding" is a dessert and not a rice dish.
-const RULES = [
+const CATEGORY_RULES = [
   ['momos', /\bmomos?\b|\bdumplings?\b/i],
   ['desserts', /\b(cake|dessert|sweet|ice ?cream|kheer|pudding|brownie|cookie|pastry|donut|muffin)s?\b/i],
   ['drinks', /\b(tea|suja|ngaja|coffee|juice|lassi|milk|water|soda|coke|drink|shake|smoothie|latte)s?\b/i],
   ['rice', /\brice\b|\bdatshi\b|\bpaa\b|\bbiryani\b|\bthali\b/i],
-  ['snacks', /\b(puta|noodle|chip|fries|samosa|roll|sandwich|burger|snack|pakora|toast|chowmein|maggi|thukpa)s?\b/i],
+  ['snacks', /\b(puta|noodle|maggi|chip|fries|samosa|roll|sandwich|burger|snack|pakora|toast|chowmein|thukpa)s?\b/i],
 ];
 
-/** Descriptions of the sample menu. Items added by staff show their category instead. */
+// Which drawing suits a name. The first match wins.
+const ART_RULES = [
+  ['momo', /\bmomos?\b|\bdumplings?\b/i],
+  ['datshi', /\bdatshi\b/i],
+  ['butterTea', /\bsuja\b|\bbutter tea\b/i],
+  ['glass', /\b(tea|coffee|ngaja|latte)s?\b/i],
+  ['bowl', /\b(rice|noodle|maggi|thukpa|chowmein)s?\b/i],
+];
+const ART_BY_CATEGORY = { momos: 'momo', drinks: 'glass', rice: 'bowl' };
+
+/** Descriptions of the sample menu. Items added by staff have none. */
 const DESCRIPTIONS = {
-  'ema-datshi-rice': 'Chillies in melted cheese, served with rice.',
-  'kewa-datshi-rice': 'Potatoes in a mild cheese sauce, with rice.',
+  'ema-datshi-rice': 'Chillies in melted cheese, with rice.',
+  'kewa-datshi-rice': 'Potatoes in cheese sauce, with rice.',
   'shamu-datshi-rice': 'Mushrooms in cheese sauce, with rice.',
-  'phaksha-paa-rice': 'Pork stir fried with radish and dried chilli, with rice.',
-  'veg-momo': 'Six steamed dumplings with a vegetable filling.',
-  'beef-momo': 'Six steamed dumplings with a beef filling.',
-  puta: 'Buckwheat noodles, tossed and seasoned.',
+  'phaksha-paa-rice': 'Pork with radish and dried chilli, with rice.',
+  'veg-momo': 'Six steamed vegetable dumplings.',
+  'beef-momo': 'Six steamed beef dumplings.',
+  puta: 'Seasoned buckwheat noodles.',
   suja: 'Hot, salty butter tea.',
   ngaja: 'Hot, sweet milk tea.',
 };
 
+/**
+ * Real photos can replace the drawings later: put a file with one of these names
+ * in frontend/images/. Items are matched by name, ignoring anything in brackets.
+ */
+const PHOTOS = {
+  'beef momo': 'beef-momo.jpg',
+  'ema datshi with rice': 'ema-datshi.jpg',
+  'kewa datshi with rice': 'kewa-datshi.jpg',
+  ngaja: 'ngaja.jpg',
+  'phaksha paa with rice': 'phaksha-paa.jpg',
+  puta: 'puta.jpg',
+  'shamu datshi with rice': 'shamu-datshi.jpg',
+  suja: 'suja.jpg',
+  'vegetable momo': 'vegetable-momo.jpg',
+};
+
 export function categoryOf(name) {
-  return RULES.find(([, pattern]) => pattern.test(name))?.[0] ?? 'other';
+  return CATEGORY_RULES.find(([, pattern]) => pattern.test(name))?.[0] ?? 'other';
 }
 
-export const describe = (item) => DESCRIPTIONS[item.itemId] ?? CATEGORY_LABELS[categoryOf(item.name)];
+export function artOf(name) {
+  return ART_RULES.find(([, pattern]) => pattern.test(name))?.[0] ?? ART_BY_CATEGORY[categoryOf(name)] ?? 'plate';
+}
+
+export function photoOf(name) {
+  const key = name.replace(/\(.*?\)/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return Object.hasOwn(PHOTOS, key) ? `images/${PHOTOS[key]}` : null;
+}
+
+export const describe = (item) => DESCRIPTIONS[item.itemId] ?? '';
+
+// One request per photo for each page load, however often the menu is redrawn.
+const loaded = new Map();
+function load(src) {
+  if (!loaded.has(src)) {
+    loaded.set(src, new Promise((resolve) => {
+      const probe = new Image();
+      probe.onload = () => resolve(true);
+      // No such photo: the drawing stays.
+      probe.onerror = () => resolve(false);
+      probe.src = src;
+    }));
+  }
+  return loaded.get(src);
+}
 
 /**
- * The picture slot of a menu item: a coloured tile with the category icon.
- * To add photos later, put an <img> inside this tile (it already crops to fit).
+ * The tile beside a menu item: its drawing, replaced by the photo only once the
+ * photo has loaded, so a broken image is never shown.
  */
-export function thumbnail(item, size = '') {
-  const category = categoryOf(item.name);
-  return el('div', { className: `thumb ${size}`.trim(), dataset: { category } }, icon(category));
+export function thumbnail(item) {
+  const art = artOf(item.name);
+  const tile = el('div', { className: 'thumb', dataset: { art } }, illustration(art));
+  const src = photoOf(item.name);
+  if (src) {
+    load(src).then((ok) => {
+      if (ok) tile.replaceChildren(el('img', { src, alt: '' }));
+    });
+  }
+  return tile;
 }

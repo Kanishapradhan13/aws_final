@@ -3,30 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#6f2c0e">
+  <meta name="theme-color" content="#1F6F78">
   <title>CST Cafe</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 9h12v5a6 6 0 0 1-12 0z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c-1 1.2 1 2.3 0 3.5"/><path d="M12 3c-1 1.2 1 2.3 0 3.5"/>
-        </svg>
-      </span>
-      <div>
-        <h1>CST Cafe</h1>
-        <p class="tagline">Order ahead, skip the queue</p>
+    <div class="bar">
+      <h1>CST Cafe</h1>
+      <div class="bar-right">
+        <p class="hours">Open 7 am to 10 pm</p>
+        <span id="who"></span>
+        <a id="staff-link" href="staff.html" hidden>Staff board</a>
+        <span id="connection" class="pill" hidden></span>
+        <button id="sign-out" type="button" hidden>Sign out</button>
       </div>
     </div>
-    <div class="topbar-right">
-      <span id="connection" class="pill" hidden></span>
-      <span id="who"></span>
-      <a id="staff-link" href="staff.html" hidden>Staff board</a>
-      <button id="sign-out" class="ghost" type="button" hidden>Sign out</button>
-    </div>
+    <!-- The one decorative strip: a diamond pattern in ink on saffron. -->
+    <svg class="strip" width="100%" height="14" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="diamonds" width="28" height="14" patternUnits="userSpaceOnUse">
+          <path d="M14 2.5L21 7l-7 4.5L7 7z" fill="none" stroke="#1F2A2E" stroke-width="1.2"/>
+          <path d="M14 5.5L16.3 7L14 8.5L11.7 7z" fill="#1F2A2E"/>
+          <path d="M0 7h4M24 7h4" stroke="#1F2A2E" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="14" fill="#E8A93A"/>
+      <rect width="100%" height="14" fill="url(#diamonds)"/>
+    </svg>
   </header>
   <div id="ready-banner" class="banner" role="status" aria-live="assertive" hidden></div>
   <div id="message" class="message" role="alert" hidden></div>
@@ -36,21 +41,23 @@
     <section id="auth" hidden></section>
 
     <div id="app" class="student-layout" hidden>
-      <section id="new-order" class="card pickup" hidden></section>
-      <section class="menu-section">
-        <h2>Menu</h2>
-        <div id="menu" class="menu-grid" aria-live="polite"></div>
-      </section>
-      <div class="side">
-        <section id="cart-card" class="card">
+      <div class="main-column">
+        <section id="new-order" class="pickup" hidden></section>
+        <section class="menu-section">
+          <h2>Menu</h2>
+          <div id="menu" aria-live="polite"></div>
+        </section>
+      </div>
+      <aside class="side">
+        <section id="cart-card">
           <h2>Your cart</h2>
           <div id="cart"></div>
         </section>
-        <section class="card">
+        <section>
           <h2>My orders</h2>
           <div id="orders"></div>
         </section>
-      </div>
+      </aside>
       <a id="cart-bar" class="cart-bar" href="#cart-card" hidden></a>
     </div>
   </main>

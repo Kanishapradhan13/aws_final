@@ -134,7 +134,7 @@ About $1.30 on a normal day and $1.10 when idle (estimates; the tasks stop from 
 | --- | --- |
 | `services/menu`, `services/order` | Express services, Dockerfiles, unit tests |
 | `lambdas/` | `signup`, `ws-authorizer`, `ws-connect`, `ws-disconnect`, `notifier`, `summary`, with tests |
-| `frontend/` | plain HTML, CSS and ES modules, no build step (`index.html` students, `staff.html` staff); icons are inline SVG, with no images or remote fonts |
+| `frontend/` | plain HTML, CSS and ES modules, no build step (`index.html` students, `staff.html` staff); the menu drawings are inline SVG, with no photos or remote fonts |
 | `infra/` | one CloudFormation or SAM template per stack, `budgets.yaml`, two buildspecs |
 | `scripts/` | deploy, teardown, checks, load test |
 | `docs/` | documents, screenshots, evidence |
@@ -146,6 +146,7 @@ About $1.30 on a normal day and $1.10 when idle (estimates; the tasks stop from 
 - No food photos and no X-Ray tracing.
 - Self sign-up has not been run end to end on the deployed system. Menu editing (add, edit, mark unavailable, delete), the 3 order limit and the polling fallback have been proven there.
 - A live student page shows an order placed on another device only after its status next changes, or after a reload.
-- Menu descriptions and category icons are worked out in the browser; the menu table stores only name, price and availability.
+- Menu sections, descriptions and drawings are worked out in the browser from the item name; the menu table stores only name, price and availability.
+- Menu photos are not wired up: the pages would use files in `frontend/images/` (see its README), but the publish script does not upload that folder yet.
 
 The full list is in [docs/TECHNICAL.md](docs/TECHNICAL.md#known-limitations).
