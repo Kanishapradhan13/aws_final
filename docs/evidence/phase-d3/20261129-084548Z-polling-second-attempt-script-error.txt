@@ -1,0 +1,28 @@
+Student page falls back to polling when the WebSocket is broken
+2026-11-29T08:47:21.473Z, https://d2gtolk77d9qq0.cloudfront.net
+
+PASS  the page starts live over the WebSocket (Live)
+== The student orders on the page
+      order A-002 placed
+== Break the WebSocket in the browser and refuse reconnections
+PASS  the page leaves the live state (Checking for updates)
+      connection rows in cafe-connections: 2
+FAIL  the server holds no connection for the page (2 rows)
+      08:46:37.149 staff PATCH /api/orders/e2ddc5b7-577a-4c7d-844d-f23ce5d8828e/status {"status":"Preparing"} -> 200 {"order":{"pickupCode":"A-002","orderId":"e2ddc5b7-577a-4c7d-844d-f23ce5d8828e","orderDate":"2026-11-29","totalNu":20,"status":"Preparing","studentEmail":"cafe.
+PASS  Preparing reaches the page without the WebSocket within about 15 s (7727 ms from sending the staff request)
+PASS  the indicator still says it is not live at Preparing (Checking for updates)
+      saved 87-d3-polling-status-updated.png
+      08:46:47.423 staff PATCH /api/orders/e2ddc5b7-577a-4c7d-844d-f23ce5d8828e/status {"status":"Ready"} -> 200 {"order":{"status":"Ready","totalNu":20,"items":[{"name":"Suja (Butter Tea)","qty":1,"priceNu":20,"itemId":"suja"}],"studentEmail":"<email>","o
+PASS  Ready reaches the page without the WebSocket within about 15 s (13293 ms from sending the staff request)
+PASS  the indicator still says it is not live at Ready (Checking for updates)
+      saved 88-d3-polling-ready-banner.png
+      GET /api/orders/mine while cut off: 2 requests at 08:46:42.905, 08:46:58.577
+      seconds between them: 15.7
+      reconnection attempts refused: 5; WebSocket messages received after the cut: 0
+PASS  no WebSocket message arrived while cut off
+PASS  polls are about 15 s apart (15.7)
+== Allow the WebSocket again
+PASS  the page reconnects by itself (20525 ms)
+      08:47:21.468 staff PATCH /api/orders/e2ddc5b7-577a-4c7d-844d-f23ce5d8828e/status {"status":"Collected"} -> 200 {"order":{"orderDate":"2026-11-29","createdAt":"2026-11-29T08:46:26.836Z","pickupCode":"A-002","orderId":"e2ddc5b7-577a-4c7d-844d-f23ce5d8828e","studentId":"e40
+
+Result: 9 passed, 1 failed

@@ -1,0 +1,28 @@
+Student page falls back to polling when the WebSocket is broken
+2026-11-29T08:49:45.388Z, https://d2gtolk77d9qq0.cloudfront.net
+
+PASS  the page starts live over the WebSocket (Live)
+== The student orders on the page
+      order A-002 placed
+== Break the WebSocket in the browser and refuse reconnections
+PASS  the page leaves the live state (Checking for updates)
+      connection rows in cafe-connections: 0
+PASS  the server holds no connection for the page (0 rows)
+      08:48:43.384 staff PATCH /api/orders/ff233458-7f4e-4d90-bd41-868fc8536d24/status {"status":"Preparing"} -> 200 {"order":{"pickupCode":"A-002","studentId":"e408a458…","studentEmail":"<email>","items":[{"qty":1,"name":"Suja (Butt
+PASS  Preparing reaches the page without the WebSocket within about 15 s (7315 ms from sending the staff request)
+PASS  the indicator still says it is not live at Preparing (Checking for updates)
+      saved 87-d3-polling-status-updated.png
+      08:48:53.176 staff PATCH /api/orders/ff233458-7f4e-4d90-bd41-868fc8536d24/status {"status":"Ready"} -> 200 {"order":{"studentId":"e408a458…","pickupCode":"A-002","orderDate":"2026-11-29","orderId":"ff233458-7f4e-4d90-bd41-868fc8536d24","tot
+PASS  Ready reaches the page without the WebSocket within about 15 s (13336 ms from sending the staff request)
+PASS  the indicator still says it is not live at Ready (Checking for updates)
+      saved 88-d3-polling-ready-banner.png
+      GET /api/orders/mine while cut off: 5 requests at 08:48:33.352, 08:48:48.659, 08:49:04.442, 08:49:20.186, 08:49:35.870
+      seconds between them: 15.3, 15.8, 15.7, 15.7
+      reconnection attempts refused: 6; WebSocket messages received after the cut: 0
+PASS  no WebSocket message arrived while cut off
+PASS  polls are about 15 s apart (15.3, 15.8, 15.7, 15.7)
+== Allow the WebSocket again
+PASS  the page reconnects by itself (6378 ms)
+      08:49:45.385 staff PATCH /api/orders/ff233458-7f4e-4d90-bd41-868fc8536d24/status {"status":"Collected"} -> 200 {"order":{"orderDate":"2026-11-29","studentEmail":"<email>","totalNu":20,"createdAt":"2026-11-29T08:48:32.377Z","status":"Collected","items":[{
+
+Result: 10 passed, 0 failed

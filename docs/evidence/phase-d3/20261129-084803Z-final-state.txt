@@ -1,0 +1,17 @@
+Independent check after all runs, 2026-11-29T08:50:36Z (read only)
+== cafe-orders
+A-001	Collected	2026-11-29T08:11:35.674Z
+== cafe-summaries
+COUNTER#2026-11-29	1
+== menu items: 9; test item present: 0
+== connection rows: 0
+== services
+cafe-menu-service	1	1
+cafe-order-service	1	1
+== alarms
+cafe-api-5xx	OK
+cafe-api-latency-p95	OK
+cafe-dlq-messages	OK
+cafe-lambda-errors	OK
+cafe-summary-missed	OK
+cafe-unhealthy-targets	OK

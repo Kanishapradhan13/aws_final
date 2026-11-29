@@ -1,0 +1,8 @@
+A step failed
+2026-11-29T08:44:54.546Z, https://d2gtolk77d9qq0.cloudfront.net
+
+PASS  the page starts live over the WebSocket (Live)
+      08:44:29.530 student POST /api/orders {"items":[{"itemId":"suja","qty":1}]} -> 201 {"orderId":"d377e95a-10de-49a4-bcce-78bca3edf300","pickupCode":"A-009"}
+FAIL  the script completed (locator.waitFor: Timeout 25000ms exceeded.)
+
+Result: 1 passed, 1 failed

@@ -1,0 +1,13 @@
+Test data removed
+2026-11-29T08:50:17.373Z, https://d2gtolk77d9qq0.cloudfront.net
+
+      page errors: none
+== Remove the 1 orders this run created
+PASS  cafe-orders holds exactly what it held before (1 item(s), 1 before)
+PASS  cafe-summaries is as before
+PASS  cafe-menu is as before (9 items)
+PASS  no connection rows are left
+PASS  cafe-notify.fifo is empty (0)
+PASS  cafe-notify-dlq.fifo is empty (0)
+
+Result: 6 passed, 0 failed

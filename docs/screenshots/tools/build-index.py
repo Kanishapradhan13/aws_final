@@ -63,6 +63,17 @@ GROUPS = [
         ('72-load-run-ecs-cpu', 'CPU against the 50% scaling target'),
         ('73-load-run-healthy-tasks', 'Healthy tasks rise to 4 and 3, then scale in'),
     ]),
+    ('H. Live tests of the menu, the order limit and the polling fallback', 'not taken', [
+        ('80-d3-menu-item-added', 'Staff added a menu item'),
+        ('81-d3-menu-price-edited', 'Staff changed its price from Nu 33 to Nu 44'),
+        ('82-d3-menu-student-sees-sold-out', 'The student sees it as sold out and cannot add it'),
+        ('83-d3-menu-student-refused', 'The staff page refuses a student'),
+        ('84-d3-menu-item-deleted', 'The item is deleted and the menu is as before'),
+        ('85-d3-limit-fourth-order-refused', 'The fourth open order is refused with a clear message'),
+        ('86-d3-limit-accepted-after-collected', 'A new order is accepted after one is Collected'),
+        ('87-d3-polling-status-updated', 'Preparing arrived by polling with the WebSocket broken (the indicator is above the visible area)'),
+        ('88-d3-polling-ready-banner', 'The Ready banner arrived by polling; the page says it is checking for updates'),
+    ]),
     ('F. Command line proof', 'not generated', [
         ('50-cli-stack-statuses', 'All cafe stacks complete'),
         ('51-cli-healthy-targets', 'Healthy targets in two Availability Zones, services 1 of 1'),

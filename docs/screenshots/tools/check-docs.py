@@ -69,7 +69,7 @@ SECRET = re.compile(r'(?<![\d.])\d{12}(?![\d.])|us-east-1_[A-Za-z0-9]{9}|\b(AKIA
                     r'|[\w.+-]+@(?:rub\.edu\.bt|gmail\.com)')
 ALLOWED = {'nobody@rub.edu.bt', 'student@rub.edu.bt', 'smoke@rub.edu.bt', 'test@gmail.com'}
 new = [ROOT / 'README.md', *(ROOT / 'docs').glob('*.md'), *(ROOT / 'docs/screenshots').rglob('*'),
-       *(ROOT / 'docs/evidence/phase-d2b').glob('*')]
+       *(ROOT / 'docs/evidence/phase-d2b').glob('*'), *(ROOT / 'docs/evidence/phase-d3').glob('*')]
 for f in new:
     if f.is_file() and f.suffix in {'.md', '.txt', '.svg', '.js', '.py'} and f.name != 'PLAN.md':
         for m in SECRET.finditer(f.read_text()):

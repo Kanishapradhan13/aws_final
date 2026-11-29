@@ -129,3 +129,21 @@
 | phase-d2b/20261129-073719Z-alarms.txt | State of the six alarms | D2b: screenshot source |
 | phase-d2b/20261129-073719Z-api-routes-and-stages.txt | Routes, authorisation and stage throttling | D2b: screenshot source |
 | phase-d2b/20261129-073719Z-live-site-screenshots.txt | One order through the live site while taking screenshots, Ready banner in 808 ms, board left empty | D2b: screenshot source |
+| phase-d3/20261129-084005Z-80-d3-menu-item-added.png | Screenshot 80 (see screenshots/INDEX.md) | T4 |
+| phase-d3/20261129-084005Z-81-d3-menu-price-edited.png | Screenshot 81 (see screenshots/INDEX.md) | T4 |
+| phase-d3/20261129-084005Z-82-d3-menu-student-sees-sold-out.png | Screenshot 82 (see screenshots/INDEX.md) | T4 |
+| phase-d3/20261129-084005Z-83-d3-menu-student-refused.png | Screenshot 83 (see screenshots/INDEX.md) | A4 |
+| phase-d3/20261129-084005Z-84-d3-menu-item-deleted.png | Screenshot 84 (see screenshots/INDEX.md) | T4 |
+| phase-d3/20261129-084005Z-85-d3-limit-fourth-order-refused.png | Screenshot 85 (see screenshots/INDEX.md) | S4 |
+| phase-d3/20261129-084005Z-86-d3-limit-accepted-after-collected.png | Screenshot 86 (see screenshots/INDEX.md) | S4 |
+| phase-d3/20261129-084005Z-cleanup.txt | Test orders removed; orders, counter, menu, connections and queues as before | D3: no test data left |
+| phase-d3/20261129-084005Z-menu-management.txt | Menu add, price edit, unavailable, delete through CloudFront; student 403; menu unchanged (17 of 17) | T4, A4 |
+| phase-d3/20261129-084005Z-open-order-limit.txt | 4th order refused, accepted after Collected, 10 at once gave 3 (12 of 12) | S4 |
+| phase-d3/20261129-084005Z-polling-first-attempt-script-error.txt | Superseded: the test script ordered outside the page, so the card never appeared | D3: kept for honesty |
+| phase-d3/20261129-084548Z-cleanup.txt | Test orders removed; orders, counter, menu, connections and queues as before | D3: no test data left |
+| phase-d3/20261129-084548Z-polling-second-attempt-script-error.txt | Superseded: 1 check failed because the script left other pages connected | D3: kept for honesty |
+| phase-d3/20261129-084803Z-87-d3-polling-status-updated.png | Screenshot 87 (see screenshots/INDEX.md) | S10 |
+| phase-d3/20261129-084803Z-88-d3-polling-ready-banner.png | Screenshot 88 (see screenshots/INDEX.md) | S10 |
+| phase-d3/20261129-084803Z-cleanup.txt | Test orders removed; orders, counter, menu, connections and queues as before | D3: no test data left |
+| phase-d3/20261129-084803Z-final-state.txt | Independent check: data as before, services 1 of 1, alarms OK | D3: no test data left |
+| phase-d3/20261129-084803Z-polling-fallback.txt | Status updates arrive by polling with the WebSocket broken (10 of 10) | S10 |

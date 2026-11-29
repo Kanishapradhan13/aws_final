@@ -244,6 +244,9 @@ Dashboard `cafe-dashboard`: alarm states, API requests and errors, API latency p
 | Stale connection | AWS, first deployment | **3 of 3** | [c3: stale-connection-deleted-after-410](evidence/phase-c3/20261128-195828Z-stale-connection-deleted-after-410.txt) |
 | Notifier switched off | AWS, first deployment | **11 of 11** | [c3: order-201-while-notifier-off](evidence/phase-c3/20261128-195828Z-order-201-while-notifier-off.txt) |
 | Dead letter queue and alarm | AWS, first deployment | reached the queue, alarm fired and cleared | [c3: poison-message-to-dlq-and-alarm](evidence/phase-c3/20261128-195828Z-poison-message-to-dlq-and-alarm.txt) |
+| Menu add, edit, unavailable, delete; student 403 | AWS, after rebuild | **17 of 17** | [d3: menu-management](evidence/phase-d3/20261129-084005Z-menu-management.txt) |
+| 3 open order limit, with a 10 request burst | AWS, after rebuild, 1 task | **12 of 12** | [d3: open-order-limit](evidence/phase-d3/20261129-084005Z-open-order-limit.txt) |
+| Polling fallback with the WebSocket broken | AWS, after rebuild | **10 of 10**; polls 15.3 to 15.8 s apart | [d3: polling-fallback](evidence/phase-d3/20261129-084803Z-polling-fallback.txt) |
 | Security check | AWS, before rebuild | **91 pass, 13 findings, 0 fail** | [d2a: security-check-after-fixes](evidence/phase-d2a/20261129-001135Z-security-check-after-fixes.txt) |
 
 ## Load test results
@@ -286,12 +289,12 @@ Largest items on a normal day: load balancer $0.56, Fargate $0.30, public IPv4 $
 
 | Limitation | Effect | Possible fix |
 | --- | --- | --- |
-| 3 open order limit checked per task against an eventually consistent index | Simultaneous requests across tasks can exceed 3 | A per-student counter updated in a transaction with the order |
+| 3 open order limit checked per task against an eventually consistent index (held on AWS with one task, including 10 simultaneous requests) | With several tasks, or if the index lags, simultaneous requests can exceed 3 | A per-student counter updated in a transaction with the order |
 | `GET /menu` scans on every request | CPU and read cost under load | Cache for a few seconds |
 | `GET /orders/mine` returns all history | Slower over time | Limit to recent orders |
 | Scale out takes about 6 minutes to start | A short rush is served by one task | Step scaling or a lower target |
 | No food photos, no X-Ray | Planned features absent | |
-| Menu editing never exercised on AWS | Untested path in production | Add to the smoke test |
+| A live student page shows an order placed on another device only after its status next changes or the page reloads | A second device looks out of date for a while | Send `order.created` to the owner too, or refresh on focus |
 | Sign-up never run end to end on the deployed site | Demo risk | Rehearse with a college address |
 | Scheduled summary and night stop not yet observed | Configured only | Check after 20:00 and 22:00 |
 | HTTP API reachable without CloudFront; TLS 1.0 allowed on the default certificate; no WAF, MFA, flow logs or table backups | Accepted risks | See [SECURITY.md](SECURITY.md) |
@@ -398,6 +401,20 @@ Every image and what it proves is listed in [screenshots/INDEX.md](screenshots/I
 | 71 | [71-load-run-requests-errors.png](screenshots/71-load-run-requests-errors.png) | Requests and 5xx per minute |
 | 72 | [72-load-run-ecs-cpu.png](screenshots/72-load-run-ecs-cpu.png) | CPU against the 50% scaling target |
 | 73 | [73-load-run-healthy-tasks.png](screenshots/73-load-run-healthy-tasks.png) | Healthy tasks rise to 4 and 3, then scale in |
+
+### H. Live tests of the menu, the order limit and the polling fallback
+
+| No. | File | What it proves |
+| --- | --- | --- |
+| 80 | [80-d3-menu-item-added.png](screenshots/80-d3-menu-item-added.png) | Staff added a menu item |
+| 81 | [81-d3-menu-price-edited.png](screenshots/81-d3-menu-price-edited.png) | Staff changed its price from Nu 33 to Nu 44 |
+| 82 | [82-d3-menu-student-sees-sold-out.png](screenshots/82-d3-menu-student-sees-sold-out.png) | The student sees it as sold out and cannot add it |
+| 83 | [83-d3-menu-student-refused.png](screenshots/83-d3-menu-student-refused.png) | The staff page refuses a student |
+| 84 | [84-d3-menu-item-deleted.png](screenshots/84-d3-menu-item-deleted.png) | The item is deleted and the menu is as before |
+| 85 | [85-d3-limit-fourth-order-refused.png](screenshots/85-d3-limit-fourth-order-refused.png) | The fourth open order is refused with a clear message |
+| 86 | [86-d3-limit-accepted-after-collected.png](screenshots/86-d3-limit-accepted-after-collected.png) | A new order is accepted after one is Collected |
+| 87 | [87-d3-polling-status-updated.png](screenshots/87-d3-polling-status-updated.png) | Preparing arrived by polling with the WebSocket broken (the indicator is above the visible area) |
+| 88 | [88-d3-polling-ready-banner.png](screenshots/88-d3-polling-ready-banner.png) | The Ready banner arrived by polling; the page says it is checking for updates |
 
 ### F. Command line proof
 

@@ -69,6 +69,20 @@ Console images (20 to 33) were taken in Chrome from read only pages. Before capt
 | 72 | [72-load-run-ecs-cpu.png](72-load-run-ecs-cpu.png) | CPU against the 50% scaling target |
 | 73 | [73-load-run-healthy-tasks.png](73-load-run-healthy-tasks.png) | Healthy tasks rise to 4 and 3, then scale in |
 
+### H. Live tests of the menu, the order limit and the polling fallback
+
+| No. | File | What it proves |
+| --- | --- | --- |
+| 80 | [80-d3-menu-item-added.png](80-d3-menu-item-added.png) | Staff added a menu item |
+| 81 | [81-d3-menu-price-edited.png](81-d3-menu-price-edited.png) | Staff changed its price from Nu 33 to Nu 44 |
+| 82 | [82-d3-menu-student-sees-sold-out.png](82-d3-menu-student-sees-sold-out.png) | The student sees it as sold out and cannot add it |
+| 83 | [83-d3-menu-student-refused.png](83-d3-menu-student-refused.png) | The staff page refuses a student |
+| 84 | [84-d3-menu-item-deleted.png](84-d3-menu-item-deleted.png) | The item is deleted and the menu is as before |
+| 85 | [85-d3-limit-fourth-order-refused.png](85-d3-limit-fourth-order-refused.png) | The fourth open order is refused with a clear message |
+| 86 | [86-d3-limit-accepted-after-collected.png](86-d3-limit-accepted-after-collected.png) | A new order is accepted after one is Collected |
+| 87 | [87-d3-polling-status-updated.png](87-d3-polling-status-updated.png) | Preparing arrived by polling with the WebSocket broken (the indicator is above the visible area) |
+| 88 | [88-d3-polling-ready-banner.png](88-d3-polling-ready-banner.png) | The Ready banner arrived by polling; the page says it is checking for updates |
+
 ### F. Command line proof
 
 | No. | File | What it proves |

@@ -1,0 +1,45 @@
+Staff menu management through CloudFront, and refusal for a student
+2026-11-29T08:43:45.014Z, https://d2gtolk77d9qq0.cloudfront.net
+
+== Menu before
+      9 items
+== Staff adds an item in the browser
+      POST /api/menu -> 201 {"itemId":"35f13591-eaa7-41e5-be23-be506a393dca","available":true,"name":"Zz Test Item D3","priceNu":33}
+PASS  staff add an item through CloudFront
+PASS  the student menu shows the new item at Nu 33
+      saved 80-d3-menu-item-added.png
+== Staff edits the price
+      PUT /api/menu/35f13591-eaa7-41e5-be23-be506a393dca -> 200 {"item":{"itemId":"35f13591-eaa7-41e5-be23-be506a393dca","priceNu":44,"available":true,"name":"Zz Test Item D3"}}
+PASS  staff change the price
+PASS  the student menu shows Nu 44
+      saved 81-d3-menu-price-edited.png
+== Staff marks it unavailable
+      PUT /api/menu/35f13591-eaa7-41e5-be23-be506a393dca -> 200 {"item":{"available":false,"name":"Zz Test Item D3","itemId":"35f13591-eaa7-41e5-be23-be506a393dca","priceNu":44}}
+PASS  staff mark the item unavailable
+PASS  the student sees Sold out and cannot add it
+      saved 82-d3-menu-student-sees-sold-out.png
+      08:43:18.796 student POST /api/orders {"items":[{"itemId":"35f13591-eaa7-41e5-be23-be506a393dca","qty":1}]} -> 409 {"error":{"code":"conflict","message":"Zz Test Item D3 is not available"}}
+PASS  ordering the unavailable item is refused (HTTP 409)
+== A student tries staff actions
+      08:43:21.845 student POST /api/menu {"name":"Not allowed","priceNu":1} -> 403 {"error":{"code":"forbidden","message":"Staff only"}}
+PASS  student POST /api/menu gives 403 (HTTP 403)
+      08:43:22.129 student PUT /api/menu/35f13591-eaa7-41e5-be23-be506a393dca {"name":"Zz Test Item D3","priceNu":1} -> 403 {"error":{"code":"forbidden","message":"Staff only"}}
+PASS  student PUT /api/menu/{itemId} gives 403 (HTTP 403)
+      08:43:22.842 student DELETE /api/menu/35f13591-eaa7-41e5-be23-be506a393dca -> 403 {"error":{"code":"forbidden","message":"Staff only"}}
+PASS  student DELETE /api/menu/{itemId} gives 403 (HTTP 403)
+      08:43:23.121 student GET /api/orders -> 403 {"error":{"code":"forbidden","message":"Staff only"}}
+PASS  student GET /api/orders gives 403 (HTTP 403)
+PASS  the menu is unchanged by the refused requests
+PASS  the staff page tells a student it is staff only
+      saved 83-d3-menu-student-refused.png
+== Staff deletes the item
+      confirm dialog: Delete Zz Test Item D3 from the menu?
+      DELETE /api/menu/35f13591-eaa7-41e5-be23-be506a393dca -> 204
+PASS  staff delete the item
+PASS  the item is gone from the student menu
+      saved 84-d3-menu-item-deleted.png
+      08:43:39.724 staff DELETE /api/menu/35f13591-eaa7-41e5-be23-be506a393dca -> 404 {"error":{"code":"not_found","message":"Menu item not found"}}
+PASS  deleting it again gives 404 (HTTP 404)
+PASS  the menu is exactly as it was before (9 items)
+
+Result: 17 passed, 0 failed

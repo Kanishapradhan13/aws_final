@@ -1,0 +1,51 @@
+The 3 open order limit on the deployed system
+2026-11-29T08:44:19.439Z, https://d2gtolk77d9qq0.cloudfront.net
+
+PASS  the student starts with no open order
+== Three orders
+      08:43:46.610 student POST /api/orders {"items":[{"itemId":"suja","qty":1}]} -> 201 {"orderId":"65a02e23-7977-47ae-bee9-455cc9435645","pickupCode":"A-002"}
+PASS  order 1 is accepted (A-002)
+      08:43:46.906 student POST /api/orders {"items":[{"itemId":"suja","qty":1}]} -> 201 {"orderId":"41639c50-c39b-4ea7-b633-30b0a8dbb761","pickupCode":"A-003"}
+PASS  order 2 is accepted (A-003)
+      08:43:47.548 student POST /api/orders {"items":[{"itemId":"suja","qty":1}]} -> 201 {"orderId":"c94d5f1f-269d-408d-84c6-d41172398e14","pickupCode":"A-004"}
+PASS  order 3 is accepted (A-004)
+== The fourth
+      08:43:47.890 student POST /api/orders {"items":[{"itemId":"suja","qty":1}]} -> 409 {"error":{"code":"conflict","message":"You already have 3 open orders"}}
+PASS  the fourth order is refused with 409 (HTTP 409)
+PASS  the error says why (You already have 3 open orders)
+PASS  the student page shows the message
+      saved 85-d3-limit-fourth-order-refused.png
+== Staff move one order along
+      08:43:55.739 staff PATCH /api/orders/65a02e23-7977-47ae-bee9-455cc9435645/status {"status":"Preparing"} -> 200 {"order":{"studentEmail":"<email>","items":[{"priceNu":20,"itemId":"suja","qty":1,"name":"Suja (Butter Tea)"}],"orderId":"65a02e23-7977-47ae-be
+      08:43:56.255 staff PATCH /api/orders/65a02e23-7977-47ae-bee9-455cc9435645/status {"status":"Ready"} -> 200 {"order":{"createdAt":"2026-11-29T08:43:46.491Z","items":[{"priceNu":20,"itemId":"suja","name":"Suja (Butter Tea)","qty":1}],"orderDate":"2026-11-29","orderId":
+      08:43:56.948 student POST /api/orders {"items":[{"itemId":"suja","qty":1}]} -> 409 {"error":{"code":"conflict","message":"You already have 3 open orders"}}
+PASS  a Ready order still counts as open (HTTP 409)
+      08:43:57.244 staff PATCH /api/orders/65a02e23-7977-47ae-bee9-455cc9435645/status {"status":"Collected"} -> 200 {"order":{"totalNu":20,"orderDate":"2026-11-29","items":[{"itemId":"suja","priceNu":20,"name":"Suja (Butter Tea)","qty":1}],"status":"Collected","studentEmail":
+PASS  after one is Collected a new order is accepted (A-005)
+      saved 86-d3-limit-accepted-after-collected.png
+PASS  the student has 3 open orders again
+      08:44:00.739 staff PATCH /api/orders/2c60506a-33a3-4a19-803e-f3d53a277184/status {"status":"Preparing"} -> 200 {"order":{"orderDate":"2026-11-29","status":"Preparing","studentEmail":"<email>","totalNu":20,"studentId":"e408a458…
+      08:44:01.026 staff PATCH /api/orders/2c60506a-33a3-4a19-803e-f3d53a277184/status {"status":"Ready"} -> 200 {"order":{"status":"Ready","studentId":"e408a458…","totalNu":20,"studentEmail":"<email>","pickupCode":"A-005","creat
+      08:44:02.012 staff PATCH /api/orders/2c60506a-33a3-4a19-803e-f3d53a277184/status {"status":"Collected"} -> 200 {"order":{"orderDate":"2026-11-29","orderId":"2c60506a-33a3-4a19-803e-f3d53a277184","items":[{"itemId":"suja","name":"Suja (Butter Tea)","priceNu":20,"qty":1}],
+      08:44:02.979 staff PATCH /api/orders/c94d5f1f-269d-408d-84c6-d41172398e14/status {"status":"Preparing"} -> 200 {"order":{"pickupCode":"A-004","createdAt":"2026-11-29T08:43:47.185Z","studentId":"e408a458…","totalNu":20,"orderDate":"2026-11-29","
+      08:44:03.276 staff PATCH /api/orders/c94d5f1f-269d-408d-84c6-d41172398e14/status {"status":"Ready"} -> 200 {"order":{"orderId":"c94d5f1f-269d-408d-84c6-d41172398e14","items":[{"qty":1,"name":"Suja (Butter Tea)","priceNu":20,"itemId":"suja"}],"studentEmail":"cafe.stud
+      08:44:03.559 staff PATCH /api/orders/c94d5f1f-269d-408d-84c6-d41172398e14/status {"status":"Collected"} -> 200 {"order":{"orderId":"c94d5f1f-269d-408d-84c6-d41172398e14","items":[{"name":"Suja (Butter Tea)","qty":1,"priceNu":20,"itemId":"suja"}],"totalNu":20,"status":"Co
+      08:44:04.991 staff PATCH /api/orders/41639c50-c39b-4ea7-b633-30b0a8dbb761/status {"status":"Preparing"} -> 200 {"order":{"totalNu":20,"pickupCode":"A-003","studentId":"e408a458…","status":"Preparing","orderId":"41639c50-c39b-4ea7-b633-30b0a8dbb
+      08:44:05.281 staff PATCH /api/orders/41639c50-c39b-4ea7-b633-30b0a8dbb761/status {"status":"Ready"} -> 200 {"order":{"createdAt":"2026-11-29T08:43:46.810Z","items":[{"priceNu":20,"name":"Suja (Butter Tea)","itemId":"suja","qty":1}],"status":"Ready","pickupCode":"A-00
+      08:44:06.019 staff PATCH /api/orders/41639c50-c39b-4ea7-b633-30b0a8dbb761/status {"status":"Collected"} -> 200 {"order":{"items":[{"name":"Suja (Butter Tea)","itemId":"suja","qty":1,"priceNu":20}],"createdAt":"2026-11-29T08:43:46.810Z","status":"Collected","orderDate":"2
+== Stress: 10 orders sent at the same moment (one task running)
+PASS  no order is open before the burst
+      order-service tasks running: 1
+      replies: 3 x 201, 7 x 409, 0 other
+PASS  only 3 of the 10 are accepted (3 accepted)
+      08:44:15.274 staff PATCH /api/orders/51dd747d-ea56-457f-a263-27cf23f92201/status {"status":"Preparing"} -> 200 {"order":{"orderDate":"2026-11-29","totalNu":20,"studentId":"e408a458…","items":[{"qty":1,"itemId":"suja","priceNu":20,"name":"Suja (
+      08:44:15.572 staff PATCH /api/orders/51dd747d-ea56-457f-a263-27cf23f92201/status {"status":"Ready"} -> 200 {"order":{"status":"Ready","orderDate":"2026-11-29","studentEmail":"<email>","pickupCode":"A-008","orderId":"51dd747d-ea56-457f-a263-27cf23f922
+      08:44:16.242 staff PATCH /api/orders/51dd747d-ea56-457f-a263-27cf23f92201/status {"status":"Collected"} -> 200 {"order":{"totalNu":20,"createdAt":"2026-11-29T08:44:12.299Z","studentEmail":"<email>","items":[{"qty":1,"priceNu":20,"name":"Suja (Butter Tea)
+      08:44:16.831 staff PATCH /api/orders/95969fa8-9e58-4c44-b253-9e9fdd294200/status {"status":"Preparing"} -> 200 {"order":{"createdAt":"2026-11-29T08:44:12.238Z","studentId":"e408a458…","pickupCode":"A-007","orderDate":"2026-11-29","studentEmail"
+      08:44:17.115 staff PATCH /api/orders/95969fa8-9e58-4c44-b253-9e9fdd294200/status {"status":"Ready"} -> 200 {"order":{"status":"Ready","items":[{"priceNu":20,"qty":1,"itemId":"suja","name":"Suja (Butter Tea)"}],"createdAt":"2026-11-29T08:44:12.238Z","orderDate":"2026-
+      08:44:17.401 staff PATCH /api/orders/95969fa8-9e58-4c44-b253-9e9fdd294200/status {"status":"Collected"} -> 200 {"order":{"status":"Collected","studentEmail":"<email>","items":[{"itemId":"suja","name":"Suja (Butter Tea)","priceNu":20,"qty":1}],"orderDate"
+      08:44:18.411 staff PATCH /api/orders/7bfcd9f8-0834-4348-b7f7-e124c25da4bb/status {"status":"Preparing"} -> 200 {"order":{"orderId":"7bfcd9f8-0834-4348-b7f7-e124c25da4bb","studentId":"e408a458…","items":[{"itemId":"suja","name":"Suja (Butter Tea
+      08:44:19.107 staff PATCH /api/orders/7bfcd9f8-0834-4348-b7f7-e124c25da4bb/status {"status":"Ready"} -> 200 {"order":{"studentId":"e408a458…","orderDate":"2026-11-29","orderId":"7bfcd9f8-0834-4348-b7f7-e124c25da4bb","items":[{"itemId":"suja"
+      08:44:19.438 staff PATCH /api/orders/7bfcd9f8-0834-4348-b7f7-e124c25da4bb/status {"status":"Collected"} -> 200 {"order":{"createdAt":"2026-11-29T08:44:12.006Z","orderId":"7bfcd9f8-0834-4348-b7f7-e124c25da4bb","pickupCode":"A-006","studentEmail":"<email>"
+
+Result: 12 passed, 0 failed
