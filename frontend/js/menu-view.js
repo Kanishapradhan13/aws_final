@@ -78,14 +78,26 @@ export function photoOf(name) {
 
 export const describe = (item) => DESCRIPTIONS[item.itemId] ?? '';
 
-// One request per photo for each page load, however often the menu is redrawn.
+// The photos that exist, read once for each page load, so that no request is made
+// for a photo that is not there.
+let available = null;
+function photosThere() {
+  available ??= fetch('images/index.json', { cache: 'no-cache' })
+    .then((res) => (res.ok ? res.json() : { photos: [] }))
+    .then((list) => new Set(list.photos))
+    // Without the list the drawings stay.
+    .catch(() => new Set());
+  return available;
+}
+
+// Each photo is loaded once, however often the menu is redrawn.
 const loaded = new Map();
 function load(src) {
   if (!loaded.has(src)) {
     loaded.set(src, new Promise((resolve) => {
       const probe = new Image();
       probe.onload = () => resolve(true);
-      // No such photo: the drawing stays.
+      // A damaged file: the drawing stays.
       probe.onerror = () => resolve(false);
       probe.src = src;
     }));
@@ -102,9 +114,11 @@ export function thumbnail(item) {
   const tile = el('div', { className: 'thumb', dataset: { art } }, illustration(art));
   const src = photoOf(item.name);
   if (src) {
-    load(src).then((ok) => {
-      if (ok) tile.replaceChildren(el('img', { src, alt: '' }));
-    });
+    photosThere()
+      .then((there) => there.has(src.slice('images/'.length)) && load(src))
+      .then((ok) => {
+        if (ok) tile.replaceChildren(el('img', { src, alt: '' }));
+      });
   }
   return tile;
 }

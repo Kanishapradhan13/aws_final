@@ -13,6 +13,17 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 # Listed one by one so that config.local.json can never be uploaded.
 cp -R frontend/index.html frontend/staff.html frontend/css frontend/js "$work/"
+# Menu photos, if any, and the list of them, so that the page only asks for photos
+# that exist.
+mkdir "$work/images"
+photos=()
+for photo in frontend/images/*.jpg; do
+  [ -e "$photo" ] || continue
+  cp "$photo" "$work/images/"
+  photos+=("${photo##*/}")
+done
+jq -cn '{photos: $ARGS.positional}' --args ${photos[@]+"${photos[@]}"} >"$work/images/index.json"
+echo "Menu photos: ${#photos[@]}"
 jq --arg ws "${WS_URL:-}" --arg region "$region" --arg pool "$USER_POOL_ID" --arg client "$CLIENT_ID" \
   '.wsUrl = $ws | .cognito = {region: $region, userPoolId: $pool, clientId: $client} | del(.devLogin)' \
   frontend/config.json >"$work/config.json"

@@ -102,11 +102,11 @@ A push to `main` runs lint and tests, builds both ARM64 images (tagged with the 
 | Command | What it checks | Last result |
 | --- | --- | --- |
 | `npm test` and `npm run lint` | unit tests for both services and the Lambdas | 187 passed |
-| `scripts/test/run.sh` | scripts against a fake AWS | 67 passed |
+| `scripts/test/run.sh` | scripts against a fake AWS | 68 passed |
 | `scripts/validate.sh` | templates | 10 templates, 0 failures |
 | `scripts/local-smoke.sh` | business rules through the local API | 38 passed |
 | `npm run ui:check` | Cognito and WebSocket page behaviour, faked | 19 passed |
-| `npm run ui:evidence` | local browser checkpoint; saves screenshots to `docs/evidence/phase-a/` | 26 passed |
+| `npm run ui:evidence` | local browser checkpoint; saves screenshots to `docs/evidence/phase-a/` | 29 passed |
 | `scripts/smoke.sh` | deployed: 401, order, 403, throttling | 10 of 10 |
 | `CAFE_URL=https://… node scripts/check-ui-aws.js` | deployed, in a real browser | 11 of 11 |
 | `node scripts/check-events-aws.js live` (also `stale`, `broken`) | WebSocket and event path | 19 of 19 |
@@ -147,6 +147,6 @@ About $1.30 on a normal day and $1.10 when idle (estimates; the tasks stop from 
 - Self sign-up has not been run end to end on the deployed system. Menu editing (add, edit, mark unavailable, delete), the 3 order limit and the polling fallback have been proven there.
 - A live student page shows an order placed on another device only after its status next changes, or after a reload.
 - Menu sections, descriptions and drawings are worked out in the browser from the item name; the menu table stores only name, price and availability.
-- Menu photos are not wired up: the pages would use files in `frontend/images/` (see its README), but the publish script does not upload that folder yet.
+- There are no menu photos yet, only drawings. A `.jpg` added to `frontend/images/` (names in its README) replaces a drawing after the next publish.
 
 The full list is in [docs/TECHNICAL.md](docs/TECHNICAL.md#known-limitations).

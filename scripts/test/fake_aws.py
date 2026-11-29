@@ -189,7 +189,8 @@ elif (service, operation) == ('codeconnections', 'get-connection'):
 elif (service, operation) == ('s3', 'sync'):
     source = args[2]
     listing = sorted(os.path.relpath(os.path.join(d, f), source) for d, _, files in os.walk(source) for f in files)
-    json.dump({'files': listing, 'config': json.load(open(os.path.join(source, 'config.json')))},
+    json.dump({'files': listing, 'config': json.load(open(os.path.join(source, 'config.json'))),
+               'photos': json.load(open(os.path.join(source, 'images/index.json')))['photos']},
               open(os.path.join(STATE, 'site.json'), 'w'))
 elif (service, operation) == ('cloudfront', 'create-invalidation'):
     print('INV1\tInProgress')

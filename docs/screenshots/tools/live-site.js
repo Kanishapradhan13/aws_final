@@ -84,7 +84,7 @@ const env = (name) => {
     await card('Preparing').waitFor();
     await shot(staff, '07-site-staff-status-preparing');
 
-    const mine = student.locator('#orders article', { hasText: code });
+    const mine = student.locator('#new-order, #orders article', { hasText: code });
     await mine.locator('.status.Preparing').waitFor({ timeout: 20_000 });
     await mine.scrollIntoViewIfNeeded();
     await shot(student, '05-site-student-status-before-ready', { top: false });

@@ -23,6 +23,7 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.jpg': 'image/jpeg',
 };
 
 function sendJson(res, status, body) {
@@ -77,6 +78,12 @@ function proxy(req, res, target) {
   req.pipe(upstream);
 }
 
+/** The list of menu photos, which the publish script writes for the real site. */
+async function photoList(res) {
+  const names = await fs.readdir(path.join(ROOT, 'images')).catch(() => []);
+  sendJson(res, 200, { photos: names.filter((n) => n.endsWith('.jpg')).sort() });
+}
+
 async function serveFile(req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'Method not allowed');
   let name;
@@ -88,6 +95,7 @@ async function serveFile(req, res, pathname) {
   if (name === '/') name = '/index.html';
   // Locally the page gets the local settings under the production file name.
   if (name === '/config.json') name = '/config.local.json';
+  if (name === '/images/index.json') return photoList(res);
   const file = path.join(ROOT, path.normalize(name));
   const type = TYPES[path.extname(file)];
   if (!file.startsWith(ROOT + path.sep) || !type) return fail(res, 404, 'Not found');

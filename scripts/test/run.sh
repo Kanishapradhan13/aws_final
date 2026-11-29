@@ -52,6 +52,7 @@ check "images are tagged with the commit id" bash -c "[[ $(param cafe-compute Im
 check "only ARM64 images are built" test "$(calls 'buildx build --platform linux/arm64')" = 2
 check "edge receives the WebSocket URL" test "$(param cafe-edge WebSocketUrl)" = fake-cafe-ws-url
 check "published config has the real ids and WebSocket URL" jq -e '.config.cognito.clientId == "fake-cafe-user-pool-client-id" and .config.wsUrl == "fake-cafe-ws-url" and (.config | has("devLogin") | not) and .config.pollIntervalMs == 15000' "$FAKE_AWS_STATE/site.json"
+check "the photo list matches the photos uploaded, and the notes are left out" jq -e '([.files[] | select(startswith("images/") and endswith(".jpg")) | ltrimstr("images/")] == .photos) and (.files | index("images/index.json") != null and index("images/README.md") == null)' "$FAKE_AWS_STATE/site.json"
 check "config.local.json is not uploaded" jq -e '.files | index("config.local.json") == null and index("index.html") != null' "$FAKE_AWS_STATE/site.json"
 : >"$FAKE_AWS_STATE/calls.log"
 unset ADMIN_EMAIL

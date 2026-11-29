@@ -106,12 +106,17 @@ async function run() {
     await student.getByRole('button', { name: /Place order/ }).click();
     const bigCode = student.locator('#new-order .code');
     await bigCode.waitFor();
+    check('the cart is empty as soon as the ticket shows', await student.locator('#cart .cart-line').count() === 0);
     const code = await bigCode.innerText();
     check('pickup code is shown', /^A-\d{3,}$/.test(code), code);
     const size = await bigCode.evaluate((n) => parseFloat(getComputedStyle(n).fontSize));
     check('pickup code is large', size >= 56, `${size}px`);
-    const mine = student.locator('#orders article', { hasText: code });
+    // The newest order is on the ticket; later it is in the list.
+    const mine = student.locator('#new-order, #orders article', { hasText: code });
+    const listed = student.locator('#orders article', { hasText: code });
     await mine.getByText('Placed', { exact: true }).waitFor();
+    await student.getByText('Your new order is on the pickup ticket.').waitFor();
+    check('the new order is shown once, on the ticket', await listed.count() === 0);
     await shot(student, 'ui-student-order-placed-with-pickup-code');
 
     log('== Staff board');
@@ -158,6 +163,8 @@ async function run() {
     check('collected order leaves the board', true);
     await mine.getByText('Collected', { exact: true }).waitFor({ timeout: pollIntervalMs + 3000 });
     check('banner clears after collection', await student.locator('#ready-banner').isHidden());
+    check('the collected order moves from the ticket to the list',
+      await listed.count() === 1 && await student.locator('#new-order').isHidden());
 
     log('== Menu management and escaping');
     const nasty = `<img src=x onerror="window.__xss=1">${stamp}`;

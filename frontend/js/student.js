@@ -144,9 +144,12 @@ startPage(({ config, auth, api, user }) => {
       try {
         const items = [...cart].map(([itemId, qty]) => ({ itemId, qty }));
         const { orderId, pickupCode } = await api.placeOrder(items);
+        // The order is in: empty the cart at once, before the ticket appears.
         cart.clear();
+        placing = false;
+        renderCart();
         newOrder = { orderId, pickupCode, status: 'Placed' };
-        renderNewOrder();
+        renderOrders();
         $('#new-order').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'nearest' });
         showToast(`Order ${pickupCode} placed`);
         await refreshOrders().catch(() => {});
@@ -163,17 +166,30 @@ startPage(({ config, auth, api, user }) => {
   }
 
   // ---------- orders ----------
-  /** The big ticket for the order just placed, kept up to date until collected. */
+  /**
+   * The big ticket for the order just placed. It is the only place that order is
+   * shown until it is collected or a newer order replaces it.
+   */
   function renderNewOrder() {
     const box = $('#new-order');
     if (!newOrder) return;
-    newOrder = store.all().find((o) => o.orderId === newOrder.orderId) ?? newOrder;
-    box.hidden = newOrder.status === 'Collected';
+    const latest = store.all().find((o) => o.orderId === newOrder.orderId) ?? newOrder;
+    const changed = latest.status !== newOrder.status;
+    newOrder = latest;
+    if (latest.status === 'Collected') {
+      // No longer active: it moves to the list.
+      newOrder = null;
+      box.hidden = true;
+      box.replaceChildren();
+      return;
+    }
+    box.hidden = false;
+    box.className = `pickup ${changed ? 'changed' : ''}`.trim();
     box.replaceChildren(
       el('p', { className: 'label' }, 'Your pickup code'),
-      el('div', { className: 'code' }, newOrder.pickupCode),
-      statusSentence(newOrder.status),
-      tracker(newOrder.status));
+      el('div', { className: 'code' }, latest.pickupCode),
+      statusSentence(latest.status),
+      tracker(latest.status));
   }
 
   function orderCard(o) {
@@ -192,13 +208,18 @@ startPage(({ config, auth, api, user }) => {
   }
 
   function renderOrders() {
-    const all = store.all().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const open = all.filter((o) => o.status !== 'Collected');
-    const done = all.filter((o) => o.status === 'Collected').slice(0, MAX_COLLECTED_SHOWN);
-
-    if (!all.length) $('#orders').replaceChildren(emptyState('You have no orders yet.'));
-    else $('#orders').replaceChildren(...[...open, ...done].map(orderCard));
+    // First, because it decides which order the list leaves out.
     renderNewOrder();
+    const all = store.all().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const listed = all.filter((o) => o.orderId !== newOrder?.orderId);
+    const open = listed.filter((o) => o.status !== 'Collected');
+    const done = listed.filter((o) => o.status === 'Collected').slice(0, MAX_COLLECTED_SHOWN);
+
+    if (open.length || done.length) $('#orders').replaceChildren(...[...open, ...done].map(orderCard));
+    else {
+      $('#orders').replaceChildren(emptyState(newOrder
+        ? 'Your new order is on the pickup ticket.' : 'You have no orders yet.'));
+    }
     renderBanner(all);
   }
 

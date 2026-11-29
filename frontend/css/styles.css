@@ -203,7 +203,7 @@ label { display: grid; gap: .25rem; font-size: .875rem; font-weight: 600; }
 }
 
 /* ---------- motion: only a status change and a button press ---------- */
-.order.changed, .ticket.changed { animation: highlight 1.2s ease-out; }
+.pickup.changed, .order.changed, .ticket.changed { animation: highlight 1.2s ease-out; }
 @keyframes highlight { from { background: var(--tint-saffron); } to { background: var(--ticket); } }
 
 @media (prefers-reduced-motion: reduce) {

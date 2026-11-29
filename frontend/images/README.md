@@ -16,6 +16,6 @@ A photo here replaces the drawing in a menu item's tile. Items are matched by na
 
 Use square images (the tile is 56 pixels), only ones you have the right to use.
 
-**Not wired up yet:** `scripts/publish-frontend.sh` does not upload this folder, and the
-local dev server does not serve `.jpg` files. Both need a small change before a photo
-appears. Until then the drawings are shown.
+The publish script uploads every `.jpg` here, together with `index.json`, the list of
+them, which it writes itself. The local dev server does the same. The page asks only
+for photos on that list. Without a photo the drawing is shown.
