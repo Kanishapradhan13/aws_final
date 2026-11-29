@@ -96,3 +96,14 @@
 | phase-d1/20261128-214620Z-security-check.txt | 83 pass, 16 findings, 0 fail across network, S3, IAM, encryption, audit and secrets | Phase D: security check |
 | phase-d1/20261128-214620Z-docs-only-push-did-not-start-pipeline.txt | A push that only changed docs/ started no pipeline run | D1: pipeline ignores docs only changes |
 | phase-d1/20261128-214620Z-final-state.txt | Running resources, restored settings, alarms and drift at the end of D1 | D1: restored state and cost control |
+| phase-d2a/20261129-001135Z-fixes-deployed.txt | Read only root, writable /tmp, new timeouts, security headers and HTTPS only bucket policies live | D2a: fixes deployed |
+| phase-d2a/20261129-001135Z-smoke-browser-websocket-after-fixes.txt | Smoke 10, browser 11 including content security policy, WebSocket 19 all pass | D2a: app works after fixes |
+| phase-d2a/20261129-001135Z-security-check-after-fixes.txt | 91 pass, 13 findings, 0 fail | D2a: findings 3, 6 and 10 fixed |
+| phase-d2a/20261129-001135Z-load-502-throttle-changed-and-restored.txt | Throttle raised for the short run and restored to 50/100 | Load test: setting restored |
+| phase-d2a/20261129-001135Z-load-502-300-users.txt | 300 users, 3 minutes, 53,852 requests, 0 errors | D2a: load run |
+| phase-d2a/20261129-001135Z-load-502-raw.json | Raw results of the short load run | D2a: load run data |
+| phase-d2a/20261129-001135Z-load-502-users-deleted.txt | Load test users removed | Clean up |
+| phase-d2a/20261129-001135Z-load-502-before-and-after.txt | Load balancer 502s: 39 to 50 before in comparable stretches, 0 after | D2a: 502s fixed |
+| phase-d2a/20261129-001135Z-clean-data-before.txt | What was to be deleted, all test accounts | D2a: test data cleanup |
+| phase-d2a/20261129-001135Z-clean-data-deleted.txt | Orders, connections and summaries cleared, menu unchanged, staff board empty | D2a: clean data |
+| phase-d2a/20261129-001135Z-staff-board-empty.png | Empty staff board with the menu intact | D2a: clean data |

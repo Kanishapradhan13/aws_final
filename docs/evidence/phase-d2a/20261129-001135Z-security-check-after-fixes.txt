@@ -1,0 +1,168 @@
+Security check, 2026-11-29T00:14:22.760Z
+Site https://d195usxgoze6we.cloudfront.net
+
+== Network: the only way in is CloudFront and API Gateway
+PASS    the load balancer is internal
+PASS    its 2 network interfaces have no public address
+PASS    its DNS name resolves only to private addresses: 10.0.1.155, 10.0.0.129
+PASS    request to the load balancer from the internet: 000 (no connection)
+PASS    2 running task(s) to test
+PASS    cafe-order-service task public address 52.55.12.58 refuses ports 3000:000 80:000 443:000 22:000
+PASS    cafe-menu-service task public address 44.204.185.243 refuses ports 3000:000 80:000 443:000 22:000
+PASS    control: the intended path answers (401 without a token)
+
+== Security groups
+        cafe-vpclink-sg: in [none]  out [80<>cafe-alb-sg]
+        cafe-alb-sg: in [80<>cafe-vpclink-sg]  out [3000<>cafe-task-sg]
+        cafe-task-sg: in [3000<>cafe-alb-sg]  out [443<>0.0.0.0/0]
+PASS    VPC Link group accepts nothing
+PASS    VPC Link group can only reach the load balancer on 80
+PASS    load balancer accepts only the VPC Link on 80
+PASS    load balancer can only reach the tasks on 3000
+PASS    tasks accept only the load balancer on 3000
+PASS    tasks can only send HTTPS (needed to reach AWS without a NAT Gateway)
+PASS    nothing uses the VPC default security group (6 network interfaces checked)
+FINDING the VPC default security group keeps its AWS default rules; it is unused
+FINDING no VPC flow logs
+
+== API Gateway and CloudFront
+PASS    every HTTP route needs a JWT: ANY /api/{proxy+} (JWT)
+PASS    a forged staff token is refused (401)
+PASS    the API's own address also needs a token (401)
+FINDING the HTTP API address is reachable without CloudFront (authorisation and throttling still apply)
+PASS    WebSocket $connect uses the Lambda authorizer
+PASS    WebSocket logging is off, so tokens in the query string are not logged
+FINDING the WebSocket token travels in the query string (browsers cannot set headers on a WebSocket)
+PASS    CloudFront redirects HTTP to HTTPS for the site and allows only HTTPS for the API
+PASS    plain HTTP is redirected (301)
+FINDING default CloudFront certificate, so the minimum TLS version is TLSv1
+PASS    the site sends HSTS, content security policy, content type and frame headers
+PASS    API responses carry the headers too
+FINDING no AWS WAF web ACL
+
+== S3 buckets
+PASS    cafe-artifacts-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    cafe-code-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    cafe-site-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    cafe-trail-logs-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    site bucket policy allows only s3:GetObject by this CloudFront distribution
+PASS    reading the site bucket directly: 403
+PASS    the same file through CloudFront: 200
+
+== IAM roles named cafe-
+PASS    cafe-codebuild-role
+        Resource "*": ecr:GetAuthorizationToken
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/codebuild/cafe-build:*
+        ends in a wildcard: arn:aws:s3:::cafe-artifacts-<account>-us-east-1/*
+PASS    cafe-codepipeline-role
+        Resource "*": ecs:ListTasks (with condition), ecs:DescribeTaskDefinition
+        ends in a wildcard: arn:aws:s3:::cafe-artifacts-<account>-us-east-1/*
+        ends in a wildcard: arn:aws:ecs:us-east-1:<account>:task/cafe-cluster/*
+        ends in a wildcard: arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:*
+        ends in a wildcard: arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:*
+PASS    cafe-ecs-execution-role
+        Resource "*": ecr:GetAuthorizationToken
+        ends in a wildcard: arn:aws:ssm:us-east-1:<account>:parameter/cafe/*
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/ecs/cafe-menu:*
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/ecs/cafe-order:*
+PASS    cafe-frontend-deploy-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/codebuild/cafe-frontend:*
+        ends in a wildcard: arn:aws:s3:::cafe-artifacts-<account>-us-east-1/*
+        ends in a wildcard: arn:aws:s3:::cafe-site-<account>-us-east-1/*
+PASS    cafe-menu-task-role
+PASS    cafe-notifier-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-notifier:*
+        ends in a wildcard: arn:aws:execute-api:us-east-1:<account>:gauhzo5hr9/prod/POST/@connections/*
+PASS    cafe-order-task-role
+PASS    cafe-pipes-role
+        Resource "*": dynamodb:ListStreams
+PASS    cafe-scheduler-role
+PASS    cafe-signup-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-signup:*
+PASS    cafe-summary-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-summary:*
+PASS    cafe-ws-authorizer-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-ws-authorizer:*
+PASS    cafe-ws-connect-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-ws-connect:*
+PASS    cafe-ws-disconnect-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-ws-disconnect:*
+        14 roles. IAM Access Analyzer policy validation: {"ERROR":0,"SECURITY_WARNING":0,"WARNING":0,"SUGGESTION":0}
+PASS    Access Analyzer reports no errors or security warnings
+PASS    cafe-signup: every invoke permission is limited to a source ARN
+PASS    cafe-ws-connect: every invoke permission is limited to a source ARN
+PASS    cafe-ws-disconnect: every invoke permission is limited to a source ARN
+PASS    cafe-ws-authorizer: every invoke permission is limited to a source ARN
+
+== Encryption
+PASS    cafe-menu: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+PASS    cafe-orders: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+PASS    cafe-connections: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+PASS    cafe-summaries: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+FINDING no point in time recovery on the tables
+PASS    cafe-notify.fifo: SQS managed encryption
+PASS    cafe-notify-dlq.fifo: SQS managed encryption
+PASS    cafe-menu-service: encrypted (AES256), scan on push
+        image tags are mutable
+PASS    cafe-order-service: encrypted (AES256), scan on push
+        image tags are mutable
+FINDING ECR image tags are mutable
+FINDING the SNS topic cafe-admin is not encrypted at rest with KMS
+
+== Audit trail
+PASS    cafe-trail is logging with no delivery error
+PASS    latest log file delivered 0 minute(s) ago
+PASS    log file validation is on
+        Validating log files for trail arn:aws:cloudtrail:us-east-1:<account>:trail/cafe-trail between 2026-11-28T00:18:36Z and 2026-11-29T00:18:36Z
+        Results requested for 2026-11-28T00:18:36Z to 2026-11-29T00:18:36Z
+        5/5 digest files valid
+        171/171 log files valid
+PASS    log file integrity validation found nothing invalid
+FINDING the trail covers us-east-1 only
+FINDING trail logs use S3 managed encryption, not a customer KMS key
+
+== Secrets
+        12:19AM INF 62 commits scanned. | 12:19AM INF scanned ~1410476 bytes (1.41 MB) in 1.17s | 12:19AM INF no leaks found
+PASS    gitleaks over the whole git history: 0 leak(s)
+FINDING the AWS account id appears in the public git history (an identifier, not a secret)
+PASS    the Cognito user pool id does not appear in git history
+PASS    the Cognito client id does not appear in git history
+PASS    the admin alert email address is not in git history
+PASS    cafe-signup environment: ALLOWED_EMAIL_DOMAINS
+PASS    cafe-ws-connect environment: CONNECTIONS_TABLE
+PASS    cafe-ws-disconnect environment: CONNECTIONS_TABLE
+PASS    cafe-ws-authorizer environment: STAFF_GROUP, CLIENT_ID, USER_POOL_ID
+PASS    cafe-summary environment: ORDERS_TABLE, SUMMARIES_TABLE, TOPIC_ARN
+PASS    cafe-notifier environment: WS_ENDPOINT, CONNECTIONS_TABLE
+PASS    cafe-menu environment: STAFF_GROUP, AWS_REGION, MENU_TABLE (no AUTH_MODE, so real token mode)
+PASS    cafe-menu: read only root filesystem, writable /tmp
+PASS    cafe-order environment: STAFF_GROUP, AWS_REGION, MENU_TABLE, ORDERS_TABLE, SUMMARIES_TABLE (no AUTH_MODE, so real token mode)
+PASS    cafe-order: read only root filesystem, writable /tmp
+PASS    cafe-build environment: MENU_REPO_URI, ORDER_REPO_URI
+PASS    cafe-frontend-deploy environment: SITE_BUCKET, DISTRIBUTION_ID, WS_URL, USER_POOL_ID, CLIENT_ID
+
+== Sign in
+PASS    the email attribute cannot be changed
+PASS    the college domain check runs before sign-up
+PASS    sign-in errors do not reveal whether an account exists
+        password policy: {"MinimumLength":8,"RequireUppercase":true,"RequireLowercase":true,"RequireNumbers":true,"RequireSymbols":false,"TemporaryPasswordValidityDays":7}
+FINDING no multi factor authentication, including for staff accounts
+
+== Container images
+PASS    cafe-menu-service newest image: {}
+PASS    cafe-order-service newest image: {}
+
+Result: 91 passed, 13 findings, 0 failed
+exit code: 0

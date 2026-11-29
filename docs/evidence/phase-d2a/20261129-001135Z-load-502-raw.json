@@ -1,0 +1,240 @@
+{
+ "summary": {
+  "started": "2026-11-29T00:22:14.389Z",
+  "settings": {
+   "USERS": 300,
+   "ACCOUNTS": 25,
+   "DURATION": 180,
+   "RAMP": 30,
+   "THINK_MIN": 0,
+   "THINK_MAX": 0.3,
+   "ORDER_CHANCE": 0
+  },
+  "signIns": {
+   "succeeded": 25,
+   "failedUsers": 0,
+   "p50": 595,
+   "p95": 1238,
+   "retried": 0
+  },
+  "all": {
+   "requests": 53852,
+   "ok": 53852,
+   "throttled429": 0,
+   "conflict409": 0,
+   "server5xx": 0,
+   "network": 0,
+   "other4xx": 0,
+   "p50": 658,
+   "p95": 1473,
+   "p99": 2193,
+   "max": 10754
+  },
+  "afterRamp": {
+   "requests": 48475,
+   "ok": 48475,
+   "throttled429": 0,
+   "conflict409": 0,
+   "server5xx": 0,
+   "network": 0,
+   "other4xx": 0,
+   "p50": 686,
+   "p95": 1489,
+   "p99": 2098,
+   "max": 9038
+  },
+  "routes": {
+   "GET /menu": {
+    "requests": 27007,
+    "ok": 27007,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 0,
+    "network": 0,
+    "other4xx": 0,
+    "p50": 910,
+    "p95": 1633,
+    "p99": 2902,
+    "max": 10754
+   },
+   "GET /orders/mine": {
+    "requests": 26845,
+    "ok": 26845,
+    "throttled429": 0,
+    "conflict409": 0,
+    "server5xx": 0,
+    "network": 0,
+    "other4xx": 0,
+    "p50": 362,
+    "p95": 1133,
+    "p99": 1700,
+    "max": 6060
+   }
+  },
+  "every30s": [
+   {
+    "from": 0,
+    "perSecond": 179,
+    "p95": 1094,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 30,
+    "perSecond": 264,
+    "p95": 1737,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 60,
+    "perSecond": 291,
+    "p95": 1713,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 90,
+    "perSecond": 329,
+    "p95": 1418,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 120,
+    "perSecond": 369,
+    "p95": 1328,
+    "throttled429": 0,
+    "errors": 0
+   },
+   {
+    "from": 150,
+    "perSecond": 362,
+    "p95": 1339,
+    "throttled429": 0,
+    "errors": 0
+   }
+  ],
+  "orders": {
+   "placed": 0,
+   "collected": 0
+  },
+  "peakTasks": {
+   "menu": 1,
+   "order": 1
+  },
+  "errorRatePercent": 0
+ },
+ "timeline": [
+  {
+   "at": "2026-11-29T00:22:20.516Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:22:37.662Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:23:06.787Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:23:24.014Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:23:42.960Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:24:00.300Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:24:21.803Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:24:39.285Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:24:57.201Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  },
+  {
+   "at": "2026-11-29T00:25:15.967Z",
+   "menu": {
+    "desired": 1,
+    "running": 1
+   },
+   "order": {
+    "desired": 1,
+    "running": 1
+   }
+  }
+ ]
+}

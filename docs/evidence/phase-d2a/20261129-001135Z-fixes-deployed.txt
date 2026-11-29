@@ -1,0 +1,68 @@
+Fixes deployed, 2026-11-29T00:11:37Z, commit e9f1a5636d5bb0813c2049061e70b32a2cef5fb9
+06:01:14  == Layer 1: network, data, auth
+06:01:20  == Deploying cafe-network
+06:01:27  cafe-network is CREATE_COMPLETE
+06:01:32  == Deploying cafe-data
+06:02:16  cafe-data is UPDATE_COMPLETE
+06:02:16  == Building the Lambda code
+06:02:32  == Deploying cafe-auth
+06:03:24  cafe-auth is UPDATE_COMPLETE
+06:03:24  Done in 130 seconds
+06:03:27  == Layer 2: images, load balancer, services, edge, frontend
+06:03:33  == Building and pushing ARM64 images, tag e9f1a5636d5bb0813c2049061e70b32a2cef5fb9
+06:03:56  == Deploying cafe-alb
+06:04:40  cafe-alb is UPDATE_COMPLETE
+06:04:49  == Deploying cafe-compute
+06:07:14  cafe-compute is UPDATE_COMPLETE
+06:07:22  == Deploying cafe-edge
+06:09:12  cafe-edge is UPDATE_COMPLETE
+06:09:12  == Publishing the frontend
+06:09:30  Done in 363 seconds
+06:09:33  == Layer 5: pipeline and monitoring
+06:09:40  == Deploying cafe-pipeline
+06:10:29  cafe-pipeline is UPDATE_COMPLETE
+06:10:34  == Deploying cafe-monitoring
+06:11:20  cafe-monitoring is UPDATE_COMPLETE
+06:11:24  Done in 111 seconds
+
+== cafe-menu-service cafe-menu:7
+{"ReadOnlyRoot":true,"Mounts":[{"sourceVolume":"tmp","containerPath":"/tmp"}],"Volumes":["tmp"],"Image":"<account>.dkr.ecr.us-east-1.amazonaws.com/cafe-menu-service:e9f1a5636d5bb0813c2049061e70b32a2cef5fb9"}
+1	1	COMPLETED
+start up log of the running task:
+{"time":"2026-11-29T00:05:44.757Z","level":"info","service":"cafe-menu-service","message":"listening","port":3000,"authMode":"jwt","keepAliveTimeoutMs":65000,"headersTimeoutMs":66000,"tmpWritable":true,"homeWritable":false}
+
+== cafe-order-service cafe-order:7
+{"ReadOnlyRoot":true,"Mounts":[{"sourceVolume":"tmp","containerPath":"/tmp"}],"Volumes":["tmp"],"Image":"<account>.dkr.ecr.us-east-1.amazonaws.com/cafe-order-service:e9f1a5636d5bb0813c2049061e70b32a2cef5fb9"}
+1	1	COMPLETED
+start up log of the running task:
+{"time":"2026-11-29T00:05:37.590Z","level":"info","service":"cafe-order-service","message":"listening","port":3000,"authMode":"jwt","keepAliveTimeoutMs":65000,"headersTimeoutMs":66000,"tmpWritable":true,"homeWritable":false}
+
+ALB idle timeout: 60 s
+
+$ curl -sI https://d195usxgoze6we.cloudfront.net/
+HTTP/2 200 
+x-frame-options: DENY
+referrer-policy: no-referrer
+content-security-policy: default-src 'self'; connect-src 'self' https://cognito-idp.us-east-1.amazonaws.com wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+x-content-type-options: nosniff
+strict-transport-security: max-age=31536000; includeSubDomains
+
+$ curl -sI https://d195usxgoze6we.cloudfront.net/api/menu
+HTTP/2 401 
+x-frame-options: DENY
+referrer-policy: no-referrer
+content-security-policy: default-src 'self'; connect-src 'self' https://cognito-idp.us-east-1.amazonaws.com wss://gauhzo5hr9.execute-api.us-east-1.amazonaws.com/prod; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+x-content-type-options: nosniff
+strict-transport-security: max-age=31536000; includeSubDomains
+
+cafe-artifacts-<account>-us-east-1 deny statement:
+{"Sid":"DenyPlainHttp","Effect":"Deny","Principal":"*","Condition":{"Bool":{"aws:SecureTransport":"false"}},"Actions":9}
+
+cafe-code-<account>-us-east-1 deny statement:
+{"Sid":"DenyPlainHttp","Effect":"Deny","Principal":"*","Condition":{"Bool":{"aws:SecureTransport":"false"}},"Actions":9}
+
+cafe-site-<account>-us-east-1 deny statement:
+{"Sid":"DenyPlainHttp","Effect":"Deny","Principal":"*","Condition":{"Bool":{"aws:SecureTransport":"false"}},"Actions":9}
+
+cafe-trail-logs-<account>-us-east-1 deny statement:
+{"Sid":"DenyPlainHttp","Effect":"Deny","Principal":"*","Condition":{"Bool":{"aws:SecureTransport":"false"}},"Actions":9}

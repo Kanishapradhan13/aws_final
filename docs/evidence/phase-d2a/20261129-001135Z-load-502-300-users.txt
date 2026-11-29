@@ -1,0 +1,39 @@
+Load test of https://d195usxgoze6we.cloudfront.net at 2026-11-29T00:22:14.390Z
+300 students (25 accounts) and 3 staff, 180 s, ramp 30 s, think 0 to 0.3 s, order chance 0
+00:22:20  menu desired 1 running 1   order desired 1 running 1   requests so far 20
+00:22:37  menu desired 1 running 1   order desired 1 running 1   requests so far 3247
+00:23:06  menu desired 1 running 1   order desired 1 running 1   requests so far 10760
+00:23:24  menu desired 1 running 1   order desired 1 running 1   requests so far 16221
+00:23:42  menu desired 1 running 1   order desired 1 running 1   requests so far 21319
+00:24:00  menu desired 1 running 1   order desired 1 running 1   requests so far 27254
+00:24:21  menu desired 1 running 1   order desired 1 running 1   requests so far 34374
+00:24:39  menu desired 1 running 1   order desired 1 running 1   requests so far 41113
+00:24:57  menu desired 1 running 1   order desired 1 running 1   requests so far 47760
+00:25:15  menu desired 1 running 1   order desired 1 running 1   requests so far 53852
+
+== Results (milliseconds, measured on this machine)
+┌──────────────────┬──────────┬───────┬──────────────┬─────────────┬───────────┬─────────┬──────────┬─────┬──────┬──────┬───────┐
+│ (index)          │ requests │ ok    │ throttled429 │ conflict409 │ server5xx │ network │ other4xx │ p50 │ p95  │ p99  │ max   │
+├──────────────────┼──────────┼───────┼──────────────┼─────────────┼───────────┼─────────┼──────────┼─────┼──────┼──────┼───────┤
+│ all requests     │ 53852    │ 53852 │ 0            │ 0           │ 0         │ 0       │ 0        │ 658 │ 1473 │ 2193 │ 10754 │
+│ after ramp-up    │ 48475    │ 48475 │ 0            │ 0           │ 0         │ 0       │ 0        │ 686 │ 1489 │ 2098 │ 9038  │
+│ GET /menu        │ 27007    │ 27007 │ 0            │ 0           │ 0         │ 0       │ 0        │ 910 │ 1633 │ 2902 │ 10754 │
+│ GET /orders/mine │ 26845    │ 26845 │ 0            │ 0           │ 0         │ 0       │ 0        │ 362 │ 1133 │ 1700 │ 6060  │
+└──────────────────┴──────────┴───────┴──────────────┴─────────────┴───────────┴─────────┴──────────┴─────┴──────┴──────┴───────┘
+== Every 30 seconds
+┌─────────┬──────┬───────────┬──────┬──────────────┬────────┐
+│ (index) │ from │ perSecond │ p95  │ throttled429 │ errors │
+├─────────┼──────┼───────────┼──────┼──────────────┼────────┤
+│ 0       │ 0    │ 179       │ 1094 │ 0            │ 0      │
+│ 1       │ 30   │ 264       │ 1737 │ 0            │ 0      │
+│ 2       │ 60   │ 291       │ 1713 │ 0            │ 0      │
+│ 3       │ 90   │ 329       │ 1418 │ 0            │ 0      │
+│ 4       │ 120  │ 369       │ 1328 │ 0            │ 0      │
+│ 5       │ 150  │ 362       │ 1339 │ 0            │ 0      │
+└─────────┴──────┴───────────┴──────┴──────────────┴────────┘
+sign-ins: {"succeeded":25,"failedUsers":0,"p50":595,"p95":1238,"retried":0}
+orders: placed 0, taken to Collected 0
+error rate (5xx, network and unexpected 4xx): 0%
+429 throttled: 0 of 53852
+409 refused by the 3 open order rule or a repeated step: 0
+most tasks running: menu 1, order 1

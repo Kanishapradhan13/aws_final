@@ -1,0 +1,11 @@
+cafe-menu: 9 items (kept)
+cafe-orders: 4109 items would be deleted
+cafe-connections: 0 items would be deleted
+cafe-summaries: 2 items would be deleted
+Nothing was changed. Run again with --yes to delete.
+
+Who the orders belong to, by account type:
+  cafe test users (example.com): 20
+  load test users (example.com): 4089
+  summary row COUNTER#2026-11-29
+  summary row DATE#2026-11-29

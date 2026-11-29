@@ -1,0 +1,9 @@
+502 responses before and after the keep alive fix, 2026-11-29T00:27:09Z
+window                                         requests      502      504  all 5xx  menu CPU % per minute
+before: first 3 min of the 500 user run           57441       39        0       39  [49,98,98]
+before: first 4 min of the same run               80110       50        0       50  [49,98,98,98]
+before: whole 15 min run                         296054      102        1      103  [49,98,98,98,98,95,91,61,69,57,37,34,29,32,11]
+after: this 3 min run, 300 users                  53866        0        0        0  [41,94,98,37]
+
+load balancer target connection errors in this run: 0
+The runs differ in user count (500 before, 300 after); compare requests and CPU, which show similar pressure on menu-service.
