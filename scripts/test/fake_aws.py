@@ -165,7 +165,7 @@ elif (service, operation) == ('cloudformation', 'describe-stack-resources'):
     if 'CloudTrail::Trail' in query:
         print('cafe-trail' if name == 'cafe-monitoring' else '')
     elif 'S3::Bucket' in query:
-        print({'cafe-monitoring': 'cafe-trail-logs-x', 'cafe-data': 'cafe-code-x', 'cafe-edge': 'cafe-site-x', 'cafe-pipeline': 'cafe-artifacts-x'}.get(name, ''))
+        print({'cafe-monitoring': 'cafe-trail-logs-x', 'cafe-data': 'cafe-code-x', 'cafe-edge': 'cafe-site-x\tcafe-menu-images-x', 'cafe-pipeline': 'cafe-artifacts-x'}.get(name, ''))
     elif name == 'cafe-compute':
         print('cafe-menu-service\tcafe-order-service')
 elif (service, operation) == ('ecr', 'describe-images'):

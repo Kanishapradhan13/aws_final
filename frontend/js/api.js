@@ -49,6 +49,8 @@ export function createApi({ apiBase, auth, onSignedOut }) {
     addItem: (item) => request('POST', '/menu', item),
     updateItem: (itemId, item) => request('PUT', `/menu/${id(itemId)}`, item),
     deleteItem: (itemId) => request('DELETE', `/menu/${id(itemId)}`),
+    photoUpload: (itemId, { contentType, size }) =>
+      request('POST', `/menu/${id(itemId)}/image-upload`, { contentType, size }),
     placeOrder: (items) => request('POST', '/orders', { items }),
     myOrders: async () => (await request('GET', '/orders/mine')).orders,
     todaysOrders: async () => (await request('GET', '/orders')).orders,

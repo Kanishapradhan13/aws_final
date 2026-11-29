@@ -65,6 +65,8 @@ look('CloudFront distributions', () => (q('DistributionList.Items[].Comment', 'c
 look('CloudFront origin access controls', () => (q('OriginAccessControlList.Items[].Name', 'cloudfront', 'list-origin-access-controls') || []).filter(ours));
 look('CloudFront response header policies', () => (q('ResponseHeadersPolicyList.Items[].ResponseHeadersPolicy.ResponseHeadersPolicyConfig.Name', 'cloudfront', 'list-response-headers-policies', '--type', 'custom') || []).filter(ours));
 
+look('CloudFront functions', () => (q('FunctionList.Items[].Name', 'cloudfront', 'list-functions') || []).filter(ours));
+
 const account = aws('sts', 'get-caller-identity').Account;
 const budgets = (aws('budgets', 'describe-budgets', '--account-id', account)?.Budgets ?? []).map((b) => b.BudgetName).filter(ours);
 console.log(`kept  budgets (expected): ${budgets.join(', ')}`);

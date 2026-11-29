@@ -2,8 +2,9 @@
 'use strict';
 
 /**
- * Browser checks for the parts that cannot run locally: Cognito sign-in and the
- * WebSocket client. Cognito, the API and the socket are all faked in the browser,
+ * Browser checks for the parts that cannot run locally: Cognito sign-in, the
+ * WebSocket client and photo upload. Cognito, the API, the socket and the photo
+ * bucket are all faked in the browser,
  * so this proves the page's behaviour, not the AWS services.
  *
  *   node scripts/check-ui-mocked.js
@@ -92,6 +93,133 @@ async function signIn(page, password = 'Password123!') {
   await page.getByLabel('College email').fill('s@rub.edu.bt');
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+const BUCKET_URL = 'https://cafe-menu-images-test.s3.us-east-1.amazonaws.com/';
+
+/** A fake menu and photo bucket on top of fakeBackend (later routes win). */
+async function fakeMenu(page, shop) {
+  await page.route('**/api/menu**', (route) => {
+    const request = route.request();
+    const [, , , id, action] = new URL(request.url()).pathname.split('/');
+    const body = request.postData() ? JSON.parse(request.postData()) : null;
+    shop.calls.push({ method: request.method(), id, action, body });
+    if (request.method() === 'GET') return route.fulfill({ json: { items: shop.items } });
+    if (request.method() === 'POST' && !id) {
+      const item = { itemId: `item-${shop.items.length + 1}`, available: true, ...body };
+      shop.items.push(item);
+      return route.fulfill({ status: 201, json: { item } });
+    }
+    if (action === 'image-upload') {
+      return route.fulfill({ json: {
+        upload: { url: BUCKET_URL, fields: { key: `menu/${id}.jpg`, 'Content-Type': body.contentType, Policy: 'signed' } },
+        imageUrl: `/images/menu/${id}.jpg`,
+      } });
+    }
+    const item = shop.items.find((i) => i.itemId === id);
+    Object.assign(item, body);
+    return route.fulfill({ json: { item } });
+  });
+  await page.route(`${BUCKET_URL}**`, (route) => {
+    shop.uploads.push({ method: route.request().method(), headers: route.request().headers() });
+    return route.fulfill({ status: shop.refuse ? 403 : 204, headers: { 'access-control-allow-origin': '*' }, body: '' });
+  });
+  await page.route('**/images/menu/**', (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').pop().replace('.jpg', '');
+    if (!shop.photos.has(id)) return route.fulfill({ status: 403, body: 'AccessDenied' });
+    return route.fulfill({ contentType: 'image/jpeg', body: shop.photos.get(id) });
+  });
+}
+
+/** An image made by the browser itself, as a file to pick. */
+async function picture(page, type, width, height) {
+  const data = await page.evaluate(([t, w, h]) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const draw = canvas.getContext('2d');
+    draw.fillStyle = '#1F6F78';
+    draw.fillRect(0, 0, w, h);
+    draw.fillStyle = '#E8A93A';
+    draw.arc(w / 2, h / 2, h / 3, 0, 7);
+    draw.fill();
+    return canvas.toDataURL(t).split(',')[1];
+  }, [type, width, height]);
+  return { name: `photo.${type.split('/')[1]}`, mimeType: type, buffer: Buffer.from(data, 'base64') };
+}
+
+async function checkPhotoUpload(server, open) {
+  console.log('== Photo upload');
+  const shop = { items: [], calls: [], uploads: [], photos: new Map(), refuse: false };
+  const { page, state } = await open({ groups: ['staff'] });
+  state.orders = false;
+  await fakeMenu(page, shop);
+  await page.goto(`${server.url}/staff.html`);
+  await signIn(page);
+  await page.getByText('Nothing is on the menu yet.').waitFor();
+  const file = page.getByLabel('Photo (optional)');
+  const add = page.getByRole('button', { name: 'Add item' });
+  const alert = page.getByRole('alert');
+  const fill = async (name) => {
+    await page.getByLabel('Name').fill(name);
+    await page.getByLabel('Price (Nu)', { exact: true }).fill('45');
+  };
+  const writes = () => shop.calls.filter((c) => c.method !== 'GET').length;
+
+  await file.setInputFiles({ name: 'a.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') });
+  await alert.getByText(/Wrong file type/).waitFor();
+  check('a wrong file type is refused with a clear message', await file.inputValue() === '' && writes() === 0);
+  await file.setInputFiles({ name: 'big.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(11 * 1024 * 1024) });
+  await alert.getByText(/too large/).waitFor();
+  check('a file over 10 MB is refused before resizing', writes() === 0);
+  await file.setInputFiles({ name: 'bad.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') });
+  await alert.getByText(/could not be read/).waitFor();
+  check('a damaged photo is refused', writes() === 0);
+
+  await file.setInputFiles(await picture(page, 'image/png', 1600, 1200));
+  const caption = page.locator('#photo-preview figcaption');
+  await caption.waitFor();
+  const text = await caption.innerText();
+  check('the preview shows the photo resized to 640 wide', text.startsWith('640 × 480'), text);
+  check('the preview is a JPEG', (await page.locator('#photo-preview img').getAttribute('src')).startsWith('data:image/jpeg'));
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/local-upload-preview.png`, fullPage: true });
+  await fill('Photo Dish');
+  await add.click();
+  await page.getByRole('status').getByText('Item added with its photo').waitFor();
+  const steps = shop.calls.filter((c) => c.method !== 'GET').map((c) => c.action || c.method).join();
+  check('the item is added, a form is requested, then the item is saved', steps === 'POST,image-upload,PUT', steps);
+  const asked = shop.calls.find((c) => c.action === 'image-upload').body;
+  check('the JPEG type and size are sent to the service', asked.contentType === 'image/jpeg' && asked.size > 0 && asked.size < 2097152, JSON.stringify(asked));
+  check('the photo is POSTed to the bucket without the sign-in token', shop.uploads.length === 1
+    && shop.uploads[0].method === 'POST' && !shop.uploads[0].headers.authorization
+    && shop.uploads[0].headers['content-type'].startsWith('multipart/form-data'));
+  check('the saved item points at its own photo', shop.items[0].imageUrl === '/images/menu/item-1.jpg');
+  check('the form and preview are cleared', await file.inputValue() === '' && await page.locator('#photo-preview').isHidden()
+    && await page.locator('#photo-status').isHidden());
+
+  shop.refuse = true;
+  await file.setInputFiles(await picture(page, 'image/webp', 300, 200));
+  await caption.getByText(/^300 × 200/).waitFor();
+  check('a small WebP keeps its size', true);
+  await fill('Refused Dish');
+  await add.click();
+  await alert.getByText(/added without its photo/).waitFor();
+  check('a failed upload says so, and the item has no photo address', shop.items[1].imageUrl === undefined);
+
+  console.log('== Photos on the student menu');
+  shop.items.push({ itemId: 'puta', name: 'Puta', priceNu: 50, available: true, imageUrl: '/images/menu/puta.jpg' });
+  const jpeg = await picture(page, 'image/jpeg', 640, 480);
+  shop.photos.set('item-1', jpeg.buffer);
+  const student = await open();
+  await fakeMenu(student.page, shop);
+  await student.page.goto(server.url);
+  await signIn(student.page);
+  const thumb = (id) => student.page.locator(`#menu [data-item="${id}"] .thumb`);
+  await thumb('item-1').locator('img').waitFor();
+  check('an uploaded photo is shown', await thumb('item-1').locator('img').getAttribute('src') === '/images/menu/item-1.jpg');
+  await thumb('puta').locator('img').waitFor();
+  check('a missing upload falls back to the bundled photo', await thumb('puta').locator('img').getAttribute('src') === 'images/puta.jpg');
+  check('with neither, the drawing stays', await thumb('item-2').locator('svg').count() === 1);
+  await thumb('item-1').locator('img').evaluate((img) => img.dispatchEvent(new Event('error')));
+  check('an image that errors is replaced by the drawing', await thumb('item-1').locator('svg').count() === 1);
 }
 
 async function run() {
@@ -193,6 +321,8 @@ async function run() {
     chef.state.sockets[0].ws.send(JSON.stringify({ type: 'order.created', order: order('Placed') }));
     await chef.page.locator('.column[data-status="Placed"] article', { hasText: 'A-007' }).waitFor({ timeout: 1000 });
     check('a pushed order.created appears on the board without polling', polls(chef.state, '/api/orders', since) === 0);
+
+    await checkPhotoUpload(server, open);
 
     check('no uncaught page errors', errors.length === 0, errors.join('; '));
   } finally {

@@ -20,6 +20,8 @@ function loadConfig(env = process.env) {
       summaries: env.SUMMARIES_TABLE || 'cafe-summaries',
     },
     staffGroup: env.STAFF_GROUP || 'staff',
+    // Empty outside AWS, which switches photo upload off.
+    imagesBucket: env.IMAGES_BUCKET || undefined,
     authMode,
   };
 }

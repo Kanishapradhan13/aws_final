@@ -1,7 +1,9 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { DeleteCommand, PutCommand, ScanCommand, UpdateCommand } = require('@aws-sdk/lib-dynamodb');
+const {
+  DeleteCommand, GetCommand, PutCommand, ScanCommand, UpdateCommand,
+} = require('@aws-sdk/lib-dynamodb');
 const { HttpError } = require('./errors');
 
 /** Reads and writes of the cafe-menu table. */
@@ -32,6 +34,13 @@ function createMenuStore({ db, tables }) {
         startKey = page.LastEvaluatedKey;
       } while (startKey);
       return items.sort((a, b) => a.name.localeCompare(b.name));
+    },
+
+    /** One item, or 404. */
+    async get(itemId) {
+      const { Item } = await db.send(new GetCommand({ TableName: tables.menu, Key: { itemId } }));
+      if (!Item) throw new HttpError(404, 'Menu item not found');
+      return Item;
     },
 
     async create(fields) {

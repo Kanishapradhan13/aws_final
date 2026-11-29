@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  cafe-edge stack. Private site bucket, HTTP API with a Cognito JWT authorizer
-  and the CloudFront distribution in front of both.
+  cafe-edge stack. Private site and menu photo buckets, HTTP API with a Cognito
+  JWT authorizer and the CloudFront distribution in front of them.
 
 # W6001 is ignored on purpose: this stack repeats the user pool and client ids in
 # its outputs so that everything the frontend needs is listed in one place.
@@ -100,6 +100,97 @@ Resources:
               StringEquals:
                 AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
 
+  # Menu photos uploaded by staff. Separate from the site bucket, so publishing
+  # the frontend can never delete them. cafe-compute builds the same name.
+  MenuImagesBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketName: !Sub cafe-menu-images-${AWS::AccountId}-${AWS::Region}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - {ObjectOwnership: BucketOwnerEnforced}
+      # The browser sends a photo straight to the bucket with a signed form, which
+      # is a POST. Only pages from this site may do that.
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Sub 'https://${Distribution.DomainName}']
+            AllowedMethods: [POST]
+            AllowedHeaders: ['*']
+            MaxAge: 300
+      LifecycleConfiguration:
+        Rules:
+          - Id: abort-incomplete-uploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
+      Tags:
+        - {Key: Project, Value: cafe}
+
+  MenuImagesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    DeletionPolicy: Delete
+    Properties:
+      Bucket: !Ref MenuImagesBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyPlainHttp
+            Effect: Deny
+            # Everyone, for any request that is not sent over HTTPS.
+            Principal: '*'
+            Action:
+              - s3:GetObject
+              - s3:GetObjectVersion
+              - s3:PutObject
+              - s3:DeleteObject
+              - s3:DeleteObjectVersion
+              - s3:ListBucket
+              - s3:GetBucketAcl
+              - s3:AbortMultipartUpload
+              - s3:ListMultipartUploadParts
+            # The bucket and its objects.
+            Resource:
+              - !GetAtt MenuImagesBucket.Arn
+              - !Sub ${MenuImagesBucket.Arn}/*
+            Condition:
+              Bool: {'aws:SecureTransport': 'false'}
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            # "/*" means the photos under menu/, read by this distribution only.
+            Resource: !Sub ${MenuImagesBucket.Arn}/menu/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+
+  # The page asks for /images/menu/<id>.jpg; the object is menu/<id>.jpg.
+  ImagePathFunction:
+    Type: AWS::CloudFront::Function
+    DeletionPolicy: Delete
+    Properties:
+      Name: cafe-images-path
+      AutoPublish: true
+      FunctionConfig:
+        Comment: cafe menu photos, removes the leading /images
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          request.uri = request.uri.replace(/^\/images\//, '/');
+          return request;
+        }
+      Tags:
+        - {Key: Project, Value: cafe}
+
   # Security headers added to every response from CloudFront.
   SecurityHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
@@ -114,9 +205,10 @@ Resources:
           ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
           ContentSecurityPolicy:
             Override: true
-            # Everything from this site only, plus Cognito sign-in and the WebSocket.
+            # Everything from this site only, plus Cognito sign-in, the WebSocket
+            # and photo uploads to the menu photo bucket.
             ContentSecurityPolicy: !Sub
-              - "default-src 'self'; connect-src 'self' https://cognito-idp.${AWS::Region}.${AWS::URLSuffix} ${Socket}; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+              - "default-src 'self'; connect-src 'self' https://cognito-idp.${AWS::Region}.${AWS::URLSuffix} https://cafe-menu-images-${AWS::AccountId}-${AWS::Region}.s3.${AWS::Region}.${AWS::URLSuffix} ${Socket}; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
               - Socket: !If
                   - HasWebSocketUrl
                   - !Ref WebSocketUrl
@@ -202,6 +294,12 @@ Resources:
             DomainName: !GetAtt SiteBucket.RegionalDomainName
             OriginAccessControlId: !GetAtt OriginAccessControl.Id
             S3OriginConfig: {OriginAccessIdentity: ''}
+          # Named rather than referenced: the bucket's CORS rule needs this
+          # distribution's address, so the reference cannot go both ways.
+          - Id: cafe-menu-images
+            DomainName: !Sub cafe-menu-images-${AWS::AccountId}-${AWS::Region}.s3.${AWS::Region}.${AWS::URLSuffix}
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig: {OriginAccessIdentity: ''}
           - Id: cafe-api
             DomainName: !Sub ${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}
             CustomOriginConfig:
@@ -216,6 +314,19 @@ Resources:
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
           ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
         CacheBehaviors:
+          # Only uploaded photos. Other /images/ files are bundled with the site.
+          - PathPattern: /images/menu/*
+            TargetOriginId: cafe-menu-images
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            Compress: true
+            # AWS managed policy "CachingOptimized". Uploads set "no-cache", so a
+            # replaced photo is picked up straight away.
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt ImagePathFunction.FunctionMetadata.FunctionARN
           - PathPattern: /api/*
             TargetOriginId: cafe-api
             ViewerProtocolPolicy: https-only

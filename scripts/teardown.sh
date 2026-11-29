@@ -1,6 +1,8 @@
 #!/bin/bash
 # Delete the cafe stacks and everything in them, in reverse deployment order.
-# All data is lost: orders, menu, users, images and the website.
+# All data is lost: orders, menu, users, images, menu photos and the website.
+# Every bucket of a stack is emptied just before the stack is deleted, which
+# includes the menu photo bucket (cafe-menu-images-*) in cafe-edge.
 #
 #   scripts/teardown.sh                    keeps the cafe-budgets cost alerts
 #   scripts/teardown.sh --include-budgets  removes them too

@@ -1,6 +1,7 @@
 'use strict';
 
 const { HttpError } = require('./errors');
+const { imageUrlFor } = require('./images');
 
 const MAX_NAME = 80;
 const MAX_PRICE = 10000;
@@ -8,9 +9,11 @@ const MAX_PRICE = 10000;
 /**
  * Validate a menu item body. name and priceNu are required. available and
  * photoKey are optional and returned only when sent. Other fields are ignored.
+ * imageUrl is accepted only for an existing item (itemId given), and only as the
+ * address of that item's own photo, so the menu cannot point anywhere else.
  */
-function parseMenuItem(body) {
-  const { name, priceNu, available, photoKey } = body ?? {};
+function parseMenuItem(body, itemId) {
+  const { name, priceNu, available, photoKey, imageUrl } = body ?? {};
   if (typeof name !== 'string' || !name.trim() || name.trim().length > MAX_NAME) {
     throw new HttpError(400, `name is required, up to ${MAX_NAME} characters`);
   }
@@ -24,11 +27,15 @@ function parseMenuItem(body) {
   if (photoKey !== undefined && (typeof photoKey !== 'string' || !photoKey || photoKey.length > 200)) {
     throw new HttpError(400, 'photoKey must be a non-empty string');
   }
+  if (itemId !== undefined && imageUrl !== undefined && imageUrl !== imageUrlFor(itemId)) {
+    throw new HttpError(400, `imageUrl must be ${imageUrlFor(itemId)}`);
+  }
   return {
     name: name.trim(),
     priceNu,
     ...(available !== undefined && { available }),
     ...(photoKey !== undefined && { photoKey }),
+    ...(itemId !== undefined && imageUrl !== undefined && { imageUrl }),
   };
 }
 

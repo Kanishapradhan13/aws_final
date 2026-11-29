@@ -10,6 +10,7 @@ function fakeDb(overrides = {}) {
   const calls = [];
   const handlers = {
     ScanCommand: () => ({ Items: [] }),
+    GetCommand: (input) => ({ Item: { itemId: input.Key.itemId, name: 'Suja', priceNu: 20 } }),
     PutCommand: () => ({}),
     UpdateCommand: (input) => ({ Attributes: { itemId: input.Key.itemId } }),
     DeleteCommand: () => ({}),
@@ -25,8 +26,8 @@ function fakeDb(overrides = {}) {
   };
 }
 
-function buildApp({ db = fakeDb(), env = { AUTH_MODE: 'local' } } = {}) {
-  return createApp({ config: loadConfig(env), db, logger: silentLogger });
+function buildApp({ db = fakeDb(), env = { AUTH_MODE: 'local' }, images, logger = silentLogger } = {}) {
+  return createApp({ config: loadConfig(env), db, logger, images });
 }
 
 const student = { 'x-test-user': 'student-1' };

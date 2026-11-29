@@ -54,6 +54,17 @@
         <form id="add-item" class="add-form">
           <label>Name <input name="name" required maxlength="80"></label>
           <label>Price (Nu) <input name="priceNu" type="number" required min="1" max="10000" step="1" inputmode="numeric"></label>
+          <label class="photo-field">Photo (optional)
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          </label>
+          <figure id="photo-preview" hidden>
+            <img alt="Preview of the chosen photo">
+            <figcaption class="muted"></figcaption>
+          </figure>
+          <p id="photo-status" role="status" hidden>
+            <span></span>
+            <progress max="100" value="0" aria-label="Photo upload"></progress>
+          </p>
           <button type="submit">Add item</button>
         </form>
         <p class="hint">The menu section and picture are chosen from the name, for example “momo”, “datshi” or “tea”.</p>

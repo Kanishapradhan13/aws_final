@@ -178,7 +178,7 @@ async function run() {
     await student.locator('#menu .item', { hasText: nasty }).waitFor();
     const injected = async (page) => page.evaluate(
       // Menu photos from images/ are the only pictures the pages add themselves.
-      () => Boolean(window.__xss) || document.querySelectorAll('main img:not([src^="images/"])').length > 0);
+      () => Boolean(window.__xss) || document.querySelectorAll('main img:not([src^="images/"]):not(#photo-preview img)').length > 0);
     check('markup in a name is shown as text', !(await injected(student)) && !(await injected(staff)));
     await added.getByRole('spinbutton').fill('55');
     await added.getByRole('button', { name: 'Save price' }).click();

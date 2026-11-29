@@ -1,6 +1,6 @@
 /**
- * How a menu item looks. The API stores only a name, a price and availability, so
- * the section, the description and the picture are worked out here from the name.
+ * How a menu item looks. The section, the description and the picture are worked
+ * out here from the name. A photo staff uploaded (imageUrl) comes first.
  */
 import { el } from './dom.js';
 import { illustration } from './illustrations.js';
@@ -97,28 +97,48 @@ function load(src) {
     loaded.set(src, new Promise((resolve) => {
       const probe = new Image();
       probe.onload = () => resolve(true);
-      // A damaged file: the drawing stays.
-      probe.onerror = () => resolve(false);
+      // A missing or damaged file: try again at the next redraw.
+      probe.onerror = () => {
+        loaded.delete(src);
+        resolve(false);
+      };
       probe.src = src;
     }));
   }
   return loaded.get(src);
 }
 
+/** The address of a photo staff uploaded. Only this site's own photos are used. */
+export function uploadedPhotoOf(item) {
+  return typeof item.imageUrl === 'string' && item.imageUrl.startsWith('/images/menu/') ? item.imageUrl : null;
+}
+
+/** The uploaded photo, else the bundled one, else nothing. */
+async function photoFor(item) {
+  const uploaded = uploadedPhotoOf(item);
+  if (uploaded && await load(uploaded)) return uploaded;
+  const bundled = photoOf(item.name);
+  if (bundled && (await photosThere()).has(bundled.slice('images/'.length)) && await load(bundled)) {
+    return bundled;
+  }
+  return null;
+}
+
 /**
- * The tile beside a menu item: its drawing, replaced by the photo only once the
+ * The tile beside a menu item: its drawing, replaced by a photo only once the
  * photo has loaded, so a broken image is never shown.
  */
 export function thumbnail(item) {
   const art = artOf(item.name);
   const tile = el('div', { className: 'thumb', dataset: { art } }, illustration(art));
-  const src = photoOf(item.name);
-  if (src) {
-    photosThere()
-      .then((there) => there.has(src.slice('images/'.length)) && load(src))
-      .then((ok) => {
-        if (ok) tile.replaceChildren(el('img', { src, alt: '' }));
-      });
-  }
+  photoFor(item).then((src) => {
+    if (!src) return;
+    tile.replaceChildren(el('img', {
+      src,
+      alt: '',
+      // Should it fail after all, the drawing comes back.
+      onerror: () => tile.replaceChildren(illustration(art)),
+    }));
+  });
   return tile;
 }

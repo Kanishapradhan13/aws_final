@@ -169,10 +169,17 @@ Resources:
               - Effect: Allow
                 Action:
                   - dynamodb:Scan
+                  - dynamodb:GetItem
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
                   - dynamodb:DeleteItem
                 Resource: !ImportValue cafe-menu-table-arn
+              # Menu photos: sign uploads, and delete a photo with its item. "/*"
+              # is limited to the objects under menu/ in the photo bucket, which
+              # the cafe-edge stack creates.
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject]
+                Resource: !Sub arn:${AWS::Partition}:s3:::cafe-menu-images-${AWS::AccountId}-${AWS::Region}/menu/*
         - !If
           - XRay
           - PolicyName: cafe-menu-xray
@@ -271,6 +278,7 @@ Resources:
           Environment:
             - {Name: AWS_REGION, Value: !Ref AWS::Region}
             - {Name: STAFF_GROUP, Value: staff}
+            - {Name: IMAGES_BUCKET, Value: !Sub 'cafe-menu-images-${AWS::AccountId}-${AWS::Region}'}
           # Table names are read from Parameter Store when the task starts.
           Secrets:
             - Name: MENU_TABLE

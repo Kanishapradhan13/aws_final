@@ -14,6 +14,7 @@ const staffRoutes = [
   ['post', '/api/menu'],
   ['put', '/api/menu/suja'],
   ['delete', '/api/menu/suja'],
+  ['post', '/api/menu/suja/image-upload'],
 ];
 
 describe('access', () => {

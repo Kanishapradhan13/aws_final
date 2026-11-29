@@ -3,6 +3,7 @@ import { $, el, emptyState, money, showConnection, showMessage, showToast, withB
 import { createLiveUpdates } from './live.js';
 import { createOrderStore, STATUSES } from './order-store.js';
 import { startPage } from './page.js';
+import { preparePhoto, uploadPhoto } from './photo.js';
 
 const ACTIONS = { Placed: 'Start preparing', Preparing: 'Mark ready', Ready: 'Mark collected' };
 const HIGHLIGHT_MS = 8000;
@@ -144,15 +145,84 @@ startPage(({ config, auth, api, user }) => {
       ...(menu.length ? menu.map(menuRow) : [emptyState('Nothing is on the menu yet.')]));
   }
 
-  $('#add-item').addEventListener('submit', (event) => {
+  // ---------- adding an item, with or without a photo ----------
+  const addForm = $('#add-item');
+  const preview = $('#photo-preview');
+  let photo = null; // A promise of the resized photo, while one is chosen.
+
+  function progress(text, percent = null) {
+    const box = $('#photo-status');
+    box.hidden = !text;
+    box.querySelector('span').textContent = text;
+    const bar = box.querySelector('progress');
+    bar.hidden = percent === null;
+    bar.value = percent ?? 0;
+  }
+
+  function clearPhoto() {
+    photo = null;
+    addForm.elements.photo.value = '';
+    preview.hidden = true;
+    preview.querySelector('img').removeAttribute('src');
+  }
+
+  addForm.elements.photo.addEventListener('change', async () => {
+    const [file] = addForm.elements.photo.files;
+    preview.hidden = true;
+    photo = null;
+    showMessage('');
+    progress('');
+    if (!file) return;
+    const chosen = preparePhoto(file);
+    photo = chosen;
+    try {
+      const ready = await chosen;
+      if (photo !== chosen) return; // Another file was picked meanwhile.
+      preview.querySelector('img').src = ready.preview;
+      preview.querySelector('figcaption').textContent =
+        `${ready.width} × ${ready.height} pixels, ${Math.ceil(ready.blob.size / 1024)} KB`;
+      preview.hidden = false;
+    } catch (err) {
+      if (photo !== chosen) return;
+      clearPhoto();
+      showMessage(err.message);
+    }
+  });
+
+  /** Upload the photo of a new item, then save its address on the item. */
+  async function addPhoto(item, { blob }) {
+    progress('Uploading the photo…', 0);
+    const { upload, imageUrl } = await api.photoUpload(item.itemId, { contentType: blob.type, size: blob.size });
+    await uploadPhoto(upload, blob, (percent) => progress('Uploading the photo…', percent));
+    progress('Saving the item…');
+    await api.updateItem(item.itemId, {
+      name: item.name, priceNu: item.priceNu, available: item.available, imageUrl,
+    });
+  }
+
+  addForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    const form = event.target;
-    withBusy(form.querySelector('button'), async () => {
-      const { name, priceNu } = Object.fromEntries(new FormData(form));
-      await api.addItem({ name: name.trim(), priceNu: Number(priceNu) });
-      form.reset();
-      showToast('Item added');
+    withBusy(addForm.querySelector('button'), async () => {
+      const { name, priceNu } = Object.fromEntries(new FormData(addForm));
+      // Wait for the resize first: a bad photo then stops the item being added.
+      const ready = await photo;
+      const { item } = await api.addItem({ name: name.trim(), priceNu: Number(priceNu) });
+      let problem = null;
+      if (ready) {
+        try {
+          await addPhoto(item, ready);
+        } catch (err) {
+          problem = err.message;
+        }
+      }
+      progress('');
+      addForm.reset();
+      clearPhoto();
       await loadMenu();
+      if (problem) {
+        throw new Error(`${item.name} was added without its photo: the upload failed. ${problem} Delete the item and add it again to retry.`);
+      }
+      showToast(ready ? 'Item added with its photo' : 'Item added');
     });
   });
 

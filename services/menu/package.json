@@ -17,7 +17,9 @@
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1179.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
     "@aws-sdk/lib-dynamodb": "^3.1179.0",
+    "@aws-sdk/s3-presigned-post": "^3.1179.0",
     "express": "^5.3.0"
   },
   "devDependencies": {
