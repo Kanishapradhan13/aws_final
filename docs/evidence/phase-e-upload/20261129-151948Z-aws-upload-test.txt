@@ -1,0 +1,40 @@
+Photo upload on AWS, 20261129-151948Z, commit de3b3ab
+Testing https://d2gtolk77d9qq0.cloudfront.net
+before: 9 menu items, 0 photo(s) in the bucket
+== Staff add an item with a photo in the browser
+PASS  the preview shows the photo resized to 640 wide (2803 KB picked, 640 × 480 pixels, 50 KB)
+      saved 20261129-151948Z-aws-staff-photo-preview.png
+PASS  the upload finishes and the page says so
+      saved 20261129-151948Z-aws-staff-item-added.png
+PASS  the item is saved with its imageUrl
+PASS  one new object is in the bucket under menu/
+== Student sees it through CloudFront
+PASS  the student menu shows the uploaded photo (640 × 480)
+      saved 20261129-151948Z-aws-student-sees-uploaded-photo.png
+PASS  CloudFront serves it as a JPEG (200 image/jpeg)
+PASS  with the same security headers as the site
+PASS  and "no-cache", so a new photo is picked up (no-cache)
+PASS  the bucket cannot be read directly (403)
+== Refusals by the service
+PASS  a student cannot call the route (403 Staff only)
+PASS  without a token it is refused (401)
+PASS  an oversize photo is refused (413 The photo is larger than 2 MB)
+PASS  a wrong type is refused (400 The photo must be a JPEG, PNG or WebP image)
+PASS  a missing item gives 404 (404 Menu item not found)
+PASS  an imageUrl pointing elsewhere is refused (400 imageUrl must be /images/menu/79b4dc93-795a-4464-8809-3a54004798f0.jpg)
+== Refusals by S3 itself, with a valid signed form
+PASS  a file over 2 MB is refused (400)
+PASS  a different content type is refused (403)
+PASS  a different key is refused (403)
+PASS  another origin is given no CORS permission
+PASS  the refused uploads changed nothing
+== Deleting the item deletes its photo
+PASS  the item is gone from the menu
+PASS  its photo is gone from the bucket
+PASS  and CloudFront no longer serves it (403)
+PASS  no uncaught page errors
+PASS  the content security policy blocked nothing
+PASS  the menu is as it was before (9 items)
+PASS  the bucket holds what it held before (0 photo(s))
+
+Result: 27 passed, 0 failed

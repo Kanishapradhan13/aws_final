@@ -16,11 +16,11 @@ Built from the functional requirements and fixed rules in [CLAUDE.md](../CLAUDE.
 
 | Status | Count | Requirements |
 | --- | --- | --- |
-| Met | 43 | A2, A3, A4, S1, S2, S3, S4, S5, S6, S7, S8, S10, S11, T1, T2, T3, T4, E1, E2, E3, E4, E5, E6, E7, D2, O1, O2, O4, O6, O8, O9, O10, P1, P2, P3, P4, P5, P6, P9, P10, P11, G3, G5 |
+| Met | 44 | A2, A3, A4, S1, S2, S3, S4, S5, S6, S7, S8, S10, S11, T1, T2, T3, T4, T5, E1, E2, E3, E4, E5, E6, E7, D2, O1, O2, O4, O6, O8, O9, O10, P1, P2, P3, P4, P5, P6, P9, P10, P11, G3, G5 |
 | Partial | 8 | A1, S9, D1, D3, O3, G1, G2, G4 |
 | Changed | 1 | O7 |
 | Configured | 2 | P7, P8 |
-| Missing | 2 | T5, O5 |
+| Missing | 1 | O5 |
 | Not due yet | 1 | G6 |
 
 ## Accounts and access
@@ -56,7 +56,7 @@ Built from the functional requirements and fixed rules in [CLAUDE.md](../CLAUDE.
 | T2 | Status moves only Placed, Preparing, Ready, Collected, one step forward, enforced by a condition | **Met** (refusals shown in unit and local tests; forward steps on AWS) | `PATCH /api/orders/{orderId}/status` | DynamoDB conditional update | `status.test.js`; local smoke | [a: a2-local-smoke](evidence/phase-a/20261128-164838Z-a2-local-smoke.txt), [d2a: rebuild-smoke](evidence/phase-d2a/20261129-001135Z-rebuild-smoke.txt) |
 | T3 | List today's orders | **Met** | `GET /api/orders`, `byDate` index | DynamoDB | `auth.test.js`; browser check | [d2a: rebuild-browser](evidence/phase-d2a/20261129-001135Z-rebuild-browser.txt) |
 | T4 | Add, edit and delete menu items | **Met.** Added, repriced, marked unavailable (ordering it then gave 409) and deleted through CloudFront; the menu ended as it started | `POST`, `PUT`, `DELETE /api/menu` | CloudFront, API Gateway, ECS, DynamoDB | `menu.test.js`; local browser check; live menu test | [d3: menu-management](evidence/phase-d3/20261129-084005Z-menu-management.txt), [added](screenshots/80-d3-menu-item-added.png), [price](screenshots/81-d3-menu-price-edited.png), [sold out](screenshots/82-d3-menu-student-sees-sold-out.png), [deleted](screenshots/84-d3-menu-item-deleted.png) |
-| T5 | Optional food photo (`photoKey`) | **Missing.** The attribute is accepted and stored, but there is no upload, storage or display (first on the cut list was X-Ray, then photo upload) | none | none | none | none |
+| T5 | Optional food photo | **Met.** Staff pick a photo when adding an item; the browser shrinks it to 640 pixels and sends it to a private bucket with a five minute signed form; students see it through CloudFront. Built with an `imageUrl` attribute (`photoKey` stays unused). A student is refused (403), and a wrong type or a file over 2 MB is refused by the service and by S3. A photo can only be set when the item is added through the page | `POST /api/menu/{itemId}/image-upload`, `PUT /api/menu/{itemId}`, `staff.html` | S3, CloudFront, API Gateway, ECS, IAM | `images.test.js`; `check-ui-mocked.js`; `check-upload-aws.js` (27 of 27) | [e: aws-upload-test](evidence/phase-e-upload/20261129-151948Z-aws-upload-test.txt), [preview](evidence/phase-e-upload/20261129-151948Z-aws-staff-photo-preview.png), [added](evidence/phase-e-upload/20261129-151948Z-aws-staff-item-added.png), [student view](evidence/phase-e-upload/20261129-151948Z-aws-student-sees-uploaded-photo.png), [bucket and IAM](evidence/phase-e-upload/20261129-150638Z-bucket-and-iam.txt) |
 
 ## Live update path
 

@@ -130,7 +130,7 @@ The test accounts `cafe.student@example.com` and `cafe.staff@example.com` are ma
 
 ## Deliberately left out
 
-Sign-up and the college email check, menu editing, the three-order limit, the polling fallback, the dead letter test, security controls, the load test, the teardown itself, code walkthrough and the other documents. They are covered in [TECHNICAL.md](TECHNICAL.md), [REQUIREMENTS.md](REQUIREMENTS.md) and the [screenshots](screenshots/INDEX.md). Not built: X-Ray tracing and photo upload.
+Sign-up and the college email check, menu editing, the three-order limit, the polling fallback, the dead letter test, security controls, the load test, the teardown itself, code walkthrough and the other documents. They are covered in [TECHNICAL.md](TECHNICAL.md), [REQUIREMENTS.md](REQUIREMENTS.md) and the [screenshots](screenshots/INDEX.md). Photo upload is built but not part of this script. Not built: X-Ray tracing.
 
 ## After the recording
 

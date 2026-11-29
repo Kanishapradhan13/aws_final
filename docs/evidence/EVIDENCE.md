@@ -147,3 +147,26 @@
 | phase-d3/20261129-084803Z-cleanup.txt | Test orders removed; orders, counter, menu, connections and queues as before | D3: no test data left |
 | phase-d3/20261129-084803Z-final-state.txt | Independent check: data as before, services 1 of 1, alarms OK | D3: no test data left |
 | phase-d3/20261129-084803Z-polling-fallback.txt | Status updates arrive by polling with the WebSocket broken (10 of 10) | S10 |
+| phase-e-upload/20261129-145653Z-local-ui-checkpoint-log.txt | Local stack browser checkpoint after the change | Phase E |
+| phase-e-upload/20261129-145653Z-local-ui-staff-board-new-order.png | Local stack browser checkpoint after the change | Phase E |
+| phase-e-upload/20261129-145653Z-local-ui-staff-board-order-ready.png | Local stack browser checkpoint after the change | Phase E |
+| phase-e-upload/20261129-145653Z-local-ui-student-menu-with-prices-and-sold-out.png | Local stack browser checkpoint after the change | Phase E |
+| phase-e-upload/20261129-145653Z-local-ui-student-order-placed-with-pickup-code.png | Local stack browser checkpoint after the change | Phase E |
+| phase-e-upload/20261129-145653Z-local-ui-student-ready-banner-through-polling.png | Local stack browser checkpoint after the change | Phase E |
+| phase-e-upload/20261129-150638Z-bucket-and-iam.txt | Photo bucket private, encrypted, tagged; CORS POST from the site only; task role may put and delete under menu/ only | T5, IAM |
+| phase-e-upload/20261129-151948Z-aws-browser.txt | Browser order and Ready banner after the deployment (11 of 11) | Phase E |
+| phase-e-upload/20261129-151948Z-aws-bundled-photos.txt | All 8 bundled photos load | T5 |
+| phase-e-upload/20261129-151948Z-aws-smoke.txt | Smoke test after the deployment (10 of 10) | Phase E |
+| phase-e-upload/20261129-151948Z-aws-staff-item-added.png | Item added with its photo | T5 |
+| phase-e-upload/20261129-151948Z-aws-staff-photo-preview.png | Staff form with the resized photo preview | T5 |
+| phase-e-upload/20261129-151948Z-aws-student-menu-bundled-photos.png | Bundled photos still show on the student menu | T5 |
+| phase-e-upload/20261129-151948Z-aws-student-sees-uploaded-photo.png | Student menu showing the uploaded photo | T5 |
+| phase-e-upload/20261129-151948Z-aws-upload-test.txt | Staff upload, student view through CloudFront, student 403, oversize and wrong type refused, delete removes the photo (27 of 27) | T5, A4 |
+| phase-e-upload/20261129-151948Z-aws-websocket.txt | WebSocket test (17 of 19; the 2 failures explained in the file) | Phase E |
+| phase-e-upload/20261129-151948Z-cleanup.txt | Test orders removed; earlier orders and menu unchanged; photo bucket empty | Phase E: no test data left |
+| phase-e-upload/20261129-151948Z-drift.txt | cafe-edge and cafe-compute in sync after deploy.sh | Phase E |
+| phase-e-upload/20261129-151948Z-local-tests.txt | Lint, unit, browser, script and template checks | T5, P10 |
+| phase-e-upload/20261129-151948Z-local-upload-preview.png | Upload preview in the faked browser test | T5 |
+| phase-e-upload/20261129-151948Z-cloudfront-student-pickup-code.png | Pickup code in the browser after the deployment | Phase E |
+| phase-e-upload/20261129-151948Z-cloudfront-staff-board-websocket.png | Staff board after the deployment | Phase E |
+| phase-e-upload/20261129-151948Z-cloudfront-student-ready-by-websocket.png | Ready banner after the deployment | Phase E |

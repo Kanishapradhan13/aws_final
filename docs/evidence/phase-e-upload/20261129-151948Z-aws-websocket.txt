@@ -1,0 +1,50 @@
+Layer 3 check "live" at 2026-11-29T15:23:01.554Z
+API https://d2gtolk77d9qq0.cloudfront.net
+WebSocket wss://hzf5s125qk.execute-api.us-east-1.amazonaws.com/prod
+== Tokens that must be refused
+PASS  no token is rejected (HTTP 401)
+PASS  not a token is rejected (HTTP 403)
+PASS  ID token with an altered signature is rejected (HTTP 403)
+PASS  access token instead of ID token is rejected (HTTP 403)
+== Valid ID tokens connect
+PASS  student connects with a valid ID token
+PASS  staff connects with a valid ID token
+      cafe-connections: 4 row(s)
+        connectionId=giQqe85WfQAYKEjxnA== userId=e408a458… role=student expiresAt=1795972484 (in 6688 s)
+        connectionId=giQsUw61ZQAYKEjdOA== userId=441804c8… role=staff expiresAt=1795972860 (in 7064 s)
+        connectionId=giQs-m5wsQAYKEjG0A== userId=441804c8… role=staff expiresAt=1795972994 (in 7198 s)
+        connectionId=giQs9643JQAYKEixuA== userId=e408a458… role=student expiresAt=1795972991 (in 7195 s)
+PASS  a student row is saved with role student
+PASS  a staff row is saved with role staff
+FAIL  rows expire in about 2 hours
+== Order and status pushes (timed from sending the request)
+PASS  student places an order (201 A-014)
+      15:23:17.399 staff received order.created A-014 Placed
+PASS  staff receive order.created (1347 ms)
+PASS  staff move the order to Preparing (200)
+      15:23:20.127 staff received order.status A-014 Preparing
+      15:23:20.133 student received order.status A-014 Preparing
+PASS  student receives Preparing within 3 s (1219 ms)
+PASS  staff receive Preparing
+PASS  staff move the order to Ready (200)
+      15:23:22.377 staff received order.status A-014 Ready
+      15:23:22.499 student received order.status A-014 Ready
+PASS  student receives Ready within 3 s (853 ms)
+PASS  staff receive Ready
+PASS  the student is not sent order.created
+      last message the student received:
+      {"type":"order.status","order":{"studentId":"e408a458-f071-70e5-e2be-ee4c1b804518","createdAt":"2026-11-29T15:23:16.770Z","studentEmail":"cafe.student@example.com","orderId":"ad17b929-96ef-49ba-8b02-bf25c97f71bb","totalNu":20,"pickupCode":"A-014","items":[{"itemId":"suja","qty":1,"name":"Suja (Butter Tea)","priceNu":20}],"orderDate":"2026-11-29","status":"Ready"}}
+      15:23:23.623 staff received order.status A-014 Collected
+      15:23:23.628 student received order.status A-014 Collected
+== Disconnect
+      cafe-connections after closing: 2 row(s)
+        connectionId=giQqe85WfQAYKEjxnA== userId=e408a458… role=student expiresAt=1795972484 (in 6646 s)
+        connectionId=giQsUw61ZQAYKEjdOA== userId=441804c8… role=staff expiresAt=1795972860 (in 7022 s)
+FAIL  disconnect removes the rows
+
+Result: 17 passed, 2 failed
+
+Note on the 2 failures: two browser pages (user agent Chrome, not the test's headless browser) were
+already connected before this run, one student and one staff, with ConnectedAt 15:14:43Z and 15:21:00Z
+(read with apigatewaymanagementapi get-connection). The test expects an empty table, so it read the older
+student row's expiry and found rows left after closing. The two rows the test added were removed.

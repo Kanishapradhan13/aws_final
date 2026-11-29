@@ -1,0 +1,11 @@
+Student menu photos after the change, 2026-11-29T15:22:40.236Z
+ema-datshi-rice: images/ema-datshi.jpg (240px)
+phaksha-paa-rice: images/phaksha-paa.jpg (240px)
+shamu-datshi-rice: images/shamu-datshi.jpg (240px)
+beef-momo: images/beef-momo.jpg (240px)
+veg-momo: images/vegetable-momo.jpg (240px)
+puta: images/puta.jpg (240px)
+ngaja: images/ngaja.jpg (240px)
+suja: images/suja.jpg (240px)
+70d09409-1b8d-4622-90fd-6f2be8112a4f: drawing
+8 photos shown, all within 1128 ms of the menu appearing

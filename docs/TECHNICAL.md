@@ -15,6 +15,8 @@ Contents: [Architecture](#architecture-and-data-flow) · [Data model](#data-mode
 | Page load | Browser → CloudFront → private S3 bucket (read only through Origin Access Control). `config.json` tells the page the API path, the WebSocket URL and the Cognito ids |
 | Sign in | Browser → Cognito user pool API → ID token (60 minutes) and refresh token (1 day), kept in `sessionStorage` |
 | API request | Browser → CloudFront `/api/*` (not cached) → HTTP API (JWT check, throttle) → VPC Link → internal load balancer → `/api/menu*` to menu-service, everything else to order-service → DynamoDB |
+| Photo upload | Staff page → `POST /api/menu/{itemId}/image-upload` → menu-service signs an S3 POST (5 minutes) → browser sends the resized JPEG straight to the private photo bucket → `PUT /api/menu/{itemId}` saves `imageUrl` |
+| Photo view | Browser → CloudFront `/images/menu/*` → a CloudFront Function removes `/images` → photo bucket through Origin Access Control |
 | Live update | order-service writes `cafe-orders` once → stream → EventBridge Pipe → `cafe-notify.fifo` → `notifier` Lambda → WebSocket API → browsers |
 | Daily summary | EventBridge Scheduler (20:00 Asia/Thimphu) → `summary` Lambda → `cafe-summaries` row and SNS `cafe-admin` email |
 | Delivery | Push to `main` → CodePipeline → CodeBuild (lint, tests, ARM64 images to ECR) → ECS rolling deploy → frontend upload and cache clear |
@@ -29,7 +31,7 @@ All tables use on-demand billing and the AWS managed KMS key.
 
 | Table | Key | Attributes | Indexes and features |
 | --- | --- | --- | --- |
-| `cafe-menu` | `itemId` | `name`, `priceNu`, `available`, `photoKey` (optional, unused) | none |
+| `cafe-menu` | `itemId` | `name`, `priceNu`, `available`, `imageUrl` (optional), `photoKey` (optional, unused) | none |
 | `cafe-orders` | `orderId` | `studentId` (Cognito sub), `studentEmail`, `items` [`itemId`, `name`, `qty`, `priceNu`], `totalNu`, `status`, `pickupCode`, `orderDate` (YYYY-MM-DD, Thimphu), `createdAt` (ISO, UTC) | `byStudent` (`studentId`, `createdAt`), `byDate` (`orderDate`, `createdAt`), both projecting everything. Stream with new and old images |
 | `cafe-connections` | `connectionId` | `userId`, `role` (`student` or `staff`), `expiresAt` (epoch seconds) | `byUser` (`userId`), `byRole` (`role`). TTL on `expiresAt`, 2 hours after connecting |
 | `cafe-summaries` | `summaryId` | `DATE#<date>`: `date`, `totalOrders`, `collectedOrders`, `revenueNu`, `topItems`, `busiestHour`, `generatedAt`. `COUNTER#<date>`: `count` | none |
@@ -46,6 +48,7 @@ Base URL: the CloudFront address, currently `https://d2gtolk77d9qq0.cloudfront.n
 | `POST /api/menu` | staff | 201 | 400, 401, 403 |
 | `PUT /api/menu/{itemId}` | staff | 200 | 400, 401, 403, 404 |
 | `DELETE /api/menu/{itemId}` | staff | 204 | 401, 403, 404 |
+| `POST /api/menu/{itemId}/image-upload` | staff | 200 | 400, 401, 403, 404, 413 |
 | `POST /api/orders` | any signed-in user | 201 | 400, 401, 409 |
 | `GET /api/orders/mine` | any signed-in user | 200 | 401 |
 | `GET /api/orders` | staff | 200 | 401, 403 |
@@ -73,7 +76,19 @@ POST /api/menu                      (staff)
 {"item":{"itemId":"6f1c0d2e-1b7a-4f0e-9d0b-2a1f3c4d5e6f","available":true,"name":"Butter Naan","priceNu":30}}
 ```
 
-`name` (1 to 80 characters) and `priceNu` (whole number, 1 to 10,000) are required on create **and** update; `available` and `photoKey` are optional. `PUT` returns `{"item":{...}}`; `DELETE` returns no body.
+`name` (1 to 80 characters) and `priceNu` (whole number, 1 to 10,000) are required on create **and** update; `available` and `photoKey` are optional. `PUT` also accepts `imageUrl`, but only `/images/menu/{itemId}.jpg` for that item. `PUT` returns `{"item":{...}}`; `DELETE` returns no body and deletes the item's photo (best effort).
+
+### Menu photos
+
+```http
+POST /api/menu/suja/image-upload    (staff)
+{"contentType":"image/jpeg","size":50000}
+200
+{"upload":{"url":"https://cafe-menu-images-<account>-us-east-1.s3.us-east-1.amazonaws.com/","fields":{"key":"menu/suja.jpg","Content-Type":"image/jpeg","Cache-Control":"no-cache","Policy":"...","X-Amz-Signature":"..."}},
+ "imageUrl":"/images/menu/suja.jpg","expiresInSeconds":300,"maxBytes":2097152}
+```
+
+The browser posts every field and then the file to `url` as a multipart form. A signed **POST** is used instead of a signed PUT because its policy lets S3 itself enforce the size (1 byte to 2 MB), the content type, the key and the expiry. Accepted types are JPEG, PNG and WebP; the page always sends a JPEG at most 640 pixels wide, quality 0.8, from a source file of up to 10 MB. Each item has one fixed key, and objects carry `Cache-Control: no-cache`, so a replaced photo is picked up at once. The student menu shows `imageUrl`, else the photo bundled in `frontend/images/`, else the drawing.
 
 ### Orders
 
@@ -141,6 +156,7 @@ Measured: staff received `order.created` 1,677 ms and the student `Ready` 1,225 
 | Throttling | HTTP API 50 requests a second, burst 100. WebSocket stage the same |
 | Edge | HTTPS only; CloudFront adds HSTS, content security policy, `nosniff`, frame `DENY`, `no-referrer` |
 | Storage | Buckets block public access, are encrypted, have ACLs off and refuse plain HTTP |
+| Menu photos | Private bucket, read only by this CloudFront distribution; written only through a five minute signed form that staff can request; CORS allows POST from this site only |
 | Audit | `cafe-trail`: management events, log file validation, logs kept 30 days |
 | Secrets | None needed. Nothing secret in the repository or in environment variables |
 
@@ -151,7 +167,7 @@ One role per component, trusted only by one AWS service, inline policies only.
 | Role | May do |
 | --- | --- |
 | `cafe-ecs-execution-role` | Pull the two images, write the two log groups, read `/cafe/*` parameters. `ecr:GetAuthorizationToken` on `*` |
-| `cafe-menu-task-role` | Scan, put, update, delete on `cafe-menu` |
+| `cafe-menu-task-role` | Scan, get, put, update, delete on `cafe-menu`; put and delete objects under `menu/` in the photo bucket |
 | `cafe-order-task-role` | Get on menu; put and update on orders; query `byStudent` and `byDate`; update on summaries (counter) |
 | `cafe-signup-role` | Its logs |
 | `cafe-ws-authorizer-role` | Its logs |
@@ -232,11 +248,12 @@ Dashboard `cafe-dashboard`: alarm states, API requests and errors, API latency p
 
 | Test | Where | Result | Evidence |
 | --- | --- | --- | --- |
-| Unit tests (menu 30, order 77, Lambdas 80) and lint | local | **187 passed** | [d2b: npm-test-and-lint](evidence/phase-d2b/20261129-073719Z-npm-test-and-lint.txt) |
+| Unit tests (menu 30, order 77, Lambdas 80) and lint, before photo upload | local | **187 passed** | [d2b: npm-test-and-lint](evidence/phase-d2b/20261129-073719Z-npm-test-and-lint.txt) |
 | Deploy, teardown and smoke scripts against a fake AWS | local | **67 passed** | [d2b: script-tests](evidence/phase-d2b/20261129-073719Z-script-tests.txt) |
 | Template checks (cfn-lint, SAM, project rules) | local and AWS validate | 10 templates, **0 failures** | [d2b: validate](evidence/phase-d2b/20261129-073719Z-validate.txt) |
 | API checkpoint in docker compose | local | **38 passed** | [a: a2-local-smoke](evidence/phase-a/20261128-164838Z-a2-local-smoke.txt) |
 | Browser checkpoint on the local stack | local | **26 passed** | [a: ui-checkpoint-log](evidence/phase-a/20261128-164950Z-ui-checkpoint-log.txt) |
+| Photo upload version: unit tests (menu 60, order 77, Lambdas 80), local browser, faked browser, script tests | local | **217**, **29**, **35**, **69** passed | [e: local-tests](evidence/phase-e-upload/20261129-151948Z-local-tests.txt) |
 | Cognito and WebSocket page behaviour, faked | local | **19 passed** | [a: a2-ui-mocked-cognito-and-websocket](evidence/phase-a/20261128-164838Z-a2-ui-mocked-cognito-and-websocket.txt) |
 | Smoke test through CloudFront | AWS, after rebuild | **10 of 10** | [d2a: rebuild-smoke](evidence/phase-d2a/20261129-001135Z-rebuild-smoke.txt) |
 | Browser test through CloudFront | AWS, after rebuild | **11 of 11** | [d2a: rebuild-browser](evidence/phase-d2a/20261129-001135Z-rebuild-browser.txt) |
@@ -247,6 +264,9 @@ Dashboard `cafe-dashboard`: alarm states, API requests and errors, API latency p
 | Menu add, edit, unavailable, delete; student 403 | AWS, after rebuild | **17 of 17** | [d3: menu-management](evidence/phase-d3/20261129-084005Z-menu-management.txt) |
 | 3 open order limit, with a 10 request burst | AWS, after rebuild, 1 task | **12 of 12** | [d3: open-order-limit](evidence/phase-d3/20261129-084005Z-open-order-limit.txt) |
 | Polling fallback with the WebSocket broken | AWS, after rebuild | **10 of 10**; polls 15.3 to 15.8 s apart | [d3: polling-fallback](evidence/phase-d3/20261129-084803Z-polling-fallback.txt) |
+| Photo upload: staff upload, student view, refusals, delete | AWS, 2026-11-29 | **27 of 27** | [e: aws-upload-test](evidence/phase-e-upload/20261129-151948Z-aws-upload-test.txt) |
+| Smoke and browser tests after the photo upload deployment | AWS | **10 of 10**, **11 of 11** | [e: aws-smoke](evidence/phase-e-upload/20261129-151948Z-aws-smoke.txt), [e: aws-browser](evidence/phase-e-upload/20261129-151948Z-aws-browser.txt) |
+| WebSocket test after the same deployment | AWS | **17 of 19**: the 2 failures came from two browser pages already connected | [e: aws-websocket](evidence/phase-e-upload/20261129-151948Z-aws-websocket.txt) |
 | Security check | AWS, before rebuild | **91 pass, 13 findings, 0 fail** | [d2a: security-check-after-fixes](evidence/phase-d2a/20261129-001135Z-security-check-after-fixes.txt) |
 
 ## Load test results
@@ -293,7 +313,9 @@ Largest items on a normal day: load balancer $0.56, Fargate $0.30, public IPv4 $
 | `GET /menu` scans on every request | CPU and read cost under load | Cache for a few seconds |
 | `GET /orders/mine` returns all history | Slower over time | Limit to recent orders |
 | Scale out takes about 6 minutes to start | A short rush is served by one task | Step scaling or a lower target |
-| No food photos, no X-Ray | Planned features absent | |
+| No X-Ray | Planned feature absent | Instrument the services |
+| A photo can be chosen only when an item is added | To change or retry a photo, delete the item and add it again | A "change photo" button on each item |
+| Uploaded bytes are not inspected | A staff member could store a non-image labelled as an image | Check the file in a function triggered by the upload |
 | A live student page shows an order placed on another device only after its status next changes or the page reloads | A second device looks out of date for a while | Send `order.created` to the owner too, or refresh on focus |
 | Sign-up never run end to end on the deployed site | Demo risk | Rehearse with a college address |
 | Scheduled summary and night stop not yet observed | Configured only | Check after 20:00 and 22:00 |
@@ -314,7 +336,7 @@ The plan is the project rules file `CLAUDE.md` and the first version of [PLAN.md
 | Stack order | alb, compute, events, edge | edge in layer 2, events in layer 3; the WebSocket URL is passed to edge afterwards | The site and API had to work before the event path existed |
 | Frontend WebSocket address | not specified | Generated `config.json`; the content security policy names the exact address | The address is only known after layer 3 |
 | X-Ray | ADOT sidecar, first to cut | Optional sidecar, off; no instrumentation | Cut for time |
-| Food photo | optional `photoKey` | Attribute only | Cut for time |
+| Food photo | optional `photoKey` | `imageUrl`, a private bucket served at `/images/menu/*`, signed POST upload | Added after the first release; a signed POST enforces the size limit in S3 |
 | Encryption | KMS default encryption | KMS AWS managed key on tables; S3 and ECR AES-256; SQS managed keys; SNS unencrypted | CloudWatch alarms cannot publish to a topic using `alias/aws/sns`; a customer key costs money |
 | Parameter Store | Config in Parameter Store or CloudFormation parameters | 5 parameters; services read them, Lambdas use environment variables | Lambdas are deployed by the same stacks that know the values |
 | CloudTrail | listed | One single-region trail with its own bucket, added in Phase B | Complete the audit story cheaply |

@@ -1,0 +1,329 @@
+Local tests for the photo upload version, 2026-11-29T15:36:10Z, commit de3b3ab plus docs and the AWS test script
+
+== npm run lint && npm test
+
+> cafe-ordering@1.0.0 lint
+> npm run lint --prefix services/menu && npm run lint --prefix services/order && npm run lint --prefix lambdas
+
+
+> cafe-menu-service@1.0.0 lint
+> eslint .
+
+
+> cafe-order-service@1.0.0 lint
+> eslint .
+
+
+> cafe-lambdas@1.0.0 lint
+> eslint .
+
+
+> cafe-ordering@1.0.0 test
+> npm test --prefix services/menu && npm test --prefix services/order && npm test --prefix lambdas
+
+
+> cafe-menu-service@1.0.0 test
+> jest
+
+
+Test Suites: 3 passed, 3 total
+Tests:       60 passed, 60 total
+Snapshots:   0 total
+Time:        0.928 s, estimated 2 s
+Ran all test suites.
+
+> cafe-order-service@1.0.0 test
+> jest
+
+
+Test Suites: 5 passed, 5 total
+Tests:       77 passed, 77 total
+Snapshots:   0 total
+Time:        0.763 s, estimated 1 s
+Ran all test suites.
+
+> cafe-lambdas@1.0.0 test
+> NODE_OPTIONS='--experimental-vm-modules --disable-warning=ExperimentalWarning' jest
+
+
+Test Suites: 5 passed, 5 total
+Tests:       80 passed, 80 total
+Snapshots:   0 total
+Time:        0.42 s, estimated 1 s
+Ran all test suites.
+
+== node scripts/capture-ui-evidence.js (local stack)
+== Staff marks an item sold out
+== Student menu
+PASS  menu shows prices in Nu
+PASS  sold-out item cannot be added
+PASS  student has no staff link
+PASS  empty states are shown
+PASS  mobile page has no sideways scroll
+== Student places an order
+PASS  cart total is 2 x 80 + 20
+PASS  the cart is empty as soon as the ticket shows
+PASS  pickup code is shown (A-001)
+PASS  pickup code is large (66.3px)
+PASS  the new order is shown once, on the ticket
+== Staff board
+PASS  new order reaches the open staff board by polling
+PASS  staff moves the order to Preparing
+PASS  banner stays hidden before Ready
+== Ready, seen by the student through polling
+PASS  green banner appears within the polling interval (3382 ms after the staff click)
+PASS  banner names the pickup code
+PASS  banner is green (rgb(23, 112, 58))
+PASS  beep plays once (two tones) (2 tones)
+PASS  one browser notification while the tab is hidden (1)
+PASS  reload keeps the sign-in and shows the banner again
+== Collected
+PASS  collected order leaves the board
+PASS  banner clears after collection
+PASS  the collected order moves from the ticket to the list
+== Menu management and escaping
+PASS  staff can add an item
+PASS  markup in a name is shown as text
+PASS  staff can change a price
+PASS  staff can mark an item sold out
+PASS  staff can delete an item
+== Access
+PASS  a student sees Staff only on the staff page
+PASS  no uncaught page errors
+Result: 29 passed, 0 failed
+
+== node scripts/check-ui-mocked.js
+== Sign up, confirm and sign in
+PASS  the sign-up Lambda message is shown without the Cognito prefix
+PASS  SignUp, ConfirmSignUp, InitiateAuth are called in order (SignUp,SignUp,ConfirmSignUp,InitiateAuth)
+PASS  InitiateAuth uses USER_PASSWORD_AUTH
+PASS  the API gets the ID token, not the access token
+PASS  tokens are kept in sessionStorage only
+== WebSocket
+PASS  the socket connects with ?token= the ID token
+PASS  no polling while the socket is up
+PASS  a pushed order.status shows the banner without polling (37 ms)
+PASS  a late older status is ignored
+PASS  polling resumes when the socket drops
+PASS  the socket reconnects on its own
+PASS  the page goes live again
+PASS  a reload stays signed in
+PASS  sign out clears the session
+PASS  a wrong password gives a plain message
+== Token refresh
+PASS  an expiring ID token is refreshed with REFRESH_TOKEN_AUTH
+== Staff account created by an admin
+PASS  first sign-in sets a new password
+PASS  a pushed order.created appears on the board without polling
+== Photo upload
+PASS  a wrong file type is refused with a clear message
+PASS  a file over 10 MB is refused before resizing
+PASS  a damaged photo is refused
+PASS  the preview shows the photo resized to 640 wide (640 × 480 pixels, 7 KB)
+PASS  the preview is a JPEG
+PASS  the item is added, a form is requested, then the item is saved (POST,image-upload,PUT)
+PASS  the JPEG type and size are sent to the service ({"contentType":"image/jpeg","size":6958})
+PASS  the photo is POSTed to the bucket without the sign-in token
+PASS  the saved item points at its own photo
+PASS  the form and preview are cleared
+PASS  a small WebP keeps its size
+PASS  a failed upload says so, and the item has no photo address
+== Photos on the student menu
+PASS  an uploaded photo is shown
+PASS  a missing upload falls back to the bundled photo
+PASS  with neither, the drawing stays
+PASS  an image that errors is replaced by the drawing
+PASS  no uncaught page errors
+
+Result: 35 passed, 0 failed
+
+== scripts/test/run.sh
+== deploy.sh
+PASS  refuses all without ADMIN_EMAIL
+PASS  and deploys nothing
+PASS  says no when not confirmed
+PASS  all layers deploy in an order that satisfies every import
+PASS  nine stacks exist
+PASS  compute ran twice: repositories first, then services
+PASS  services end up enabled
+PASS  images are tagged with the commit id
+PASS  only ARM64 images are built
+PASS  edge receives the WebSocket URL
+PASS  published config has the real ids and WebSocket URL
+PASS  the photo list matches the photos uploaded, and the notes are left out
+PASS  config.local.json is not uploaded
+PASS  a second run of all succeeds without ADMIN_EMAIL
+PASS  and never switches the services off
+PASS  and keeps the admin email
+PASS  and does not push the same images again
+PASS  layer4 passes a chosen date
+PASS  edge changes the throttle limits
+PASS  and deploys only the edge stack
+PASS  with the new limits
+PASS  an unknown layer is rejected
+PASS  a wrong account stops the script
+PASS  a same-named stack without our tag is left alone
+== teardown.sh
+PASS  without the exact phrase nothing happens
+PASS  no delete or empty call was made
+PASS  with the phrase every stack is deleted in a valid order
+PASS  no stacks remain
+PASS  five buckets were emptied
+PASS  the menu photo bucket is emptied before its stack is deleted
+PASS  the trail is stopped before its bucket is emptied
+PASS  both repositories were emptied
+PASS  task definitions were deregistered
+PASS  and the inactive revisions deleted
+PASS  budgets are not touched by default
+PASS  running it again is harmless
+== teardown.sh when a deletion fails
+PASS  a deletion that fails once is retried and succeeds
+PASS  the bucket was emptied again before the retry
+PASS  no stacks remain after the retry
+PASS  a deletion that keeps failing stops the run
+PASS  and the other stacks are left in place
+== check-drift.sh
+PASS  the schedule reported as DELETED is not counted as drift
+PASS  it was looked up in the cafe-schedules group
+PASS  the report explains it
+PASS  all nine stacks were checked
+PASS  a missing schedule is real drift
+PASS  a disabled schedule is real drift
+PASS  a wrong-zone schedule is real drift
+PASS  a wrong-target schedule is real drift
+PASS  and the difference is named
+PASS  a disabled schedule says which property differs
+PASS  other drift in the same stack still fails
+PASS  and names the resource
+PASS  a failed detection is not reported as in sync
+== a failed stack stops the run
+PASS  deploy reports the failure
+PASS  later stacks are not attempted
+== create-test-users.sh
+PASS  creates both users
+PASS  passwords arrive intact and permanent
+PASS  passwords never appear on a command line or in output
+PASS  running again does not create them twice
+PASS  missing passwords are refused
+== build-images.sh (the pipeline's build step)
+PASS  builds both images
+PASS  writes the menu image definition
+PASS  writes the order image definition
+PASS  pushes ARM64 images tagged with the commit
+PASS  stops without a commit id
+== smoke.sh against a mock API
+PASS  all smoke checks pass against a correct API
+      21:35:11  Testing http://127.0.0.1:18437
+      == Without a token
+      PASS  GET /api/menu is refused (got 401)
+      PASS  POST /api/orders is refused (got 401)
+      == Student
+      21:35:11  signed in through Cognito
+      PASS  student reads the menu (got 200)
+      PASS  order is created through CloudFront (got 201)
+      PASS  a pickup code is returned (got yes)
+            pickup code A-001, order o1
+      PASS  student is refused on the status route (got 403)
+      == Staff finishes the test order
+      PASS  staff moves the order to Preparing (got 200)
+      PASS  staff moves the order to Ready (got 200)
+      PASS  staff moves the order to Collected (got 200)
+      == Throttling
+            60 requests, 20 at a time:
+              19 200
+              41 429
+      PASS  rapid requests are throttled with 429 (got yes)
+      
+      Result: 10 passed, 0 failed
+PASS  it fails when nothing is throttled
+PASS  it fails on a wrong password
+
+== log of the first full deployment (fake AWS)
+      21:33:34  == Layer 1: network, data, auth
+      21:33:34  == Deploying cafe-network
+      21:33:35  == Deploying cafe-data
+      21:33:35  == Building the Lambda code
+      21:33:38  == Deploying cafe-auth
+      21:33:38  == Layer 2: images, load balancer, services, edge, frontend
+      21:33:39  == Deploying cafe-compute
+      21:33:40  == Building and pushing ARM64 images, tag de3b3ab0b4b458d7c29b772ac0ae4141c2b35642
+      21:33:40  == Deploying cafe-alb
+      21:33:41  == Deploying cafe-compute
+      21:33:42  == Deploying cafe-edge
+      21:33:42  == Publishing the frontend
+      21:33:43  == Layer 3: events
+      21:33:43  == Building the Lambda code
+      21:33:44  == Deploying cafe-events
+      21:33:45  == Deploying cafe-edge
+      21:33:46  == Publishing the frontend
+      21:33:46  == Layer 4: check the daily summary (this sends the admin email)
+      21:33:46  == Layer 5: pipeline and monitoring
+      21:33:47  == Deploying cafe-pipeline
+      21:33:47  == Deploying cafe-monitoring
+      21:33:48  Done in 14 seconds
+
+Result: 69 passed, 0 failed
+
+== scripts/validate.sh
+== cfn-lint cfn-lint 1.61.0
+PASS  cfn-lint infra/alb.yaml
+PASS  cfn-lint infra/auth.yaml
+PASS  cfn-lint infra/budgets.yaml
+PASS  cfn-lint infra/compute.yaml
+PASS  cfn-lint infra/data.yaml
+PASS  cfn-lint infra/edge.yaml
+PASS  cfn-lint infra/events.yaml
+PASS  cfn-lint infra/monitoring.yaml
+PASS  cfn-lint infra/network.yaml
+PASS  cfn-lint infra/pipeline.yaml
+== sam validate --lint (SAM CLI, version 1.174.1)
+PASS  sam validate infra/alb.yaml
+        ~/Desktop/awsfinal/aws_final/infra/alb.yaml is a valid SAM Template
+PASS  sam validate infra/auth.yaml
+        ~/Desktop/awsfinal/aws_final/infra/auth.yaml is a valid SAM Template
+PASS  sam validate infra/budgets.yaml
+        ~/Desktop/awsfinal/aws_final/infra/budgets.yaml is a valid SAM Template
+PASS  sam validate infra/compute.yaml
+        ~/Desktop/awsfinal/aws_final/infra/compute.yaml is a valid SAM Template
+PASS  sam validate infra/data.yaml
+        ~/Desktop/awsfinal/aws_final/infra/data.yaml is a valid SAM Template
+PASS  sam validate infra/edge.yaml
+        ~/Desktop/awsfinal/aws_final/infra/edge.yaml is a valid SAM Template
+PASS  sam validate infra/events.yaml
+        ~/Desktop/awsfinal/aws_final/infra/events.yaml is a valid SAM Template
+PASS  sam validate infra/monitoring.yaml
+        ~/Desktop/awsfinal/aws_final/infra/monitoring.yaml is a valid SAM Template
+PASS  sam validate infra/network.yaml
+        ~/Desktop/awsfinal/aws_final/infra/network.yaml is a valid SAM Template
+PASS  sam validate infra/pipeline.yaml
+        ~/Desktop/awsfinal/aws_final/infra/pipeline.yaml is a valid SAM Template
+== aws cloudformation validate-template
+PASS  validate-template infra/alb.yaml (3865 bytes)
+        cafe-alb stack. Internal ALB, listener, target groups and the API Gateway VPC Link.
+PASS  validate-template infra/auth.yaml (4553 bytes)
+        cafe-auth stack. Cognito user pool, groups, web app client and the pre-signup Lambda.
+PASS  validate-template infra/budgets.yaml (4822 bytes)
+        cafe-budgets stack. Two account-wide monthly cost budgets with email alerts. Deploy with --stack-name cafe-budgets --tags Project=cafe.
+PASS  validate-template infra/compute.yaml (21209 bytes)
+        cafe-compute stack. ECR repositories, ECS cluster, IAM roles, log groups, ARM64 Fargate task definitions and services with auto scaling and a night-time stop.
+PASS  validate-template infra/data.yaml (7617 bytes)
+        cafe-data stack. The four DynamoDB tables and their names in Parameter Store, plus the bucket that holds packaged Lambda code (it must exist before the first stack with a Lambda function).
+PASS  validate-template infra/edge.yaml (13281 bytes)
+        cafe-edge stack. Private site and menu photo buckets, HTTP API with a Cognito JWT authorizer and the CloudFront distribution in front of them.
+PASS  validate-template infra/events.yaml (20852 bytes)
+        cafe-events stack. Orders stream to EventBridge Pipes to SQS FIFO, the WebSocket API and its Lambdas, the notifier, the admin SNS topic and the daily summary with its schedule.
+PASS  validate-template infra/monitoring.yaml (14218 bytes)
+        cafe-monitoring stack. Six alarms that email the admin topic, one dashboard and a CloudTrail trail with its log bucket.
+PASS  validate-template infra/network.yaml (5232 bytes)
+        cafe-network stack. VPC, two public subnets in two AZs and security groups. No NAT Gateway.
+PASS  validate-template infra/pipeline.yaml (16221 bytes)
+        cafe-pipeline stack. A push to GitHub runs lint and tests, builds and pushes the ARM64 images, deploys both ECS services and publishes the frontend.
+== project rules (tags, deletion policy, IAM, exports, account ids)
+PASS  check-templates
+        templates: 10  resources: 127 (94 tagged Project=cafe, 33 types without tags)
+        IAM statements: 51  actions checked: 89
+        exports: 56  imports: 102
+        wildcard exception: ecs:ListTasks only takes a container instance, which Fargate lacks
+        0 problem(s)
+
+Validation finished: 0 failure(s)

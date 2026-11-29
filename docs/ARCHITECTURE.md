@@ -2,6 +2,8 @@
 
 Request path: browser → CloudFront → S3 (site) or HTTP API (`/api/*`, Cognito JWT, throttled) → VPC Link → internal ALB → ECS Fargate (menu-service, order-service) → DynamoDB.
 
+Menu photos: the menu service signs an upload, the browser posts the photo to the private `cafe-menu-images-<account>-us-east-1` bucket (in `cafe-edge`), and CloudFront serves it at `/images/menu/*` through the same Origin Access Control; the `cafe-images-path` function removes `/images`.
+
 Event path: `cafe-orders` stream → EventBridge Pipe → `cafe-notify.fifo` → notifier Lambda → WebSocket API → browsers. Failures go to `cafe-notify-dlq.fifo` after 3 receives.
 
 Daily: EventBridge Scheduler (20:00 Asia/Thimphu) → summary Lambda → `cafe-summaries` and SNS `cafe-admin`.
@@ -17,7 +19,7 @@ Delivery: push to `main` → CodePipeline → CodeBuild (lint, tests, images to 
 | `cafe-auth` | `infra/auth.yaml` | 1 | Cognito user pool `cafe-users` (email sign-in, immutable email), `student` and `staff` groups, the web app client and the pre-signup Lambda. | `AllowedEmailDomains` | nothing |
 | `cafe-alb` | `infra/alb.yaml` | 2 | Internal ALB, HTTP listener, the two target groups, the `/api/menu*` rule and the API Gateway VPC Link. | none | network |
 | `cafe-compute` | `infra/compute.yaml` | 2 | ECR repositories, ECS cluster, execution and task roles, log groups, ARM64 task definitions, services, auto scaling and the night-time stop. | `DeployServices`, `ImageTag`, `DesiredCount`, `EnableXRay`, `AdotImage` | network, data, alb |
-| `cafe-edge` | `infra/edge.yaml` | 2 | Private site bucket with Origin Access Control, HTTP API with the Cognito JWT authorizer and throttling, and CloudFront. | `ThrottleRateLimit`, `ThrottleBurstLimit`, `WebSocketUrl` | auth, alb |
+| `cafe-edge` | `infra/edge.yaml` | 2 | Private site and menu photo buckets with Origin Access Control, HTTP API with the Cognito JWT authorizer and throttling, and CloudFront. | `ThrottleRateLimit`, `ThrottleBurstLimit`, `WebSocketUrl` | auth, alb |
 | `cafe-events` | `infra/events.yaml` | 3 | SQS FIFO queue and DLQ, EventBridge Pipe, SNS topic `cafe-admin`, WebSocket API, the WebSocket, notifier and summary Lambdas, the 8 pm schedule and the WebSocket URL in Parameter Store. | `AdminEmail` (required), `StaffGroup` | data, auth |
 | `cafe-pipeline` | `infra/pipeline.yaml` | 5 | GitHub connection, artifact bucket, two CodeBuild projects and the pipeline. | `GitHubRepo`, `BranchName` | auth, compute, edge, events |
 | `cafe-monitoring` | `infra/monitoring.yaml` | 5 | Six alarms to `cafe-admin`, the dashboard `cafe-dashboard`, and the CloudTrail trail `cafe-trail` with its log bucket. | none | alb, compute, edge, events |

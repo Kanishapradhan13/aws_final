@@ -1,0 +1,5 @@
+21:25:11  AWS account <account>, region us-east-1, as arn:aws:iam::<account>:user/Namgyel
+cafe-edge: IN SYNC
+cafe-compute: IN SYNC
+
+2 stack(s) checked, 0 drifted

@@ -1,0 +1,139 @@
+Note: this run was stopped during "log file integrity validation" (aws cloudtrail validate-logs), which had
+not returned after more than 10 minutes, so that check and the sections after it did not run this time.
+The one FAIL is the checker's rule, not the system: it required every extra CloudFront path to be HTTPS only,
+but the new /images/menu/* path redirects HTTP to HTTPS like the site does (confirmed: HTTP 301 to https).
+The rule in scripts/security-check.js now says so; the full check was not run again.
+
+Security check, 2026-11-29T15:26:23.422Z
+Site https://d2gtolk77d9qq0.cloudfront.net
+
+== Network: the only way in is CloudFront and API Gateway
+PASS    the load balancer is internal
+PASS    its 2 network interfaces have no public address
+PASS    its DNS name resolves only to private addresses: 10.0.0.140, 10.0.1.110
+PASS    request to the load balancer from the internet: 000 (no connection)
+PASS    2 running task(s) to test
+PASS    cafe-order-service task public address 13.218.80.130 refuses ports 3000:000 80:000 443:000 22:000
+PASS    cafe-menu-service task public address 13.222.101.192 refuses ports 3000:000 80:000 443:000 22:000
+PASS    control: the intended path answers (401 without a token)
+
+== Security groups
+        cafe-vpclink-sg: in [none]  out [80<>cafe-alb-sg]
+        cafe-alb-sg: in [80<>cafe-vpclink-sg]  out [3000<>cafe-task-sg]
+        cafe-task-sg: in [3000<>cafe-alb-sg]  out [443<>0.0.0.0/0]
+PASS    VPC Link group accepts nothing
+PASS    VPC Link group can only reach the load balancer on 80
+PASS    load balancer accepts only the VPC Link on 80
+PASS    load balancer can only reach the tasks on 3000
+PASS    tasks accept only the load balancer on 3000
+PASS    tasks can only send HTTPS (needed to reach AWS without a NAT Gateway)
+PASS    nothing uses the VPC default security group (6 network interfaces checked)
+FINDING the VPC default security group keeps its AWS default rules; it is unused
+FINDING no VPC flow logs
+
+== API Gateway and CloudFront
+PASS    every HTTP route needs a JWT: ANY /api/{proxy+} (JWT)
+PASS    a forged staff token is refused (401)
+PASS    the API's own address also needs a token (401)
+FINDING the HTTP API address is reachable without CloudFront (authorisation and throttling still apply)
+PASS    WebSocket $connect uses the Lambda authorizer
+PASS    WebSocket logging is off, so tokens in the query string are not logged
+FINDING the WebSocket token travels in the query string (browsers cannot set headers on a WebSocket)
+FAIL    CloudFront redirects HTTP to HTTPS for the site and allows only HTTPS for the API
+PASS    plain HTTP is redirected (301)
+FINDING default CloudFront certificate, so the minimum TLS version is TLSv1
+PASS    the site sends HSTS, content security policy, content type and frame headers
+PASS    API responses carry the headers too
+FINDING no AWS WAF web ACL
+
+== S3 buckets
+PASS    cafe-artifacts-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    cafe-code-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    cafe-menu-images-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    cafe-site-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    cafe-trail-logs-<account>-us-east-1: all public access blocked, policy not public
+PASS      encrypted (AES256), ACLs disabled (BucketOwnerEnforced)
+PASS      the policy refuses requests that are not HTTPS
+PASS    site bucket policy allows only s3:GetObject by this CloudFront distribution
+PASS    reading the site bucket directly: 403
+PASS    the same file through CloudFront: 200
+
+== IAM roles named cafe-
+PASS    cafe-codebuild-role
+        Resource "*": ecr:GetAuthorizationToken
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/codebuild/cafe-build:*
+        ends in a wildcard: arn:aws:s3:::cafe-artifacts-<account>-us-east-1/*
+PASS    cafe-codepipeline-role
+        Resource "*": ecs:ListTasks (with condition), ecs:DescribeTaskDefinition
+        ends in a wildcard: arn:aws:s3:::cafe-artifacts-<account>-us-east-1/*
+        ends in a wildcard: arn:aws:ecs:us-east-1:<account>:task/cafe-cluster/*
+        ends in a wildcard: arn:aws:ecs:us-east-1:<account>:task-definition/cafe-menu:*
+        ends in a wildcard: arn:aws:ecs:us-east-1:<account>:task-definition/cafe-order:*
+PASS    cafe-ecs-execution-role
+        Resource "*": ecr:GetAuthorizationToken
+        ends in a wildcard: arn:aws:ssm:us-east-1:<account>:parameter/cafe/*
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/ecs/cafe-menu:*
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/ecs/cafe-order:*
+PASS    cafe-frontend-deploy-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/codebuild/cafe-frontend:*
+        ends in a wildcard: arn:aws:s3:::cafe-artifacts-<account>-us-east-1/*
+        ends in a wildcard: arn:aws:s3:::cafe-site-<account>-us-east-1/*
+PASS    cafe-menu-task-role
+        ends in a wildcard: arn:aws:s3:::cafe-menu-images-<account>-us-east-1/menu/*
+PASS    cafe-notifier-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-notifier:*
+        ends in a wildcard: arn:aws:execute-api:us-east-1:<account>:hzf5s125qk/prod/POST/@connections/*
+PASS    cafe-order-task-role
+PASS    cafe-pipes-role
+        Resource "*": dynamodb:ListStreams
+PASS    cafe-scheduler-role
+PASS    cafe-signup-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-signup:*
+PASS    cafe-summary-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-summary:*
+PASS    cafe-ws-authorizer-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-ws-authorizer:*
+PASS    cafe-ws-connect-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-ws-connect:*
+PASS    cafe-ws-disconnect-role
+        ends in a wildcard: arn:aws:logs:us-east-1:<account>:log-group:/aws/lambda/cafe-ws-disconnect:*
+        14 roles. IAM Access Analyzer policy validation: {"ERROR":0,"SECURITY_WARNING":0,"WARNING":0,"SUGGESTION":0}
+PASS    Access Analyzer reports no errors or security warnings
+PASS    cafe-signup: every invoke permission is limited to a source ARN
+PASS    cafe-ws-connect: every invoke permission is limited to a source ARN
+PASS    cafe-ws-disconnect: every invoke permission is limited to a source ARN
+PASS    cafe-ws-authorizer: every invoke permission is limited to a source ARN
+
+== Encryption
+PASS    cafe-menu: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+PASS    cafe-orders: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+PASS    cafe-connections: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+PASS    cafe-summaries: encrypted with KMS (AWS managed key)
+        point in time recovery DISABLED
+FINDING no point in time recovery on the tables
+PASS    cafe-notify.fifo: SQS managed encryption
+PASS    cafe-notify-dlq.fifo: SQS managed encryption
+PASS    cafe-menu-service: encrypted (AES256), scan on push
+        image tags are mutable
+PASS    cafe-order-service: encrypted (AES256), scan on push
+        image tags are mutable
+FINDING ECR image tags are mutable
+FINDING the SNS topic cafe-admin is not encrypted at rest with KMS
+
+== Audit trail
+PASS    cafe-trail is logging with no delivery error
+PASS    latest log file delivered 1 minute(s) ago
+PASS    log file validation is on
+
+plain http on the photo path: 301 -> https://d2gtolk77d9qq0.cloudfront.net/images/menu/x.jpg

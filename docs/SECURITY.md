@@ -9,7 +9,7 @@ Run on 2026-11-29 with `scripts/security-check.js`, which only reads. The first 
 | Network | The load balancer is internal, its interfaces have no public address and it cannot be reached from the internet. Both tasks' public addresses refuse ports 3000, 80, 443 and 22 |
 | Security groups | VPC Link → load balancer (80) → tasks (3000), nothing else inbound. Tasks send only HTTPS |
 | API | Every HTTP route needs a Cognito token; a forged staff token gets 401. WebSocket connections go through the authorizer and are not logged. HTTP redirects to HTTPS |
-| S3 | All four buckets block public access, are encrypted, have ACLs off and refuse requests that are not HTTPS. The site bucket answers 403 directly and allows only this CloudFront distribution |
+| S3 | All four buckets (five since the photo upload) block public access, are encrypted, have ACLs off and refuse requests that are not HTTPS. The site bucket answers 403 directly and allows only this CloudFront distribution |
 | IAM | 14 roles, no managed policies, no wildcard actions, trusted only by AWS services. `*` resources only where AWS requires it (plus `ecs:ListTasks`, limited by a condition). Access Analyzer: no errors or warnings. Lambda invoke permissions are limited to a source |
 | Encryption | The four tables (KMS), both queues, both image repositories and all buckets |
 | Audit | CloudTrail logging with recent delivery; log file validation found nothing invalid |
@@ -18,6 +18,24 @@ Run on 2026-11-29 with `scripts/security-check.js`, which only reads. The first 
 | Images | Newest images have no scan findings after `apk upgrade` |
 | Browser headers | CloudFront adds HSTS, a content security policy, `nosniff`, `DENY` framing and `no-referrer` to every response; a browser run showed the policy blocks nothing the app needs |
 | Containers | Read only root filesystem, only `/tmp` writable, non-root user |
+
+## Menu photo upload (added 2026-11-29)
+
+| Area | Control | Shown by |
+| --- | --- | --- |
+| Bucket | `cafe-menu-images-*`: all public access blocked, AES-256, ACLs off, plain HTTP refused, readable only by this CloudFront distribution under `menu/` | bucket and IAM output; direct read and plain HTTP both 403 |
+| Who can upload | Only the `staff` group can get a signed form (student 403, no token 401) | upload test |
+| What can be uploaded | The signed policy fixes the key, the content type and 1 byte to 2 MB, for 5 minutes. S3 refused a larger file, another type and another key | upload test |
+| Where from | CORS allows POST from the site's address only | upload test |
+| IAM | `cafe-menu-task-role` may put and delete objects under `menu/` only; it cannot read or list the bucket or write elsewhere (policy simulator) | bucket and IAM output |
+| Stored address | `imageUrl` is accepted only as the item's own `/images/menu/{itemId}.jpg` | unit and upload tests |
+| Browser | Photos carry the same security headers as the site, including `nosniff`; the content security policy gained only the bucket's address in `connect-src` | upload test |
+
+Evidence is in `docs/evidence/phase-e-upload/`. A partial run of `security-check.js` afterwards (`20261129-151948Z-security-check.txt`) passed the bucket checks for all five buckets and every IAM role; its CloudTrail validation step did not return, so the later checks did not run, and one CloudFront rule was corrected to expect a redirect on the photo path. Accepted risks:
+
+- **File contents are not inspected.** S3 checks the declared type and the size, not the bytes. Only staff can upload, the object is always served as the declared image type with `nosniff`, and nothing runs it.
+- **A signed form can be reused until it expires** (5 minutes), for the same key only.
+- The CORS rule is not access control: a request sent without a browser still needs a valid signed form.
 
 ## Findings
 

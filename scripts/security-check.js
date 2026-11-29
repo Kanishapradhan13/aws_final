@@ -104,7 +104,8 @@ const stage = aws('apigatewayv2', 'get-stage', '--api-id', new URL(wsUrl).hostna
 check(!stage.AccessLogSettings && stage.DefaultRouteSettings.LoggingLevel === 'OFF' && !stage.DefaultRouteSettings.DataTraceEnabled, 'WebSocket logging is off, so tokens in the query string are not logged');
 finding('the WebSocket token travels in the query string (browsers cannot set headers on a WebSocket)');
 const dist = aws('cloudfront', 'get-distribution', '--id', distId).Distribution.DistributionConfig;
-check(dist.DefaultCacheBehavior.ViewerProtocolPolicy === 'redirect-to-https' && dist.CacheBehaviors.Items.every((b) => b.ViewerProtocolPolicy === 'https-only'), 'CloudFront redirects HTTP to HTTPS for the site and allows only HTTPS for the API');
+// The API takes HTTPS only. Static files, the menu photos included, redirect.
+check(dist.DefaultCacheBehavior.ViewerProtocolPolicy === 'redirect-to-https' && dist.CacheBehaviors.Items.every((b) => b.ViewerProtocolPolicy === (b.PathPattern === '/api/*' ? 'https-only' : 'redirect-to-https')), 'CloudFront redirects HTTP to HTTPS for the site and menu photos and allows only HTTPS for the API');
 code = http(site.replace('https:', 'http:'));
 check(code === '301', `plain HTTP is redirected (${code})`);
 if (dist.ViewerCertificate.CloudFrontDefaultCertificate) finding(`default CloudFront certificate, so the minimum TLS version is ${dist.ViewerCertificate.MinimumProtocolVersion}`);

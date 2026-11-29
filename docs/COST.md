@@ -17,6 +17,8 @@ Worked out from the templates in `infra/`, with us-east-1 on-demand prices read 
 | Requests and data | HTTP and WebSocket APIs, DynamoDB, Lambda, SQS, Pipes, SNS, S3, ECR, KMS | about 50,000 API calls and 500 orders | $0.10 |
 | **Total** | | | **about $1.30** |
 
+**Menu photos** add almost nothing: a resized photo is about 50 KB, so even 500 of them are 25 MB, under $0.001 a month in S3. Uploads and reads are a few thousand requests at most (well under $0.01 a day), and the CloudFront Function is within its free allowance of 2 million runs a month. The total above is unchanged.
+
 CloudFront, Cognito (Lite), Lambda, SQS and SNS email are expected to stay within their free allowances at this scale. EventBridge Scheduler costs nothing noticeable at one run a day. The free copy of management events applies to one trail per region: no trail existed in us-east-1 when this was written, and if someone else in the shared account adds one, a second copy is charged at $2.00 per 100,000 events. A fourth or later CloudWatch dashboard in the account adds $3 a month.
 
 ## Other situations

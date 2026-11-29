@@ -1,0 +1,8 @@
+Test order cleanup, 2026-11-29T15:24:48Z
+deleted A-013 (Collected) 9c1f9fd2-5aea-4a96-9446-9d9402fd2819
+deleted A-012 (Collected) 271a0f47-126c-4042-aea9-61df5e92fd4a
+deleted A-014 (Collected) ad17b929-96ef-49ba-8b02-bf25c97f71bb
+orders before the tests: 11, now: 11
+the orders that existed before are unchanged
+the menu is as before (9 items)
+objects in the photo bucket: None

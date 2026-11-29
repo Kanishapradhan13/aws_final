@@ -1,0 +1,21 @@
+Testing https://d2gtolk77d9qq0.cloudfront.net
+PASS  student signs in through Cognito in the browser
+PASS  the menu loads through CloudFront
+PASS  an order placed in the browser returns a pickup code (A-013)
+      saved 20261129-151948Z-cloudfront-student-pickup-code.png
+PASS  the order is on the staff board
+      saved 20261129-151948Z-cloudfront-staff-board-websocket.png
+PASS  the student page is live over the WebSocket
+PASS  the staff page is live over the WebSocket
+PASS  the Ready banner appears in under 2 seconds (1317 ms after the staff click)
+      saved 20261129-151948Z-cloudfront-student-ready-by-websocket.png
+PASS  staff mark the order collected
+      POST /api/orders -> 201
+      PATCH /api/orders/9c1f9fd2-5aea-4a96-9446-9d9402fd2819/status -> 200
+      PATCH /api/orders/9c1f9fd2-5aea-4a96-9446-9d9402fd2819/status -> 200
+      PATCH /api/orders/9c1f9fd2-5aea-4a96-9446-9d9402fd2819/status -> 200
+PASS  no uncaught page errors
+PASS  the site sends a content security policy
+PASS  the content security policy blocked nothing
+
+Result: 11 passed, 0 failed
