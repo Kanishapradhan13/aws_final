@@ -134,7 +134,7 @@ About $1.30 on a normal day and $1.10 when idle (estimates; the tasks stop from 
 | --- | --- |
 | `services/menu`, `services/order` | Express services, Dockerfiles, unit tests |
 | `lambdas/` | `signup`, `ws-authorizer`, `ws-connect`, `ws-disconnect`, `notifier`, `summary`, with tests |
-| `frontend/` | plain HTML, CSS and ES modules, no build step (`index.html` students, `staff.html` staff) |
+| `frontend/` | plain HTML, CSS and ES modules, no build step (`index.html` students, `staff.html` staff); icons are inline SVG, with no images or remote fonts |
 | `infra/` | one CloudFormation or SAM template per stack, `budgets.yaml`, two buildspecs |
 | `scripts/` | deploy, teardown, checks, load test |
 | `docs/` | documents, screenshots, evidence |
@@ -142,8 +142,10 @@ About $1.30 on a normal day and $1.10 when idle (estimates; the tasks stop from 
 
 ## Known limitations
 
-- **The 3 open order limit is not strict under load.** order-service checks the `byStudent` index and then writes. It handles each student's requests one at a time inside a task, but with several tasks, or if the index lags, simultaneous requests from one student can go over 3.
+- **The 3 open order limit is not strict by design.** order-service checks the `byStudent` index and then writes. It handles each student's requests one at a time inside a task. On the deployed system with one task it held, including 10 simultaneous requests, but with several tasks, or if the index lags, simultaneous requests from one student can go over 3.
 - No food photos and no X-Ray tracing.
-- Menu editing and self sign-up have not been exercised end to end on the deployed system.
+- Self sign-up has not been run end to end on the deployed system. Menu editing (add, edit, mark unavailable, delete), the 3 order limit and the polling fallback have been proven there.
+- A live student page shows an order placed on another device only after its status next changes, or after a reload.
+- Menu descriptions and category icons are worked out in the browser; the menu table stores only name, price and availability.
 
 The full list is in [docs/TECHNICAL.md](docs/TECHNICAL.md#known-limitations).

@@ -3,13 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6f2c0e">
   <title>CST Cafe</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <h1>CST Cafe</h1>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9h12v5a6 6 0 0 1-12 0z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c-1 1.2 1 2.3 0 3.5"/><path d="M12 3c-1 1.2 1 2.3 0 3.5"/>
+        </svg>
+      </span>
+      <div>
+        <h1>CST Cafe</h1>
+        <p class="tagline">Order ahead, skip the queue</p>
+      </div>
+    </div>
     <div class="topbar-right">
       <span id="connection" class="pill" hidden></span>
       <span id="who"></span>
@@ -18,25 +29,29 @@
     </div>
   </header>
   <div id="ready-banner" class="banner" role="status" aria-live="assertive" hidden></div>
-  <p id="message" class="message" role="alert" hidden></p>
+  <div id="message" class="message" role="alert" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
 
   <main>
     <section id="auth" hidden></section>
 
     <div id="app" class="student-layout" hidden>
       <section id="new-order" class="card pickup" hidden></section>
-      <section class="card">
+      <section class="menu-section">
         <h2>Menu</h2>
-        <div id="menu" aria-live="polite"></div>
+        <div id="menu" class="menu-grid" aria-live="polite"></div>
       </section>
-      <section class="card">
-        <h2>Your cart</h2>
-        <div id="cart"></div>
-      </section>
-      <section class="card wide">
-        <h2>My orders</h2>
-        <div id="orders"></div>
-      </section>
+      <div class="side">
+        <section id="cart-card" class="card">
+          <h2>Your cart</h2>
+          <div id="cart"></div>
+        </section>
+        <section class="card">
+          <h2>My orders</h2>
+          <div id="orders"></div>
+        </section>
+      </div>
+      <a id="cart-bar" class="cart-bar" href="#cart-card" hidden></a>
     </div>
   </main>
   <noscript>This page needs JavaScript.</noscript>

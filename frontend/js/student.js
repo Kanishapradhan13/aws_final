@@ -1,12 +1,15 @@
 /** Student page: menu, cart, ordering and live order status. */
 import { askToNotify, beep, notify, unlockAudio } from './alerts.js';
-import { $, el, money, showConnection, showMessage, withBusy } from './dom.js';
+import { $, el, emptyState, money, showConnection, showMessage, showToast, withBusy } from './dom.js';
+import { icon } from './icons.js';
 import { createLiveUpdates } from './live.js';
-import { createOrderStore } from './order-store.js';
+import { describe, thumbnail } from './menu-view.js';
+import { createOrderStore, STATUSES } from './order-store.js';
 import { startPage } from './page.js';
 
 const MAX_QTY = 20;
 const MAX_COLLECTED_SHOWN = 5;
+const STEP_ICONS = { Placed: 'receipt', Preparing: 'flame', Ready: 'bell', Collected: 'bag' };
 
 unlockAudio();
 
@@ -21,7 +24,9 @@ startPage(({ config, auth, api, user }) => {
   $('#app').hidden = false;
   $('#staff-link').hidden = !user.isStaff;
 
-  const empty = (text) => el('p', { className: 'empty' }, text);
+  // The last status drawn for each order, so that only a change is animated.
+  const shown = new Map();
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- menu and cart ----------
   async function loadMenu() {
@@ -29,8 +34,8 @@ startPage(({ config, auth, api, user }) => {
       menu = await api.menu();
     } catch (err) {
       if (!menu) {
-        $('#menu').replaceChildren(empty('The menu did not load.'),
-          el('button', { type: 'button', onclick: loadMenu }, 'Try again'));
+        $('#menu').replaceChildren(emptyState('alert', 'The menu did not load.',
+          el('button', { type: 'button', onclick: loadMenu }, 'Try again')));
       }
       showMessage(err.message);
       return;
@@ -51,42 +56,60 @@ startPage(({ config, auth, api, user }) => {
   }
 
   function renderMenu() {
-    if (!menu.length) return $('#menu').replaceChildren(empty('Nothing is on the menu yet.'));
+    if (!menu.length) return $('#menu').replaceChildren(emptyState('other', 'Nothing is on the menu yet.'));
     $('#menu').replaceChildren(...menu.map((item) => el('div', {
       className: `item ${item.available ? '' : 'sold-out'}`,
       dataset: { item: item.itemId },
     },
-    el('div', {},
-      el('strong', {}, item.name),
-      !item.available && el('span', { className: 'tag' }, 'Sold out'),
-      el('div', { className: 'muted' }, money(item.priceNu))),
-    el('button', {
-      type: 'button',
-      disabled: !item.available,
-      'aria-label': `Add ${item.name}`,
-      onclick: () => change(item.itemId, 1),
-    }, 'Add'))));
+    thumbnail(item),
+    el('div', { className: 'item-body' },
+      el('div', { className: 'item-name' },
+        el('strong', {}, item.name),
+        !item.available && el('span', { className: 'tag' }, 'Sold out')),
+      el('p', { className: 'desc' }, describe(item)),
+      el('div', { className: 'item-foot' },
+        el('span', { className: 'price' }, money(item.priceNu)),
+        el('button', {
+          type: 'button',
+          className: 'add',
+          disabled: !item.available,
+          'aria-label': `Add ${item.name}`,
+          onclick: () => change(item.itemId, 1),
+        }, icon('plus'), 'Add'))))));
+  }
+
+  /** The bar that keeps the cart within reach on a phone. */
+  function renderCartBar(lines, total) {
+    const bar = $('#cart-bar');
+    const count = lines.reduce((sum, l) => sum + l.qty, 0);
+    bar.hidden = !count;
+    document.body.classList.toggle('has-cart-bar', Boolean(count));
+    bar.replaceChildren(icon('cart'),
+      el('span', {}, `${count} ${count === 1 ? 'item' : 'items'} · ${money(total)}`),
+      el('strong', {}, 'View cart'));
   }
 
   function renderCart() {
     const lines = [...cart].map(([itemId, qty]) => ({ ...menu.find((i) => i.itemId === itemId), qty }));
-    if (!lines.length) return $('#cart').replaceChildren(empty('Your cart is empty.'));
     const total = lines.reduce((sum, l) => sum + l.priceNu * l.qty, 0);
-    const step = (line, by, text, label) => el('button', {
-      type: 'button', className: 'ghost', 'aria-label': `${label} ${line.name}`,
+    renderCartBar(lines, total);
+    if (!lines.length) return $('#cart').replaceChildren(emptyState('cart', 'Your cart is empty.'));
+    const step = (line, by, iconName, label) => el('button', {
+      type: 'button', className: 'round', 'aria-label': `${label} ${line.name}`,
       onclick: () => change(line.itemId, by),
-    }, text);
+    }, icon(iconName));
 
     $('#cart').replaceChildren(
-      ...lines.map((line) => el('div', { className: 'item' },
-        el('div', {}, line.name, el('div', { className: 'muted' }, money(line.priceNu * line.qty))),
+      ...lines.map((line) => el('div', { className: 'cart-line' },
+        thumbnail(line, 'small'),
+        el('div', { className: 'cart-name' }, line.name, el('div', { className: 'muted' }, money(line.priceNu * line.qty))),
         el('div', { className: 'stepper' },
-          step(line, -1, '−', 'One less'), el('span', {}, String(line.qty)), step(line, 1, '+', 'One more')))),
+          step(line, -1, 'minus', 'One less'), el('span', {}, String(line.qty)), step(line, 1, 'plus', 'One more')))),
       el('div', { className: 'total' }, el('span', {}, 'Total'), el('span', {}, money(total))),
       el('button', {
-        type: 'button', id: 'place-order', className: 'block', disabled: placing,
+        type: 'button', id: 'place-order', className: 'block big', disabled: placing,
         onclick: (event) => placeOrder(event.currentTarget),
-      }, placing ? 'Placing order…' : 'Place order (pay at pickup)'),
+      }, icon('bag'), placing ? 'Placing order…' : 'Place order (pay at pickup)'),
     );
   }
 
@@ -105,7 +128,8 @@ startPage(({ config, auth, api, user }) => {
           el('div', { className: 'code' }, pickupCode),
           el('p', { className: 'muted' }, 'Pay when you collect it.'));
         $('#new-order').hidden = false;
-        $('#new-order').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        $('#new-order').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'nearest' });
+        showToast(`Order ${pickupCode} placed`);
         await refreshOrders().catch(() => {});
       } catch (err) {
         // Most likely something sold out: show the current menu.
@@ -120,22 +144,43 @@ startPage(({ config, auth, api, user }) => {
   }
 
   // ---------- orders ----------
+  /**
+   * The four steps of an order. The step names are drawn by the style sheet, so
+   * the current status appears as text only once, in the status label.
+   */
+  function tracker(status) {
+    const at = STATUSES.indexOf(status);
+    return el('div', {
+      className: 'tracker', role: 'img',
+      'aria-label': `Order progress: step ${at + 1} of ${STATUSES.length}, ${status}`,
+    }, ...STATUSES.map((name, i) => el('span', {
+      className: `step ${i < at ? 'done' : ''} ${i === at ? 'current' : ''}`.trim(),
+      dataset: { label: name },
+    }, el('span', { className: 'dot' }, icon(i < at ? 'check' : STEP_ICONS[name])))));
+  }
+
+  function orderCard(o) {
+    const changed = shown.has(o.orderId) && shown.get(o.orderId) !== o.status;
+    shown.set(o.orderId, o.status);
+    return el('article', {
+      className: `order ${o.status.toLowerCase()} ${changed ? 'changed' : ''}`.trim(),
+      dataset: { order: o.orderId },
+    },
+    el('div', { className: 'order-head' },
+      el('span', { className: 'code' }, o.pickupCode),
+      el('span', { className: `status ${o.status}` }, o.status)),
+    o.status !== 'Collected' && tracker(o.status),
+    el('div', { className: 'order-items' }, o.items.map((i) => `${i.qty} × ${i.name}`).join(', ')),
+    el('div', { className: 'muted' }, `${money(o.totalNu)} · ${new Date(o.createdAt).toLocaleString()}`));
+  }
+
   function renderOrders() {
     const all = store.all().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const open = all.filter((o) => o.status !== 'Collected');
     const done = all.filter((o) => o.status === 'Collected').slice(0, MAX_COLLECTED_SHOWN);
 
-    if (!all.length) $('#orders').replaceChildren(empty('You have no orders yet.'));
-    else {
-      $('#orders').replaceChildren(...[...open, ...done].map((o) => el('article', {
-        className: 'order', dataset: { order: o.orderId },
-      },
-      el('div', { className: 'order-head' },
-        el('span', { className: 'code' }, o.pickupCode),
-        el('span', { className: `status ${o.status}` }, o.status)),
-      el('div', {}, o.items.map((i) => `${i.qty} × ${i.name}`).join(', ')),
-      el('div', { className: 'muted' }, `${money(o.totalNu)} · ${new Date(o.createdAt).toLocaleString()}`))));
-    }
+    if (!all.length) $('#orders').replaceChildren(emptyState('receipt', 'You have no orders yet.'));
+    else $('#orders').replaceChildren(...[...open, ...done].map(orderCard));
     // The big code card is no longer needed once that order has been collected.
     if (done.some((o) => o.orderId === newOrderId)) $('#new-order').hidden = true;
     renderBanner(all);
@@ -148,6 +193,7 @@ startPage(({ config, auth, api, user }) => {
     if (!ready.length) return banner.replaceChildren();
     const codes = ready.map((o) => o.pickupCode).join(', ');
     banner.replaceChildren(
+      icon('bell', 'ring'),
       el('span', {}, `Order ${codes} is ready for pickup!`),
       el('button', {
         type: 'button',
@@ -184,9 +230,9 @@ startPage(({ config, auth, api, user }) => {
     redraw();
   }
 
-  $('#menu').replaceChildren(empty('Loading the menu…'));
-  $('#cart').replaceChildren(empty('Your cart is empty.'));
-  $('#orders').replaceChildren(empty('Loading your orders…'));
+  $('#menu').replaceChildren(emptyState('loading', 'Loading the menu…'));
+  $('#cart').replaceChildren(emptyState('cart', 'Your cart is empty.'));
+  $('#orders').replaceChildren(emptyState('loading', 'Loading your orders…'));
   loadMenu();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMenu(); });
   setInterval(() => { if (!document.hidden) loadMenu(); }, 60_000);
@@ -200,7 +246,7 @@ startPage(({ config, auth, api, user }) => {
       try {
         await refreshOrders();
       } catch (err) {
-        if (!store.isLoaded()) $('#orders').replaceChildren(empty('Your orders did not load. Retrying…'));
+        if (!store.isLoaded()) $('#orders').replaceChildren(emptyState('alert', 'Your orders did not load. Retrying…'));
         throw err;
       }
     },
