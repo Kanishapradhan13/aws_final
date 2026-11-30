@@ -4,8 +4,8 @@ DSO303 AWS Cloud Architecture, final project report. College of Science and Tech
 
 ## 1. Summary
 
-Students sign in, order food for pickup and are told on screen when it is ready ([screenshot](evidence/phase-e-upload/20261129-151948Z-cloudfront-student-ready-by-websocket.png)).
-Canteen staff move orders along a live board; an evening summary is published to the admin by email ([staff board](evidence/phase-e-upload/20261129-151948Z-cloudfront-staff-board-websocket.png), [summary run](evidence/phase-f/20261130-031715Z-scheduled-summary-observed.txt)).
+Students sign in, order food for pickup and are told on screen when it is ready ([screenshot](screenshots/09-site-student-ready-banner.png)).
+Canteen staff move orders along a live board; an evening summary is published to the admin by email ([staff board](screenshots/06-site-staff-board-new-order.png), [summary run](evidence/phase-f/20261130-031715Z-scheduled-summary-observed.txt)).
 It runs on AWS in `us-east-1`, defined by 10 CloudFormation stacks with 127 resources ([inventory](architecture/INVENTORY.md)).
 The system was deleted and rebuilt from code in 22 minutes 34 seconds ([evidence](evidence/phase-d2a/20261129-001135Z-rebuild-deploy-all.txt)). The load target was only partly met and X-Ray is not built ([requirements](REQUIREMENTS.md)).
 Repository: <https://github.com/Kanishapradhan13/aws_final>
@@ -199,7 +199,7 @@ FilterCriteria:
 
 ### Frontend
 
-Plain HTML, CSS and JavaScript with no build step: a student page and a staff page ([student menu](evidence/phase-e-upload/20261129-151948Z-aws-student-menu-bundled-photos.png), [staff add item](evidence/phase-e-upload/20261129-151948Z-aws-staff-photo-preview.png)). Staff photos are shrunk to 640 pixels in the browser and sent to a private bucket with a five minute signed form ([upload test](evidence/phase-e-upload/20261129-151948Z-aws-upload-test.txt)).
+Plain HTML, CSS and JavaScript with no build step: a student page and a staff page ([student menu](screenshots/02-site-student-menu.png), [staff add item](evidence/phase-e-upload/20261129-151948Z-aws-staff-photo-preview.png)). Staff photos are shrunk to 640 pixels in the browser and sent to a private bucket with a five minute signed form ([upload test](evidence/phase-e-upload/20261129-151948Z-aws-upload-test.txt)).
 
 ## 6. Deployment and CI/CD
 
@@ -412,13 +412,13 @@ Full list with what each proves: [screenshots/INDEX.md](screenshots/INDEX.md). A
 
 | Images | Content | Note |
 | --- | --- | --- |
-| 01 | Sign-in page | Current design, retaken 2026-11-30 |
-| 02 to 11 | Live site | **Old page design**; the current design is in the `evidence/phase-e-upload/` images |
+| 01 to 09, 11 | Live site | Current design, retaken 2026-11-30 |
+| 10 | Phone-sized screen | **Old page design** |
 | 20 to 33 | AWS console | Image 25 predates the photo bucket origin |
 | 40 to 48, 70 to 73 | Metrics and load charts | |
 | 50 to 58 | Command line proof | |
 | 60, 61 | First diagrams | Replaced by the diagrams in `architecture/` |
-| 80 to 88 | Menu, order limit, polling tests | Old page design |
+| 80 to 88 | Menu, order limit, polling tests | Current design, retaken 2026-11-30 |
 
 ### Image credits
 

@@ -437,7 +437,7 @@ Every image and what it proves is listed in [screenshots/INDEX.md](screenshots/I
 | 84 | [84-d3-menu-item-deleted.png](screenshots/84-d3-menu-item-deleted.png) | The item is deleted and the menu is as before |
 | 85 | [85-d3-limit-fourth-order-refused.png](screenshots/85-d3-limit-fourth-order-refused.png) | The fourth open order is refused with a clear message |
 | 86 | [86-d3-limit-accepted-after-collected.png](screenshots/86-d3-limit-accepted-after-collected.png) | A new order is accepted after one is Collected |
-| 87 | [87-d3-polling-status-updated.png](screenshots/87-d3-polling-status-updated.png) | Preparing arrived by polling with the WebSocket broken (the indicator is above the visible area) |
+| 87 | [87-d3-polling-status-updated.png](screenshots/87-d3-polling-status-updated.png) | Preparing arrived by polling with the WebSocket broken |
 | 88 | [88-d3-polling-ready-banner.png](screenshots/88-d3-polling-ready-banner.png) | The Ready banner arrived by polling; the page says it is checking for updates |
 
 ### F. Command line proof

@@ -6,7 +6,7 @@ Console images (20 to 33) were taken in Chrome from read only pages. Before capt
 
 ### A. Live site (email addresses covered)
 
-Image 01 was retaken in Chrome on 2026-11-30 and shows the **current** page design. Images 02 to 11 (Playwright, 1440x900, 2026-11-29) show the **old** design; for the current one see the images in [../evidence/phase-e-upload/](../evidence/EVIDENCE.md).
+Images 01 to 09 and 11 were retaken on 2026-11-30 in Chrome (Claude in Chrome, test accounts signed in by a team member) and show the **current** page design. The pages were scaled to 80% for most views, and email addresses were replaced in the page text with "(email hidden)" before capture. Image 10 (phone width, 2026-11-29) still shows the **old** design; for a current phone view see [this image](../evidence/phase-e-upload/20261129-151948Z-cloudfront-student-ready-by-websocket.png).
 
 | No. | File | What it proves |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Image 01 was retaken in Chrome on 2026-11-30 and shows the **current** page desi
 
 ### H. Live tests of the menu, the order limit and the polling fallback
 
-Images 80 to 88 show the **old** page design.
+Images 80 to 88 were retaken on 2026-11-30 in Chrome and show the current design. For 87 and 88 the page's `WebSocket` was replaced in that browser tab so that it could not reconnect, and the API then closed the idle socket. With the page "Checking for updates", Preparing was seen 13 seconds and the Ready banner 16 seconds after the staff actions. The five test orders were all marked Collected and the test menu item was deleted. The test results for these features are in [../evidence/phase-d3/](../evidence/EVIDENCE.md).
 
 | No. | File | What it proves |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Images 80 to 88 show the **old** page design.
 | 84 | [84-d3-menu-item-deleted.png](84-d3-menu-item-deleted.png) | The item is deleted and the menu is as before |
 | 85 | [85-d3-limit-fourth-order-refused.png](85-d3-limit-fourth-order-refused.png) | The fourth open order is refused with a clear message |
 | 86 | [86-d3-limit-accepted-after-collected.png](86-d3-limit-accepted-after-collected.png) | A new order is accepted after one is Collected |
-| 87 | [87-d3-polling-status-updated.png](87-d3-polling-status-updated.png) | Preparing arrived by polling with the WebSocket broken (the indicator is above the visible area) |
+| 87 | [87-d3-polling-status-updated.png](87-d3-polling-status-updated.png) | Preparing arrived by polling with the WebSocket broken |
 | 88 | [88-d3-polling-ready-banner.png](88-d3-polling-ready-banner.png) | The Ready banner arrived by polling; the page says it is checking for updates |
 
 ### F. Command line proof

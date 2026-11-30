@@ -71,7 +71,7 @@ GROUPS = [
         ('84-d3-menu-item-deleted', 'The item is deleted and the menu is as before'),
         ('85-d3-limit-fourth-order-refused', 'The fourth open order is refused with a clear message'),
         ('86-d3-limit-accepted-after-collected', 'A new order is accepted after one is Collected'),
-        ('87-d3-polling-status-updated', 'Preparing arrived by polling with the WebSocket broken (the indicator is above the visible area)'),
+        ('87-d3-polling-status-updated', 'Preparing arrived by polling with the WebSocket broken'),
         ('88-d3-polling-ready-banner', 'The Ready banner arrived by polling; the page says it is checking for updates'),
     ]),
     ('F. Command line proof', 'not generated', [

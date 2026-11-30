@@ -5,7 +5,7 @@ Paths are relative to `docs/`. Details are in [REPORT.md](REPORT.md). The live d
 ## 1. Title
 
 **Message:** Order ahead, and know the moment your food is ready.
-**Image:** `evidence/phase-e-upload/20261129-151948Z-aws-student-menu-bundled-photos.png` (crop above the "kewa datsi" test item)
+**Image:** `screenshots/02-site-student-menu.png`
 
 - A student page and a staff page, live on AWS. `evidence/phase-e-upload/20261129-155727Z-post-pipeline-browser.txt`
 - 10 CloudFormation stacks, 127 resources, `us-east-1`. `architecture/INVENTORY.md`
@@ -14,7 +14,7 @@ Paths are relative to `docs/`. Details are in [REPORT.md](REPORT.md). The live d
 ## 2. Problem and objectives
 
 **Message:** Ordering ahead moves the wait out of the break.
-**Image:** `evidence/phase-e-upload/20261129-151948Z-cloudfront-student-ready-by-websocket.png`
+**Image:** `screenshots/09-site-student-ready-banner.png`
 
 - Problem: queues, late students, no record of sales. `REPORT.md` section 2 (from the proposal)
 - Objectives: order online, live alert, staff board, daily summary. `REPORT.md` section 2
@@ -41,7 +41,7 @@ Paths are relative to `docs/`. Details are in [REPORT.md](REPORT.md). The live d
 ## 5. A student orders
 
 **Message:** One safe write creates an order.
-**Image:** `evidence/phase-e-upload/20261129-151948Z-cloudfront-student-pickup-code.png`
+**Image:** `screenshots/04-site-order-confirmation-pickup-code.png`
 
 - Prices come from the menu table, never the browser. `evidence/phase-a/20261128-164838Z-a2-local-smoke.txt`
 - Daily pickup code from an atomic counter. `evidence/phase-d2a/20261129-001135Z-rebuild-smoke.txt`
@@ -50,7 +50,7 @@ Paths are relative to `docs/`. Details are in [REPORT.md](REPORT.md). The live d
 ## 6. Live updates
 
 **Message:** One database write updates everyone.
-**Image:** `evidence/phase-e-upload/20261129-151948Z-cloudfront-staff-board-websocket.png`
+**Image:** `screenshots/06-site-staff-board-new-order.png`
 
 - Streams, Pipes, FIFO queue, notifier, WebSocket. `screenshots/28-console-eventbridge-pipe.png`
 - Ready banner in 825 ms and 1,310 ms. `evidence/phase-c3/20261128-195828Z-browser-ready-banner-over-websocket.txt`, `evidence/phase-d2a/20261129-001135Z-rebuild-browser.txt`
