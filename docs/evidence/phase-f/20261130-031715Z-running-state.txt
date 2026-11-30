@@ -1,0 +1,9 @@
+# Alarms and services, captured 2026-11-30T03:17:44Z (read only)
+cafe-api-5xx	OK
+cafe-api-latency-p95	OK
+cafe-dlq-messages	OK
+cafe-lambda-errors	OK
+cafe-summary-missed	OK
+cafe-unhealthy-targets	OK
+cafe-menu-service	1	1
+cafe-order-service	1	1

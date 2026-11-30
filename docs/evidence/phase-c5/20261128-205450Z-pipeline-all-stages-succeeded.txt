@@ -1,7 +1,7 @@
 Pipeline execution d57bbb4e-d015-4187-94f0-c590a518e3e3, 2026-11-28T21:09:50Z
 commit ea4223dfb534608274766fc9f40b649abc8c8715
-Author: Kanishapradhan13 <02230283.cst@rub.edu.bt>
-Commit: Kanishapradhan13 <02230283.cst@rub.edu.bt>
+Author: Kanishapradhan13 <<student-email>>
+Commit: Kanishapradhan13 <<student-email>>
 
     Note the approved GitHub connection in the plan
 $ execution

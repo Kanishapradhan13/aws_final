@@ -176,3 +176,9 @@
 | phase-e-upload/20261129-155727Z-post-pipeline-smoke.txt | Smoke test on the pipeline deployment (10 of 10) | Phase E |
 | phase-e-upload/20261129-155727Z-post-pipeline-browser.txt | Browser test on the pipeline deployment (11 of 11) | Phase E |
 | phase-e-upload/20261129-155727Z-post-pipeline-cleanup.txt | Two test orders removed; data unchanged | Phase E: no test data left |
+| phase-f/20261130-031715Z-scheduled-summary-observed.txt | Schedule settings; summary logged at 20:00:19 Thimphu; SNS 1 delivered, 0 failed | D1, D2 scheduled run |
+| phase-f/20261130-031715Z-morning-start-observed.txt | 22:00 stop and 07:00 start in the scaling activities; services 1 of 1 | P7 |
+| phase-f/20261130-031715Z-compute-image-tag.txt | The compute stack names an image tag no longer in the order repository; services run revision 16 | Known deployment risk |
+| phase-f/20261130-031715Z-running-state.txt | Six alarms OK and both services 1 of 1 at capture | O2 |
+| phase-f/20261130-031841Z-log-retention.txt | All 10 cafe log groups keep 7 days | O4 |
+| phase-f/20261130-031841Z-ecr-lifecycle-observed.txt | Keep-5 rule on both repositories and the images it expired | P8 |

@@ -1,0 +1,17 @@
+# Image tag recorded by cafe-compute compared with the repositories, captured 2026-11-30T03:17:32Z (read only)
+cafe-compute ImageTag parameter: de3b3ab0b4b458d7c29b772ac0ae4141c2b35642
+Image tags now in cafe-menu-service:
+00f496fbf821d52d329c512c95ffc47831910d96
+7b84dd5152b8ff2a0f6065a2e08c6d7578a90729
+fc9a7432520393679ae3dc51d57a17ca15fd9a4a
+de3b3ab0b4b458d7c29b772ac0ae4141c2b35642
+389a4580bfaf0f39d411920a493cb2b9931b0a92
+Image tags now in cafe-order-service:
+7900a79c6d8c85bd3e010a7b412bc3b7f00fbd83
+00f496fbf821d52d329c512c95ffc47831910d96
+7b84dd5152b8ff2a0f6065a2e08c6d7578a90729
+fc9a7432520393679ae3dc51d57a17ca15fd9a4a
+389a4580bfaf0f39d411920a493cb2b9931b0a92
+Running task definitions:
+cafe-menu:16
+cafe-order:16

@@ -1,0 +1,16 @@
+# ECR keep-last-5 rule seen working, captured 2026-11-30T03:18:46Z (read only)
+== cafe-menu-service: lifecycle rule
+{"rules":[{"rulePriority":1,"description":"Keep the last 5 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}
+images now: 5
+== cafe-order-service: lifecycle rule
+{"rules":[{"rulePriority":1,"description":"Keep the last 5 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":5},"action":{"type":"expire"}}]}
+images now: 5
+
+== images the rule expired (CloudTrail PolicyExecutionEvent, cafe repositories)
+2026-11-29T19:29:13Z cafe-menu-service sha256:77f31e93b9c7 (untagged) expired
+2026-11-29T19:29:13Z cafe-menu-service sha256:f76c3700ab75 2ae30f9 expired
+2026-11-29T19:29:13Z cafe-menu-service sha256:4d61f2a012da 951b62f expired
+2026-11-29T19:29:13Z cafe-menu-service sha256:3075d11c2dcd 7900a79 expired
+2026-11-29T17:32:13Z cafe-order-service sha256:8573dd3481b2 de3b3ab expired
+2026-11-29T17:32:13Z cafe-order-service sha256:e76774a80406 2ae30f9 expired
+2026-11-29T17:32:13Z cafe-order-service sha256:bcf25a992009 951b62f expired

@@ -1,0 +1,11 @@
+# Log retention of every cafe log group, captured 2026-11-30T03:18:41Z (read only). Columns: name, days.
+/aws/lambda/cafe-notifier	7
+/aws/lambda/cafe-signup	7
+/aws/lambda/cafe-summary	7
+/aws/lambda/cafe-ws-authorizer	7
+/aws/lambda/cafe-ws-connect	7
+/aws/lambda/cafe-ws-disconnect	7
+/ecs/cafe-menu	7
+/ecs/cafe-order	7
+/aws/codebuild/cafe-build	7
+/aws/codebuild/cafe-frontend	7

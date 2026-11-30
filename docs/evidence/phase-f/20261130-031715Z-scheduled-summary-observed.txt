@@ -1,0 +1,24 @@
+# Scheduled daily summary, captured 2026-11-30T03:17:15Z (read only). Thimphu is UTC+6.
+
+$ aws scheduler get-schedule --group-name cafe-schedules --name cafe-daily-summary
+{
+    "State": "ENABLED",
+    "Expression": "cron(0 20 * * ? *)",
+    "TimeZone": "Asia/Thimphu"
+}
+
+$ aws logs filter-log-events --log-group-name /aws/lambda/cafe-summary --filter-pattern "summary sent"
+2026-11-29T01:31:49.328Z	b44409dc-aa0f-43ad-9fb0-30d6357db671	INFO	{"level":"info","service":"summary","message":"summary sent","date":"2026-11-29","totalOrders":0}
+
+2026-11-29T07:22:24.909Z	c7f140fd-4d2a-4640-81c8-cd3dedcda5bf	INFO	{"level":"info","service":"summary","message":"summary sent","date":"2026-11-29","totalOrders":3}
+
+2026-11-29T14:00:19.642Z	216b0c2f-e0a3-4165-ba06-b03cca660ec3	INFO	{"level":"info","service":"summary","message":"summary sent","date":"2026-11-29","totalOrders":11}
+
+
+$ aws cloudwatch get-metric-statistics, AWS/SNS, topic cafe-admin, 13:55 to 14:15 UTC on 2026-11-29
+NumberOfNotificationsDelivered:
+2026-11-29T20:00:00+06:00	1.0
+NumberOfNotificationsFailed:
+2026-11-29T20:00:00+06:00	0.0
+
+The last log line, 14:00:19 UTC, is 20:00:19 in Thimphu, which matches the schedule. The earlier lines are manual runs. SNS metrics do not show that a person read the email.

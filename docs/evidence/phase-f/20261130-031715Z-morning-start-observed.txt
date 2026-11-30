@@ -1,0 +1,15 @@
+# Night stop and morning start, captured 2026-11-30T03:17:27Z (read only). Times are UTC+6 as returned.
+
+$ aws application-autoscaling describe-scaling-activities --service-namespace ecs  (cafe services since 2026-11-29 21:00)
+2026-11-30T07:00:41.202000+06:00	service/cafe-cluster/cafe-menu-service	Successful	Setting min capacity to 1 and max capacity to 4	scheduled action name cafe-menu-morning-start was triggered
+2026-11-30T07:00:37.210000+06:00	service/cafe-cluster/cafe-order-service	Successful	Setting min capacity to 1 and max capacity to 4	scheduled action name cafe-order-morning-start was triggered
+2026-11-29T22:26:58.828000+06:00	service/cafe-cluster/cafe-order-service	Successful	Setting desired count to 1.	minimum capacity was set to 1
+2026-11-29T22:26:56.783000+06:00	service/cafe-cluster/cafe-menu-service	Successful	Setting desired count to 1.	minimum capacity was set to 1
+2026-11-29T22:00:28.644000+06:00	service/cafe-cluster/cafe-menu-service	Successful	Setting desired count to 0.	maximum capacity was set to 0
+2026-11-29T22:00:28.327000+06:00	service/cafe-cluster/cafe-menu-service	Successful	Setting min capacity to 0 and max capacity to 0	scheduled action name cafe-menu-night-stop was triggered
+2026-11-29T22:00:06.622000+06:00	service/cafe-cluster/cafe-order-service	Successful	Setting desired count to 0.	maximum capacity was set to 0
+2026-11-29T22:00:06.385000+06:00	service/cafe-cluster/cafe-order-service	Successful	Setting min capacity to 0 and max capacity to 0	scheduled action name cafe-order-night-stop was triggered
+
+$ aws ecs describe-services  (name, desired, running at capture)
+cafe-menu-service	1	1
+cafe-order-service	1	1
