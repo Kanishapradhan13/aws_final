@@ -34,11 +34,10 @@
           "y": 110
         },
         "data": {
-          "label": "cafe\u2011vpc:\u00a0no\u00a0NAT",
+          "label": "cafe\u2011vpc\u00a010.0.0.0/16,\u00a0no\u00a0NAT",
           "boundaryType": "vpc",
           "width": 845,
-          "height": 475,
-          "cidr": "10.0.0.0/16"
+          "height": 475
         },
         "style": {
           "width": 845,
@@ -70,29 +69,6 @@
         "zIndex": -3
       },
       {
-        "id": "cidr-pin-a",
-        "type": "boundaryNode",
-        "position": {
-          "x": 640,
-          "y": 150
-        },
-        "data": {
-          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011a\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
-          "boundaryType": "vpc",
-          "width": 590,
-          "height": 180,
-          "cidr": "10.0.0.0/24"
-        },
-        "style": {
-          "width": 590,
-          "height": 180
-        },
-        "draggable": false,
-        "selectable": true,
-        "zIndex": -5,
-        "hidden": true
-      },
-      {
         "id": "box-subnet-a",
         "type": "boundaryNode",
         "position": {
@@ -105,14 +81,15 @@
           "width": 590,
           "height": 180,
           "cidr": "10.0.0.0/24",
-          "networkIdentity": {
-            "vpcId": "cidr-pin-a"
-          },
           "totalAddresses": 256,
           "usableHosts": 251,
           "usableRange": {
             "start": "10.0.0.4",
             "end": "10.0.0.254"
+          },
+          "networkIdentity": {
+            "vpcId": "cidr-pin",
+            "routeTableId": "rtb"
           }
         },
         "style": {
@@ -145,29 +122,6 @@
         "zIndex": -3
       },
       {
-        "id": "cidr-pin-b",
-        "type": "boundaryNode",
-        "position": {
-          "x": 640,
-          "y": 375
-        },
-        "data": {
-          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011b\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
-          "boundaryType": "vpc",
-          "width": 590,
-          "height": 190,
-          "cidr": "10.0.1.0/24"
-        },
-        "style": {
-          "width": 590,
-          "height": 190
-        },
-        "draggable": false,
-        "selectable": true,
-        "zIndex": -5,
-        "hidden": true
-      },
-      {
         "id": "box-subnet-b",
         "type": "boundaryNode",
         "position": {
@@ -180,14 +134,15 @@
           "width": 590,
           "height": 190,
           "cidr": "10.0.1.0/24",
-          "networkIdentity": {
-            "vpcId": "cidr-pin-b"
-          },
           "totalAddresses": 256,
           "usableHosts": 251,
           "usableRange": {
             "start": "10.0.1.4",
             "end": "10.0.1.254"
+          },
+          "networkIdentity": {
+            "vpcId": "cidr-pin",
+            "routeTableId": "rtb"
           }
         },
         "style": {
@@ -230,7 +185,29 @@
           "label": "cafe\u2011alb\u2011sg",
           "boundaryType": "security_group",
           "width": 140,
-          "height": 350
+          "height": 350,
+          "securityGroupRules": {
+            "inbound": [
+              {
+                "protocol": "HTTP",
+                "portRange": "80",
+                "source": {
+                  "type": "securityGroup",
+                  "securityGroupId": "sg-vpclink"
+                }
+              }
+            ],
+            "outbound": [
+              {
+                "protocol": "TCP",
+                "portRange": "3000",
+                "source": {
+                  "type": "securityGroup",
+                  "securityGroupId": "sg-task"
+                }
+              }
+            ]
+          }
         },
         "style": {
           "width": 140,
@@ -251,7 +228,29 @@
           "label": "cafe\u2011task\u2011sg",
           "boundaryType": "security_group",
           "width": 140,
-          "height": 350
+          "height": 350,
+          "securityGroupRules": {
+            "inbound": [
+              {
+                "protocol": "HTTP",
+                "portRange": "3000",
+                "source": {
+                  "type": "securityGroup",
+                  "securityGroupId": "sg-alb"
+                }
+              }
+            ],
+            "outbound": [
+              {
+                "protocol": "TCP",
+                "portRange": "443",
+                "source": {
+                  "type": "cidr",
+                  "cidr": "0.0.0.0/0"
+                }
+              }
+            ]
+          }
         },
         "style": {
           "width": 140,
@@ -543,7 +542,55 @@
           "height": 94,
           "securityGroupIds": [
             "sg-task"
-          ]
+          ],
+          "customConfig": {
+            "ecs": {
+              "launchType": "FARGATE",
+              "networkMode": "awsvpc",
+              "desiredCount": 1,
+              "runningCount": 1
+            }
+          },
+          "iamRole": {
+            "id": "cafe-menu-task-role",
+            "trustPolicy": {
+              "id": "cafe-menu-task-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "ecs-tasks.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-menu-task-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:Scan",
+                      "dynamodb:GetItem",
+                      "dynamodb:PutItem",
+                      "dynamodb:UpdateItem",
+                      "dynamodb:DeleteItem"
+                    ],
+                    "resources": [
+                      "cafe-menu"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -571,7 +618,15 @@
           "height": 94,
           "securityGroupIds": [
             "sg-task"
-          ]
+          ],
+          "customConfig": {
+            "ecs": {
+              "launchType": "FARGATE",
+              "networkMode": "awsvpc",
+              "desiredCount": 1,
+              "runningCount": 1
+            }
+          }
         },
         "style": {
           "width": 110,
@@ -596,7 +651,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "networkIdentity": {
+            "vpcId": "cidr-pin"
+          }
         },
         "style": {
           "width": 110,
@@ -646,7 +704,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-menu"
+          }
         },
         "style": {
           "width": 110,
@@ -797,6 +858,53 @@
           "multiAz": true,
           "width": 110,
           "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "rtb",
+        "type": "serviceNode",
+        "position": {
+          "x": 1300,
+          "y": 462
+        },
+        "data": {
+          "serviceId": "route_tables",
+          "label": "cafe-public-rt",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94,
+          "customConfig": {
+            "routeTable": {
+              "routes": [
+                {
+                  "destinationCidr": "10.0.0.0/16",
+                  "target": {
+                    "type": "local"
+                  }
+                },
+                {
+                  "destinationCidr": "0.0.0.0/0",
+                  "target": {
+                    "type": "igw",
+                    "targetId": "igw"
+                  }
+                }
+              ]
+            }
+          },
+          "networkIdentity": {
+            "vpcId": "cidr-pin"
+          }
         },
         "style": {
           "width": 110,
@@ -1146,7 +1254,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-admin"
+          }
         },
         "style": {
           "width": 110,
@@ -1171,7 +1282,43 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "iamRole": {
+            "id": "cafe-summary-role",
+            "trustPolicy": {
+              "id": "cafe-summary-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-summary-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "sns:Publish"
+                    ],
+                    "resources": [
+                      "cafe-admin"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -1433,7 +1580,7 @@
         "id": "s3trail",
         "type": "serviceNode",
         "position": {
-          "x": 1300,
+          "x": 1370,
           "y": 1330
         },
         "data": {
@@ -1453,6 +1600,29 @@
           "height": 94
         },
         "zIndex": 10
+      },
+      {
+        "id": "cidr-pin",
+        "type": "boundaryNode",
+        "position": {
+          "x": 640,
+          "y": 150
+        },
+        "data": {
+          "label": "cafe\u2011vpc\u00a0subnet\u00a0range\u00a0(hidden\u00a0entry)",
+          "boundaryType": "vpc",
+          "width": 590,
+          "height": 415,
+          "cidr": "10.0.0.0/23"
+        },
+        "style": {
+          "width": 590,
+          "height": 415
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5,
+        "hidden": true
       }
     ],
     "edges": [
@@ -1463,7 +1633,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency"
         },
         "sourceHandle": "top",
         "targetHandle": "top",
@@ -1480,7 +1651,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "stepNumber": 1
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1496,8 +1668,10 @@
         "target": "ws",
         "type": "custom",
         "data": {
-          "protocol": "WSS",
-          "interactionType": "synchronous"
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "signalLabel": "WSS",
+          "relationship": "dependency"
         },
         "sourceHandle": "bottom",
         "targetHandle": "left",
@@ -1513,7 +1687,7 @@
         "target": "s3",
         "type": "custom",
         "data": {
-          "protocol": "S3",
+          "protocol": "Object access",
           "interactionType": "asynchronous"
         },
         "sourceHandle": "top",
@@ -1531,7 +1705,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "stepNumber": 2
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1549,7 +1724,7 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "relationship": "authorization"
+          "relationship": "dependency"
         },
         "sourceHandle": "top",
         "targetHandle": "bottom",
@@ -1566,7 +1741,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "stepNumber": 3
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1601,7 +1777,9 @@
         "data": {
           "protocol": "HTTP",
           "interactionType": "synchronous",
-          "signalLabel": ":80"
+          "stepNumber": 4,
+          "signalLabel": ":80",
+          "destinationPort": 80
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1619,7 +1797,8 @@
         "data": {
           "protocol": "HTTP",
           "interactionType": "synchronous",
-          "signalLabel": ":80"
+          "signalLabel": ":80",
+          "destinationPort": 80
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1637,7 +1816,9 @@
         "data": {
           "protocol": "HTTP",
           "interactionType": "synchronous",
-          "signalLabel": ":3000"
+          "stepNumber": 5,
+          "signalLabel": ":3000",
+          "destinationPort": 3000
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1655,7 +1836,8 @@
         "data": {
           "protocol": "HTTP",
           "interactionType": "synchronous",
-          "signalLabel": ":3000"
+          "signalLabel": ":3000",
+          "destinationPort": 3000
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1672,7 +1854,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTP",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "destinationPort": 3000
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1689,7 +1872,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTP",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "destinationPort": 3000
         },
         "sourceHandle": "top-right",
         "targetHandle": "left",
@@ -1707,7 +1891,9 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "signalLabel": ":443"
+          "stepNumber": 6,
+          "signalLabel": ":443",
+          "destinationPort": 443
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1725,7 +1911,8 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "signalLabel": ":443"
+          "signalLabel": ":443",
+          "destinationPort": 443
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1742,7 +1929,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1759,7 +1947,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "stepNumber": 7
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1776,7 +1965,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1793,7 +1983,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1811,7 +2002,7 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "relationship": "dependency"
+          "relationship": "manages"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -2076,7 +2267,7 @@
         "target": "s3trail",
         "type": "custom",
         "data": {
-          "protocol": "S3",
+          "protocol": "Object access",
           "interactionType": "asynchronous"
         },
         "sourceHandle": "right",

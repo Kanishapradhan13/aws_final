@@ -34,11 +34,10 @@
           "y": 290
         },
         "data": {
-          "label": "cafe\u2011vpc",
+          "label": "cafe\u2011vpc\u00a010.0.0.0/16",
           "boundaryType": "vpc",
           "width": 920,
-          "height": 510,
-          "cidr": "10.0.0.0/16"
+          "height": 510
         },
         "style": {
           "width": 920,
@@ -70,29 +69,6 @@
         "zIndex": -3
       },
       {
-        "id": "cidr-pin-a",
-        "type": "boundaryNode",
-        "position": {
-          "x": 780,
-          "y": 345
-        },
-        "data": {
-          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011a\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
-          "boundaryType": "vpc",
-          "width": 870,
-          "height": 190,
-          "cidr": "10.0.0.0/24"
-        },
-        "style": {
-          "width": 870,
-          "height": 190
-        },
-        "draggable": false,
-        "selectable": true,
-        "zIndex": -5,
-        "hidden": true
-      },
-      {
         "id": "box-subnet-a",
         "type": "boundaryNode",
         "position": {
@@ -105,14 +81,15 @@
           "width": 870,
           "height": 190,
           "cidr": "10.0.0.0/24",
-          "networkIdentity": {
-            "vpcId": "cidr-pin-a"
-          },
           "totalAddresses": 256,
           "usableHosts": 251,
           "usableRange": {
             "start": "10.0.0.4",
             "end": "10.0.0.254"
+          },
+          "networkIdentity": {
+            "vpcId": "cidr-pin",
+            "routeTableId": "rtb"
           }
         },
         "style": {
@@ -145,29 +122,6 @@
         "zIndex": -3
       },
       {
-        "id": "cidr-pin-b",
-        "type": "boundaryNode",
-        "position": {
-          "x": 780,
-          "y": 590
-        },
-        "data": {
-          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011b\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
-          "boundaryType": "vpc",
-          "width": 870,
-          "height": 185,
-          "cidr": "10.0.1.0/24"
-        },
-        "style": {
-          "width": 870,
-          "height": 185
-        },
-        "draggable": false,
-        "selectable": true,
-        "zIndex": -5,
-        "hidden": true
-      },
-      {
         "id": "box-subnet-b",
         "type": "boundaryNode",
         "position": {
@@ -180,14 +134,15 @@
           "width": 870,
           "height": 185,
           "cidr": "10.0.1.0/24",
-          "networkIdentity": {
-            "vpcId": "cidr-pin-b"
-          },
           "totalAddresses": 256,
           "usableHosts": 251,
           "usableRange": {
             "start": "10.0.1.4",
             "end": "10.0.1.254"
+          },
+          "networkIdentity": {
+            "vpcId": "cidr-pin",
+            "routeTableId": "rtb"
           }
         },
         "style": {
@@ -207,7 +162,7 @@
         },
         "data": {
           "serviceId": "user",
-          "label": "Student or staff browser",
+          "label": "Students and staff",
           "category": "Client / Ingress",
           "health": "healthy",
           "az": "Edge / Global",
@@ -290,7 +245,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-menu-images/menu/*"
+          }
         },
         "style": {
           "width": 110,
@@ -465,7 +423,65 @@
           "replicas": 1,
           "multiAz": false,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "ecs": {
+              "launchType": "FARGATE",
+              "networkMode": "awsvpc",
+              "desiredCount": 1,
+              "runningCount": 1
+            }
+          },
+          "iamRole": {
+            "id": "cafe-menu-task-role",
+            "trustPolicy": {
+              "id": "cafe-menu-task-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "ecs-tasks.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-menu-task-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:Scan",
+                      "dynamodb:GetItem",
+                      "dynamodb:PutItem",
+                      "dynamodb:UpdateItem",
+                      "dynamodb:DeleteItem"
+                    ],
+                    "resources": [
+                      "cafe-menu"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "s3:PutObject",
+                      "s3:DeleteObject"
+                    ],
+                    "resources": [
+                      "cafe-menu-images/menu/*"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -490,7 +506,71 @@
           "replicas": 1,
           "multiAz": false,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "ecs": {
+              "launchType": "FARGATE",
+              "networkMode": "awsvpc",
+              "desiredCount": 1,
+              "runningCount": 1
+            }
+          },
+          "iamRole": {
+            "id": "cafe-order-task-role",
+            "trustPolicy": {
+              "id": "cafe-order-task-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "ecs-tasks.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-order-task-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:GetItem"
+                    ],
+                    "resources": [
+                      "cafe-menu"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:PutItem",
+                      "dynamodb:UpdateItem",
+                      "dynamodb:Query"
+                    ],
+                    "resources": [
+                      "cafe-orders"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:UpdateItem"
+                    ],
+                    "resources": [
+                      "cafe-summaries"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -590,7 +670,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-menu"
+          }
         },
         "style": {
           "width": 110,
@@ -615,7 +698,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-orders"
+          }
         },
         "style": {
           "width": 110,
@@ -640,7 +726,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-summaries"
+          }
         },
         "style": {
           "width": 110,
@@ -690,7 +779,61 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "iamRole": {
+            "id": "cafe-summary-role",
+            "trustPolicy": {
+              "id": "cafe-summary-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-summary-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:Query"
+                    ],
+                    "resources": [
+                      "cafe-orders"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:PutItem"
+                    ],
+                    "resources": [
+                      "cafe-summaries"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "sns:Publish"
+                    ],
+                    "resources": [
+                      "cafe-admin"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -740,7 +883,17 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-notify.fifo",
+            "queueType": "fifo",
+            "visibilityTimeoutSeconds": 180,
+            "messageRetentionSeconds": 345600,
+            "redrivePolicy": {
+              "deadLetterTargetId": "dlq",
+              "maxReceiveCount": 3
+            }
+          }
         },
         "style": {
           "width": 110,
@@ -765,7 +918,12 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-notify-dlq.fifo",
+            "queueType": "fifo",
+            "messageRetentionSeconds": 1209600
+          }
         },
         "style": {
           "width": 110,
@@ -790,7 +948,58 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "timeoutSeconds": 30
+          },
+          "iamRole": {
+            "id": "cafe-notifier-role",
+            "trustPolicy": {
+              "id": "cafe-notifier-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-notifier-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "sqs:ReceiveMessage",
+                      "sqs:DeleteMessage",
+                      "sqs:GetQueueAttributes"
+                    ],
+                    "resources": [
+                      "cafe-notify.fifo"
+                    ]
+                  },
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:Query",
+                      "dynamodb:DeleteItem"
+                    ],
+                    "resources": [
+                      "cafe-connections"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -815,7 +1024,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-connections"
+          }
         },
         "style": {
           "width": 110,
@@ -890,7 +1102,43 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "iamRole": {
+            "id": "cafe-ws-connect-role",
+            "trustPolicy": {
+              "id": "cafe-ws-connect-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-ws-connect-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:PutItem"
+                    ],
+                    "resources": [
+                      "cafe-connections"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -915,7 +1163,43 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "iamRole": {
+            "id": "cafe-ws-disconnect-role",
+            "trustPolicy": {
+              "id": "cafe-ws-disconnect-role-trust",
+              "kind": "trust",
+              "statements": [
+                {
+                  "effect": "Allow",
+                  "actions": [
+                    "sts:AssumeRole"
+                  ],
+                  "resources": [],
+                  "principals": [
+                    "lambda.amazonaws.com"
+                  ]
+                }
+              ]
+            },
+            "identityPolicies": [
+              {
+                "id": "cafe-ws-disconnect-role",
+                "kind": "identity",
+                "statements": [
+                  {
+                    "effect": "Allow",
+                    "actions": [
+                      "dynamodb:DeleteItem"
+                    ],
+                    "resources": [
+                      "cafe-connections"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
         },
         "style": {
           "width": 110,
@@ -940,7 +1224,10 @@
           "replicas": 1,
           "multiAz": true,
           "width": 110,
-          "height": 94
+          "height": 94,
+          "customConfig": {
+            "resourceArn": "cafe-admin"
+          }
         },
         "style": {
           "width": 110,
@@ -1027,7 +1314,7 @@
         "id": "s3trail",
         "type": "serviceNode",
         "position": {
-          "x": 680,
+          "x": 740,
           "y": 1060
         },
         "data": {
@@ -1047,6 +1334,104 @@
           "height": 94
         },
         "zIndex": 10
+      },
+      {
+        "id": "igw",
+        "type": "serviceNode",
+        "position": {
+          "x": 940,
+          "y": 420
+        },
+        "data": {
+          "serviceId": "internet_gateway",
+          "label": "cafe-igw",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94,
+          "networkIdentity": {
+            "vpcId": "cidr-pin"
+          }
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "rtb",
+        "type": "serviceNode",
+        "position": {
+          "x": 1140,
+          "y": 420
+        },
+        "data": {
+          "serviceId": "route_tables",
+          "label": "cafe-public-rt",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94,
+          "customConfig": {
+            "routeTable": {
+              "routes": [
+                {
+                  "destinationCidr": "10.0.0.0/16",
+                  "target": {
+                    "type": "local"
+                  }
+                },
+                {
+                  "destinationCidr": "0.0.0.0/0",
+                  "target": {
+                    "type": "igw",
+                    "targetId": "igw"
+                  }
+                }
+              ]
+            }
+          },
+          "networkIdentity": {
+            "vpcId": "cidr-pin"
+          }
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "cidr-pin",
+        "type": "boundaryNode",
+        "position": {
+          "x": 780,
+          "y": 345
+        },
+        "data": {
+          "label": "cafe\u2011vpc\u00a0subnet\u00a0range\u00a0(hidden\u00a0entry)",
+          "boundaryType": "vpc",
+          "width": 870,
+          "height": 430,
+          "cidr": "10.0.0.0/23"
+        },
+        "style": {
+          "width": 870,
+          "height": 430
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5,
+        "hidden": true
       }
     ],
     "edges": [
@@ -1148,7 +1533,8 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "stepNumber": 6
+          "stepNumber": 6,
+          "action": "dynamodb:PutItem"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1166,7 +1552,9 @@
         "data": {
           "protocol": "Event",
           "interactionType": "event",
-          "stepNumber": 7
+          "stepNumber": 7,
+          "relationship": "dependency",
+          "isCriticalDependency": false
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1236,9 +1624,10 @@
         "target": "browser",
         "type": "custom",
         "data": {
-          "protocol": "WSS",
+          "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "stepNumber": 11
+          "stepNumber": 11,
+          "signalLabel": "WSS"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1255,7 +1644,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency"
         },
         "sourceHandle": "top",
         "targetHandle": "left",
@@ -1273,7 +1663,8 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "signalLabel": "signed upload"
+          "signalLabel": "signed upload",
+          "relationship": "dependency"
         },
         "sourceHandle": "top-right",
         "targetHandle": "top",
@@ -1289,7 +1680,7 @@
         "target": "s3photos",
         "type": "custom",
         "data": {
-          "protocol": "S3",
+          "protocol": "Object access",
           "interactionType": "asynchronous"
         },
         "sourceHandle": "top",
@@ -1306,7 +1697,7 @@
         "target": "s3site",
         "type": "custom",
         "data": {
-          "protocol": "S3",
+          "protocol": "Object access",
           "interactionType": "asynchronous"
         },
         "sourceHandle": "bottom",
@@ -1325,7 +1716,7 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "relationship": "authorization"
+          "relationship": "dependency"
         },
         "sourceHandle": "top",
         "targetHandle": "bottom",
@@ -1359,7 +1750,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTP",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "stepNumber": 5
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1376,7 +1768,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "stepNumber": 6
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1393,7 +1786,9 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency",
+          "action": "dynamodb:GetItem"
         },
         "sourceHandle": "top-right",
         "targetHandle": "bottom",
@@ -1410,7 +1805,9 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency",
+          "action": "dynamodb:UpdateItem"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1446,7 +1843,8 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "relationship": "dependency"
+          "relationship": "dependency",
+          "isCriticalDependency": false
         },
         "sourceHandle": "left",
         "targetHandle": "top-right",
@@ -1464,7 +1862,8 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "relationship": "dependency"
+          "relationship": "dependency",
+          "isCriticalDependency": false
         },
         "sourceHandle": "bottom",
         "targetHandle": "top",
@@ -1482,7 +1881,8 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "relationship": "dependency"
+          "relationship": "dependency",
+          "isCriticalDependency": false
         },
         "sourceHandle": "top",
         "targetHandle": "bottom",
@@ -1500,7 +1900,8 @@
         "data": {
           "protocol": "HTTPS",
           "interactionType": "synchronous",
-          "relationship": "dependency"
+          "relationship": "dependency",
+          "isCriticalDependency": false
         },
         "sourceHandle": "top-right",
         "targetHandle": "bottom-left",
@@ -1553,7 +1954,8 @@
         "type": "custom",
         "data": {
           "protocol": "Message",
-          "interactionType": "asynchronous"
+          "interactionType": "asynchronous",
+          "isCriticalDependency": false
         },
         "sourceHandle": "bottom",
         "targetHandle": "top",
@@ -1570,7 +1972,9 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency",
+          "action": "dynamodb:Query"
         },
         "sourceHandle": "bottom",
         "targetHandle": "top",
@@ -1587,7 +1991,8 @@
         "type": "custom",
         "data": {
           "protocol": "Event",
-          "interactionType": "event"
+          "interactionType": "event",
+          "relationship": "dependency"
         },
         "sourceHandle": "top",
         "targetHandle": "bottom",
@@ -1622,7 +2027,8 @@
         "type": "custom",
         "data": {
           "protocol": "Event",
-          "interactionType": "event"
+          "interactionType": "event",
+          "relationship": "dependency"
         },
         "sourceHandle": "bottom",
         "targetHandle": "top",
@@ -1639,7 +2045,8 @@
         "type": "custom",
         "data": {
           "protocol": "Event",
-          "interactionType": "event"
+          "interactionType": "event",
+          "relationship": "dependency"
         },
         "sourceHandle": "bottom-right",
         "targetHandle": "top",
@@ -1656,7 +2063,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "action": "dynamodb:PutItem"
         },
         "sourceHandle": "left",
         "targetHandle": "right",
@@ -1673,7 +2081,8 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "action": "dynamodb:DeleteItem"
         },
         "sourceHandle": "bottom",
         "targetHandle": "bottom",
@@ -1707,7 +2116,9 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency",
+          "action": "dynamodb:Query"
         },
         "sourceHandle": "top",
         "targetHandle": "bottom-right",
@@ -1724,7 +2135,9 @@
         "type": "custom",
         "data": {
           "protocol": "HTTPS",
-          "interactionType": "synchronous"
+          "interactionType": "synchronous",
+          "relationship": "dependency",
+          "action": "dynamodb:PutItem"
         },
         "sourceHandle": "left",
         "targetHandle": "right",
@@ -1758,7 +2171,8 @@
         "type": "custom",
         "data": {
           "protocol": "Message",
-          "interactionType": "asynchronous"
+          "interactionType": "asynchronous",
+          "relationship": "target-registration"
         },
         "sourceHandle": "right",
         "targetHandle": "left",
@@ -1791,7 +2205,7 @@
         "target": "s3trail",
         "type": "custom",
         "data": {
-          "protocol": "S3",
+          "protocol": "Object access",
           "interactionType": "asynchronous"
         },
         "sourceHandle": "right",
@@ -1806,8 +2220,8 @@
     "scenario": {
       "id": "default-scenario",
       "name": "Campus Cafe: runtime (as built)",
-      "method": "POST",
-      "path": "/api/orders",
+      "method": "GET",
+      "path": "/api/menu",
       "startNodeId": "user",
       "trafficLevel": "normal"
     },

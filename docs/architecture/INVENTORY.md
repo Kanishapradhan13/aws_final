@@ -240,7 +240,8 @@ Compared and found equal: the other seven deployed templates are identical to th
 
 The JSON files use the `aws-architecture-lab` version 2 format and were checked in the hosted [simulator](https://main.d35uam9e2t7o65.amplifyapp.com/) (v1.0.0). Read them with these points in mind:
 
-- **Hidden CIDR entries.** The simulator ignores a typed subnet CIDR and splits the VPC range evenly, which would show two `/17`s. Each file therefore holds two **hidden** boundary entries, `cidr-pin-a` and `cidr-pin-b`, that carry the real `/24` of each subnet. They are not AWS resources. The simulator's Analyze tab may report their ranges as overlapping the VPC.
+- **One hidden entry for the subnet CIDRs.** The simulator ignores a typed subnet CIDR and splits the VPC range evenly, which would show two `/17`s. Each file holds one **hidden** boundary, `cidr-pin`, with the range `10.0.0.0/23` that the two real subnets make up, so each box shows its real `/24`. The visible VPC box therefore carries `10.0.0.0/16` in its name instead of a CIDR field. The hidden entry is not an AWS resource.
+- What the simulator can and cannot run, and every setting added for it, is in [SIMULATION_NOTES.md](SIMULATION_NOTES.md).
 - Box names use non-breaking hyphens so that the PNG export does not wrap them. Searching the JSON for `cafe-public-a` with an ordinary hyphen will not match the box label.
 - Before each PNG download the editor's move handles were hidden in the page, because the export includes them.
 - Task placement (menu in us-east-1a, order in us-east-1b) is as captured. ECS may place the next tasks differently.
