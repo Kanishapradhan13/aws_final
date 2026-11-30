@@ -412,7 +412,8 @@ Full list with what each proves: [screenshots/INDEX.md](screenshots/INDEX.md). A
 
 | Images | Content | Note |
 | --- | --- | --- |
-| 01 to 11 | Live site | **Old page design**; the current design is in the `evidence/phase-e-upload/` images |
+| 01 | Sign-in page | Current design, retaken 2026-11-30 |
+| 02 to 11 | Live site | **Old page design**; the current design is in the `evidence/phase-e-upload/` images |
 | 20 to 33 | AWS console | Image 25 predates the photo bucket origin |
 | 40 to 48, 70 to 73 | Metrics and load charts | |
 | 50 to 58 | Command line proof | |
@@ -426,6 +427,6 @@ Full list with what each proves: [screenshots/INDEX.md](screenshots/INDEX.md). A
 | Menu drawings | Original inline drawings in `frontend/js/illustrations.js` |
 | Eight menu photos in `frontend/images/` | **Source and licence not recorded. The team must fill this in or replace them** |
 | Suja and Ngaja photos | The same picture is used for both |
-| Kewa Datshi bundled photo | Not published: the supplied file carried another party's watermark |
+| Kewa Datshi | An earlier file was held back because it carried another party's watermark. A different file now on one laptop is not in git or on the site; the staff-added menu item shows an uploaded copy of that picture. **Source not recorded** |
 | AWS service icons in the diagrams | As drawn by [Cloud Architecture Lab](https://github.com/norbutlepcha25/aws-resilience-simulator); AWS owns the icons |
 | Screenshots | Taken by the project from its own system and AWS console |

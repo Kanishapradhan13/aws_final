@@ -4,7 +4,9 @@ Taken on 2026-11-29. Account ids and email addresses are masked or covered. The 
 
 Console images (20 to 33) were taken in Chrome from read only pages. Before capture the page text was edited in the browser to replace the account id, and some pages were zoomed or enlarged so that more fits; the top bar with the account and user names is cropped off; other projects' table names in image 27 are covered; lists are filtered to cafe. No AWS setting was changed.
 
-### A. Live site (Playwright, 1440x900; email addresses covered)
+### A. Live site (email addresses covered)
+
+Image 01 was retaken in Chrome on 2026-11-30 and shows the **current** page design. Images 02 to 11 (Playwright, 1440x900, 2026-11-29) show the **old** design; for the current one see the images in [../evidence/phase-e-upload/](../evidence/EVIDENCE.md).
 
 | No. | File | What it proves |
 | --- | --- | --- |
@@ -70,6 +72,8 @@ Console images (20 to 33) were taken in Chrome from read only pages. Before capt
 | 73 | [73-load-run-healthy-tasks.png](73-load-run-healthy-tasks.png) | Healthy tasks rise to 4 and 3, then scale in |
 
 ### H. Live tests of the menu, the order limit and the polling fallback
+
+Images 80 to 88 show the **old** page design.
 
 | No. | File | What it proves |
 | --- | --- | --- |

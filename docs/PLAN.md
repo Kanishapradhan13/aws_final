@@ -9,7 +9,7 @@ Keep this file as the single source of truth for the order of work. If anything 
 | Project | Campus Cafe Food Ordering System on AWS (DSO303 final, 35% of module) |
 | Team | Kanisa Pradhan, Namgyel Wangchuk, Tenzin Namgay |
 | Repo | https://github.com/Kanishapradhan13/aws_final |
-| AWS account | 589045388436 (IAM user in use: Namgyel) |
+| AWS account | <account-id> (IAM user in use: Namgyel) |
 | Region | us-east-1 |
 | Site | https://d2gtolk77d9qq0.cloudfront.net (changes whenever cafe-edge is recreated) |
 | Resource prefix and tag | `cafe-` and `Project=cafe` |

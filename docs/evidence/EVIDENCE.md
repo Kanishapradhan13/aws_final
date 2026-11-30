@@ -182,3 +182,4 @@
 | phase-f/20261130-031715Z-running-state.txt | Six alarms OK and both services 1 of 1 at capture | O2 |
 | phase-f/20261130-031841Z-log-retention.txt | All 10 cafe log groups keep 7 days | O4 |
 | phase-f/20261130-031841Z-ecr-lifecycle-observed.txt | Keep-5 rule on both repositories and the images it expired | P8 |
+| phase-e-upload/20261129-151948Z-security-check.txt | Partial security check after the photo upload; one step did not return | Security |

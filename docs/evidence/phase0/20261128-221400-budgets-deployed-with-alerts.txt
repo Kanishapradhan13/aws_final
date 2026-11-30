@@ -81,7 +81,7 @@ cafe-budgets deployment, 20261128-221400 (email addresses masked)
         },
         {
             "Key": "aws:cloudformation:stack-id",
-            "Value": "arn:aws:cloudformation:us-east-1:589045388436:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927"
+            "Value": "arn:aws:cloudformation:us-east-1:<account-id>:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927"
         }
     ]
 }
@@ -146,7 +146,7 @@ cafe-budgets deployment, 20261128-221400 (email addresses masked)
         },
         {
             "Key": "aws:cloudformation:stack-id",
-            "Value": "arn:aws:cloudformation:us-east-1:589045388436:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927"
+            "Value": "arn:aws:cloudformation:us-east-1:<account-id>:stack/cafe-budgets/9ab1fcf0-eb46-11f1-b8ff-0ed41f118927"
         }
     ]
 }
