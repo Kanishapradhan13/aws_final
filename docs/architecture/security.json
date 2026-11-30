@@ -1,0 +1,2113 @@
+{
+  "format": "aws-architecture-lab",
+  "version": 2,
+  "savedAt": "2026-11-30T00:00:00.000Z",
+  "state": {
+    "draftName": "Campus Cafe: network and security (as built)",
+    "nodes": [
+      {
+        "id": "box-region",
+        "type": "boundaryNode",
+        "position": {
+          "x": 195,
+          "y": -75
+        },
+        "data": {
+          "label": "AWS\u00a0us\u2011east\u20111",
+          "boundaryType": "region",
+          "width": 1770,
+          "height": 1530
+        },
+        "style": {
+          "width": 1770,
+          "height": 1530
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5
+      },
+      {
+        "id": "box-vpc",
+        "type": "boundaryNode",
+        "position": {
+          "x": 615,
+          "y": 110
+        },
+        "data": {
+          "label": "cafe\u2011vpc:\u00a0no\u00a0NAT",
+          "boundaryType": "vpc",
+          "width": 845,
+          "height": 475,
+          "cidr": "10.0.0.0/16"
+        },
+        "style": {
+          "width": 845,
+          "height": 475
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -4
+      },
+      {
+        "id": "box-az-a",
+        "type": "boundaryNode",
+        "position": {
+          "x": 628,
+          "y": 128
+        },
+        "data": {
+          "label": "us\u2011east\u20111a",
+          "boundaryType": "az",
+          "width": 614,
+          "height": 214
+        },
+        "style": {
+          "width": 614,
+          "height": 214
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -3
+      },
+      {
+        "id": "cidr-pin-a",
+        "type": "boundaryNode",
+        "position": {
+          "x": 640,
+          "y": 150
+        },
+        "data": {
+          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011a\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
+          "boundaryType": "vpc",
+          "width": 590,
+          "height": 180,
+          "cidr": "10.0.0.0/24"
+        },
+        "style": {
+          "width": 590,
+          "height": 180
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5,
+        "hidden": true
+      },
+      {
+        "id": "box-subnet-a",
+        "type": "boundaryNode",
+        "position": {
+          "x": 640,
+          "y": 150
+        },
+        "data": {
+          "label": "cafe\u2011public\u2011a",
+          "boundaryType": "public_subnet",
+          "width": 590,
+          "height": 180,
+          "cidr": "10.0.0.0/24",
+          "networkIdentity": {
+            "vpcId": "cidr-pin-a"
+          },
+          "totalAddresses": 256,
+          "usableHosts": 251,
+          "usableRange": {
+            "start": "10.0.0.4",
+            "end": "10.0.0.254"
+          }
+        },
+        "style": {
+          "width": 590,
+          "height": 180
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -2
+      },
+      {
+        "id": "box-az-b",
+        "type": "boundaryNode",
+        "position": {
+          "x": 628,
+          "y": 353
+        },
+        "data": {
+          "label": "us\u2011east\u20111b",
+          "boundaryType": "az",
+          "width": 614,
+          "height": 224
+        },
+        "style": {
+          "width": 614,
+          "height": 224
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -3
+      },
+      {
+        "id": "cidr-pin-b",
+        "type": "boundaryNode",
+        "position": {
+          "x": 640,
+          "y": 375
+        },
+        "data": {
+          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011b\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
+          "boundaryType": "vpc",
+          "width": 590,
+          "height": 190,
+          "cidr": "10.0.1.0/24"
+        },
+        "style": {
+          "width": 590,
+          "height": 190
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5,
+        "hidden": true
+      },
+      {
+        "id": "box-subnet-b",
+        "type": "boundaryNode",
+        "position": {
+          "x": 640,
+          "y": 375
+        },
+        "data": {
+          "label": "cafe\u2011public\u2011b",
+          "boundaryType": "public_subnet",
+          "width": 590,
+          "height": 190,
+          "cidr": "10.0.1.0/24",
+          "networkIdentity": {
+            "vpcId": "cidr-pin-b"
+          },
+          "totalAddresses": 256,
+          "usableHosts": 251,
+          "usableRange": {
+            "start": "10.0.1.4",
+            "end": "10.0.1.254"
+          }
+        },
+        "style": {
+          "width": 590,
+          "height": 190
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -2
+      },
+      {
+        "id": "sg-vpclink",
+        "type": "boundaryNode",
+        "position": {
+          "x": 655,
+          "y": 195
+        },
+        "data": {
+          "label": "cafe\u2011vpclink\u2011sg",
+          "boundaryType": "security_group",
+          "width": 140,
+          "height": 350
+        },
+        "style": {
+          "width": 140,
+          "height": 350
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -1
+      },
+      {
+        "id": "sg-alb",
+        "type": "boundaryNode",
+        "position": {
+          "x": 865,
+          "y": 195
+        },
+        "data": {
+          "label": "cafe\u2011alb\u2011sg",
+          "boundaryType": "security_group",
+          "width": 140,
+          "height": 350
+        },
+        "style": {
+          "width": 140,
+          "height": 350
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -1
+      },
+      {
+        "id": "sg-task",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1075,
+          "y": 195
+        },
+        "data": {
+          "label": "cafe\u2011task\u2011sg",
+          "boundaryType": "security_group",
+          "width": 140,
+          "height": 350
+        },
+        "style": {
+          "width": 140,
+          "height": 350
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -1
+      },
+      {
+        "id": "user",
+        "type": "serviceNode",
+        "position": {
+          "x": 40,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "user",
+          "label": "Browser",
+          "category": "Client / Ingress",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "cf",
+        "type": "serviceNode",
+        "position": {
+          "x": 250,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "cloudfront",
+          "label": "CloudFront (global): HTTPS",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "s3",
+        "type": "serviceNode",
+        "position": {
+          "x": 250,
+          "y": 0
+        },
+        "data": {
+          "serviceId": "s3",
+          "label": "S3 site, photos (OAC)",
+          "category": "Storage",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "cognito",
+        "type": "serviceNode",
+        "position": {
+          "x": 460,
+          "y": 0
+        },
+        "data": {
+          "serviceId": "cognito",
+          "label": "Cognito: student, staff",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "http",
+        "type": "serviceNode",
+        "position": {
+          "x": 460,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "api_gateway",
+          "label": "HTTP API: JWT, 50/s",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "ws",
+        "type": "serviceNode",
+        "position": {
+          "x": 460,
+          "y": 430
+        },
+        "data": {
+          "serviceId": "api_gateway",
+          "label": "WebSocket: authorizer",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "link-a",
+        "type": "serviceNode",
+        "position": {
+          "x": 670,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "api_gateway",
+          "label": "VPC Link ENI",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "us-east-1a",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94,
+          "securityGroupIds": [
+            "sg-vpclink"
+          ]
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "link-b",
+        "type": "serviceNode",
+        "position": {
+          "x": 670,
+          "y": 430
+        },
+        "data": {
+          "serviceId": "api_gateway",
+          "label": "VPC Link ENI",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "us-east-1b",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94,
+          "securityGroupIds": [
+            "sg-vpclink"
+          ]
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "alb-a",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "alb",
+          "label": "cafe-alb node",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "us-east-1a",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94,
+          "securityGroupIds": [
+            "sg-alb"
+          ]
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "alb-b",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 430
+        },
+        "data": {
+          "serviceId": "alb",
+          "label": "cafe-alb node",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "us-east-1b",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94,
+          "securityGroupIds": [
+            "sg-alb"
+          ]
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "menu",
+        "type": "serviceNode",
+        "position": {
+          "x": 1090,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "ecs",
+          "label": "menu task (public IP)",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "us-east-1a",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94,
+          "securityGroupIds": [
+            "sg-task"
+          ]
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "order",
+        "type": "serviceNode",
+        "position": {
+          "x": 1090,
+          "y": 430
+        },
+        "data": {
+          "serviceId": "ecs",
+          "label": "order task (public IP)",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "us-east-1b",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94,
+          "securityGroupIds": [
+            "sg-task"
+          ]
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "igw",
+        "type": "serviceNode",
+        "position": {
+          "x": 1300,
+          "y": 322
+        },
+        "data": {
+          "serviceId": "internet_gateway",
+          "label": "cafe-igw",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "ecr",
+        "type": "serviceNode",
+        "position": {
+          "x": 1580,
+          "y": 0
+        },
+        "data": {
+          "serviceId": "ecr_registry",
+          "label": "ECR: AES-256",
+          "category": "Containers",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "ddb",
+        "type": "serviceNode",
+        "position": {
+          "x": 1580,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "dynamodb",
+          "label": "DynamoDB: 4 tables",
+          "category": "Databases",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "kms",
+        "type": "serviceNode",
+        "position": {
+          "x": 1790,
+          "y": 215
+        },
+        "data": {
+          "serviceId": "kms",
+          "label": "KMS: aws/ dynamodb",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "ssm",
+        "type": "serviceNode",
+        "position": {
+          "x": 1580,
+          "y": 430
+        },
+        "data": {
+          "serviceId": "systems_manager",
+          "label": "SSM: String parameters",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "cw",
+        "type": "serviceNode",
+        "position": {
+          "x": 1580,
+          "y": 640
+        },
+        "data": {
+          "serviceId": "cloudwatch",
+          "label": "CloudWatch Logs: 7 days",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-menu",
+        "type": "serviceNode",
+        "position": {
+          "x": 670,
+          "y": 640
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-menu -task-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-order",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 640
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-order -task-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-exec",
+        "type": "serviceNode",
+        "position": {
+          "x": 1090,
+          "y": 640
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-ecs-execution-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "fn-auth",
+        "type": "serviceNode",
+        "position": {
+          "x": 460,
+          "y": 820
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "cafe-ws-authorizer",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-fn-auth",
+        "type": "serviceNode",
+        "position": {
+          "x": 670,
+          "y": 820
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-ws-authorizer-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "fn-connect",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 820
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "cafe-ws-connect",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-fn-connect",
+        "type": "serviceNode",
+        "position": {
+          "x": 1090,
+          "y": 820
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-ws-connect-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "fn-disconnect",
+        "type": "serviceNode",
+        "position": {
+          "x": 1300,
+          "y": 820
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "cafe-ws-disconnect",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-fn-disconnect",
+        "type": "serviceNode",
+        "position": {
+          "x": 1580,
+          "y": 820
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-ws-disconnect-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "sqs",
+        "type": "serviceNode",
+        "position": {
+          "x": 210,
+          "y": 990
+        },
+        "data": {
+          "serviceId": "sqs",
+          "label": "SQS FIFO + DLQ: SSE-SQS",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "fn-notifier",
+        "type": "serviceNode",
+        "position": {
+          "x": 460,
+          "y": 990
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "cafe-notifier",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-fn-notifier",
+        "type": "serviceNode",
+        "position": {
+          "x": 670,
+          "y": 990
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-notifier-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "fn-signup",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 990
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "cafe-signup",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-fn-signup",
+        "type": "serviceNode",
+        "position": {
+          "x": 1090,
+          "y": 990
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-signup-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "pipes",
+        "type": "serviceNode",
+        "position": {
+          "x": 1300,
+          "y": 990
+        },
+        "data": {
+          "serviceId": "pipes",
+          "label": "cafe-orders -pipe",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-pipes",
+        "type": "serviceNode",
+        "position": {
+          "x": 1580,
+          "y": 990
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-pipes-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "sns",
+        "type": "serviceNode",
+        "position": {
+          "x": 210,
+          "y": 1160
+        },
+        "data": {
+          "serviceId": "sns",
+          "label": "SNS: not encrypted",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "fn-summary",
+        "type": "serviceNode",
+        "position": {
+          "x": 460,
+          "y": 1160
+        },
+        "data": {
+          "serviceId": "lambda",
+          "label": "cafe-summary",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-fn-summary",
+        "type": "serviceNode",
+        "position": {
+          "x": 670,
+          "y": 1160
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-summary-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "sched",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 1160
+        },
+        "data": {
+          "serviceId": "eventbridge_scheduler",
+          "label": "cafe-daily -summary",
+          "category": "Integration & Messaging",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-sched",
+        "type": "serviceNode",
+        "position": {
+          "x": 1090,
+          "y": 1160
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-scheduler-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "build",
+        "type": "serviceNode",
+        "position": {
+          "x": 1300,
+          "y": 1160
+        },
+        "data": {
+          "serviceId": "codebuild",
+          "label": "cafe-build",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-build",
+        "type": "serviceNode",
+        "position": {
+          "x": 1580,
+          "y": 1160
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-codebuild -role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "front",
+        "type": "serviceNode",
+        "position": {
+          "x": 250,
+          "y": 1330
+        },
+        "data": {
+          "serviceId": "codebuild",
+          "label": "cafe-frontend -deploy",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-front",
+        "type": "serviceNode",
+        "position": {
+          "x": 460,
+          "y": 1330
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-frontend -deploy-role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "pipe",
+        "type": "serviceNode",
+        "position": {
+          "x": 670,
+          "y": 1330
+        },
+        "data": {
+          "serviceId": "codepipeline",
+          "label": "cafe-pipeline",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "role-pipe",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 1330
+        },
+        "data": {
+          "serviceId": "iam",
+          "label": "cafe-codepipeline -role",
+          "category": "Security, Identity & Compliance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "trail",
+        "type": "serviceNode",
+        "position": {
+          "x": 1090,
+          "y": 1330
+        },
+        "data": {
+          "serviceId": "cloudtrail",
+          "label": "CloudTrail: validated logs",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "s3trail",
+        "type": "serviceNode",
+        "position": {
+          "x": 1300,
+          "y": 1330
+        },
+        "data": {
+          "serviceId": "s3",
+          "label": "S3 trail logs: SSE-S3",
+          "category": "Storage",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01-user-cognito",
+        "source": "user",
+        "target": "cognito",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "top",
+        "targetHandle": "top",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e02-user-cf",
+        "source": "user",
+        "target": "cf",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e03-user-ws",
+        "source": "user",
+        "target": "ws",
+        "type": "custom",
+        "data": {
+          "protocol": "WSS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e04-cf-s3",
+        "source": "cf",
+        "target": "s3",
+        "type": "custom",
+        "data": {
+          "protocol": "S3",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "top",
+        "targetHandle": "bottom",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e05-cf-http",
+        "source": "cf",
+        "target": "http",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e06-http-cognito",
+        "source": "http",
+        "target": "cognito",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "top",
+        "targetHandle": "bottom",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e07-http-link-a",
+        "source": "http",
+        "target": "link-a",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e08-http-link-b",
+        "source": "http",
+        "target": "link-b",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e09-link-a-alb-a",
+        "source": "link-a",
+        "target": "alb-a",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous",
+          "signalLabel": ":80"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e10-link-b-alb-b",
+        "source": "link-b",
+        "target": "alb-b",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous",
+          "signalLabel": ":80"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e11-alb-a-menu",
+        "source": "alb-a",
+        "target": "menu",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous",
+          "signalLabel": ":3000"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e12-alb-b-order",
+        "source": "alb-b",
+        "target": "order",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous",
+          "signalLabel": ":3000"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e13-alb-a-order",
+        "source": "alb-a",
+        "target": "order",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e14-alb-b-menu",
+        "source": "alb-b",
+        "target": "menu",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTP",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "top-right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e15-menu-igw",
+        "source": "menu",
+        "target": "igw",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "signalLabel": ":443"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e16-order-igw",
+        "source": "order",
+        "target": "igw",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "signalLabel": ":443"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e17-igw-ecr",
+        "source": "igw",
+        "target": "ecr",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e18-igw-ddb",
+        "source": "igw",
+        "target": "ddb",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e19-igw-ssm",
+        "source": "igw",
+        "target": "ssm",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e20-igw-cw",
+        "source": "igw",
+        "target": "cw",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e21-ddb-kms",
+        "source": "ddb",
+        "target": "kms",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "relationship": "dependency"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e22-fn-auth-role-fn-auth",
+        "source": "fn-auth",
+        "target": "role-fn-auth",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e23-fn-connect-role-fn-connect",
+        "source": "fn-connect",
+        "target": "role-fn-connect",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e24-fn-disconnect-role-fn-disconnect",
+        "source": "fn-disconnect",
+        "target": "role-fn-disconnect",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e25-fn-notifier-role-fn-notifier",
+        "source": "fn-notifier",
+        "target": "role-fn-notifier",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e26-fn-signup-role-fn-signup",
+        "source": "fn-signup",
+        "target": "role-fn-signup",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e27-pipes-role-pipes",
+        "source": "pipes",
+        "target": "role-pipes",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e28-fn-summary-role-fn-summary",
+        "source": "fn-summary",
+        "target": "role-fn-summary",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e29-sched-role-sched",
+        "source": "sched",
+        "target": "role-sched",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e30-build-role-build",
+        "source": "build",
+        "target": "role-build",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e31-front-role-front",
+        "source": "front",
+        "target": "role-front",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e32-pipe-role-pipe",
+        "source": "pipe",
+        "target": "role-pipe",
+        "type": "custom",
+        "data": {
+          "protocol": "IAM",
+          "interactionType": "synchronous",
+          "relationship": "authorization"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e33-sqs-fn-notifier",
+        "source": "sqs",
+        "target": "fn-notifier",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e34-fn-summary-sns",
+        "source": "fn-summary",
+        "target": "sns",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "left",
+        "targetHandle": "right",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e35-ws-fn-auth",
+        "source": "ws",
+        "target": "fn-auth",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "top",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e36-trail-s3trail",
+        "source": "trail",
+        "target": "s3trail",
+        "type": "custom",
+        "data": {
+          "protocol": "S3",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      }
+    ],
+    "scenario": {
+      "id": "default-scenario",
+      "name": "Campus Cafe: network and security (as built)",
+      "method": "GET",
+      "path": "/api/menu",
+      "startNodeId": "user",
+      "trafficLevel": "normal"
+    },
+    "simulationResult": null,
+    "activeFailures": [],
+    "activeLabReference": null,
+    "activeChallengeId": null,
+    "challengeResult": null,
+    "appMode": "design",
+    "selectedNodeId": null,
+    "selectedEdgeId": null,
+    "activeStepIndex": null,
+    "playbackSpeed": 1,
+    "highlightTaskFlow": true,
+    "showNaclSideColumn": false,
+    "viewport": null
+  }
+}

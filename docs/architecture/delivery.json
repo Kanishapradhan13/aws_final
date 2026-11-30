@@ -1,0 +1,1104 @@
+{
+  "format": "aws-architecture-lab",
+  "version": 2,
+  "savedAt": "2026-11-30T00:00:00.000Z",
+  "state": {
+    "draftName": "Campus Cafe: delivery (as built)",
+    "nodes": [
+      {
+        "id": "box-region",
+        "type": "boundaryNode",
+        "position": {
+          "x": 385,
+          "y": -70
+        },
+        "data": {
+          "label": "AWS\u00a0us\u2011east\u20111",
+          "boundaryType": "region",
+          "width": 1820,
+          "height": 1140
+        },
+        "style": {
+          "width": 1820,
+          "height": 1140
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5
+      },
+      {
+        "id": "box-vpc",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1205,
+          "y": 85
+        },
+        "data": {
+          "label": "cafe\u2011vpc",
+          "boundaryType": "vpc",
+          "width": 440,
+          "height": 610,
+          "cidr": "10.0.0.0/16"
+        },
+        "style": {
+          "width": 440,
+          "height": 610
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -4
+      },
+      {
+        "id": "box-az-a",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1213,
+          "y": 113
+        },
+        "data": {
+          "label": "us\u2011east\u20111a",
+          "boundaryType": "az",
+          "width": 424,
+          "height": 219
+        },
+        "style": {
+          "width": 424,
+          "height": 219
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -3
+      },
+      {
+        "id": "cidr-pin-a",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1225,
+          "y": 135
+        },
+        "data": {
+          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011a\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
+          "boundaryType": "vpc",
+          "width": 400,
+          "height": 185,
+          "cidr": "10.0.0.0/24"
+        },
+        "style": {
+          "width": 400,
+          "height": 185
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5,
+        "hidden": true
+      },
+      {
+        "id": "box-subnet-a",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1225,
+          "y": 135
+        },
+        "data": {
+          "label": "cafe\u2011public\u2011a",
+          "boundaryType": "public_subnet",
+          "width": 400,
+          "height": 185,
+          "cidr": "10.0.0.0/24",
+          "networkIdentity": {
+            "vpcId": "cidr-pin-a"
+          },
+          "totalAddresses": 256,
+          "usableHosts": 251,
+          "usableRange": {
+            "start": "10.0.0.4",
+            "end": "10.0.0.254"
+          }
+        },
+        "style": {
+          "width": 400,
+          "height": 185
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -2
+      },
+      {
+        "id": "box-az-b",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1213,
+          "y": 473
+        },
+        "data": {
+          "label": "us\u2011east\u20111b",
+          "boundaryType": "az",
+          "width": 424,
+          "height": 214
+        },
+        "style": {
+          "width": 424,
+          "height": 214
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -3
+      },
+      {
+        "id": "cidr-pin-b",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1225,
+          "y": 495
+        },
+        "data": {
+          "label": "CIDR\u00a0pin\u00a0for\u00a0cafe\u2011public\u2011b\u00a0(hidden,\u00a0not\u00a0an\u00a0AWS\u00a0resource)",
+          "boundaryType": "vpc",
+          "width": 400,
+          "height": 180,
+          "cidr": "10.0.1.0/24"
+        },
+        "style": {
+          "width": 400,
+          "height": 180
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -5,
+        "hidden": true
+      },
+      {
+        "id": "box-subnet-b",
+        "type": "boundaryNode",
+        "position": {
+          "x": 1225,
+          "y": 495
+        },
+        "data": {
+          "label": "cafe\u2011public\u2011b",
+          "boundaryType": "public_subnet",
+          "width": 400,
+          "height": 180,
+          "cidr": "10.0.1.0/24",
+          "networkIdentity": {
+            "vpcId": "cidr-pin-b"
+          },
+          "totalAddresses": 256,
+          "usableHosts": 251,
+          "usableRange": {
+            "start": "10.0.1.4",
+            "end": "10.0.1.254"
+          }
+        },
+        "style": {
+          "width": 400,
+          "height": 180
+        },
+        "draggable": false,
+        "selectable": true,
+        "zIndex": -2
+      },
+      {
+        "id": "dev",
+        "type": "serviceNode",
+        "position": {
+          "x": -20,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "developer",
+          "label": "Developer laptop",
+          "category": "Third-Party & External",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "github",
+        "type": "serviceNode",
+        "position": {
+          "x": 240,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "github",
+          "label": "GitHub main (connection)",
+          "category": "Third-Party & External",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "p-source",
+        "type": "serviceNode",
+        "position": {
+          "x": 440,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "codepipeline",
+          "label": "Pipeline 1: Source",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "p-build",
+        "type": "serviceNode",
+        "position": {
+          "x": 640,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "codepipeline",
+          "label": "Pipeline 2: Build",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "p-deploy",
+        "type": "serviceNode",
+        "position": {
+          "x": 1040,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "codepipeline",
+          "label": "Pipeline 3: Deploy",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "artifacts",
+        "type": "serviceNode",
+        "position": {
+          "x": 640,
+          "y": 0
+        },
+        "data": {
+          "serviceId": "s3",
+          "label": "S3 artifacts (7 days)",
+          "category": "Storage",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "build",
+        "type": "serviceNode",
+        "position": {
+          "x": 640,
+          "y": 370
+        },
+        "data": {
+          "serviceId": "codebuild",
+          "label": "cafe-build: test, images",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "ecr",
+        "type": "serviceNode",
+        "position": {
+          "x": 880,
+          "y": 370
+        },
+        "data": {
+          "serviceId": "ecr_registry",
+          "label": "ECR (keep 5)",
+          "category": "Containers",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "menu",
+        "type": "serviceNode",
+        "position": {
+          "x": 1370,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "ecs",
+          "label": "menu-service Fargate",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "us-east-1a",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "order",
+        "type": "serviceNode",
+        "position": {
+          "x": 1370,
+          "y": 560
+        },
+        "data": {
+          "serviceId": "ecs",
+          "label": "order-service Fargate",
+          "category": "Compute",
+          "health": "healthy",
+          "az": "us-east-1b",
+          "subnet": "public",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "scaling",
+        "type": "serviceNode",
+        "position": {
+          "x": 1830,
+          "y": 190
+        },
+        "data": {
+          "serviceId": "auto_scaling_mgmt",
+          "label": "22:00 to 0, 07:00 to 1-4",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "ssm",
+        "type": "serviceNode",
+        "position": {
+          "x": 2030,
+          "y": 370
+        },
+        "data": {
+          "serviceId": "systems_manager",
+          "label": "SSM /cafe/ parameters",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "frontend",
+        "type": "serviceNode",
+        "position": {
+          "x": 640,
+          "y": 760
+        },
+        "data": {
+          "serviceId": "codebuild",
+          "label": "cafe-frontend -deploy",
+          "category": "Developer Tools",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "s3site",
+        "type": "serviceNode",
+        "position": {
+          "x": 1370,
+          "y": 760
+        },
+        "data": {
+          "serviceId": "s3",
+          "label": "S3 website",
+          "category": "Storage",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "cf",
+        "type": "serviceNode",
+        "position": {
+          "x": 1040,
+          "y": 940
+        },
+        "data": {
+          "serviceId": "cloudfront",
+          "label": "CloudFront (global)",
+          "category": "Networking & Content Delivery",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "cfn",
+        "type": "serviceNode",
+        "position": {
+          "x": 440,
+          "y": 760
+        },
+        "data": {
+          "serviceId": "cloudformation",
+          "label": "Stacks: 9 + budgets",
+          "category": "Management & Governance",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "code",
+        "type": "serviceNode",
+        "position": {
+          "x": 440,
+          "y": 940
+        },
+        "data": {
+          "serviceId": "s3",
+          "label": "S3 Lambda code",
+          "category": "Storage",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "budgets",
+        "type": "serviceNode",
+        "position": {
+          "x": 440,
+          "y": 560
+        },
+        "data": {
+          "serviceId": "budgets",
+          "label": "Budgets $30, $60 (global)",
+          "category": "Cloud Financial Management",
+          "health": "healthy",
+          "az": "Regional",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": true,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      },
+      {
+        "id": "team",
+        "type": "serviceNode",
+        "position": {
+          "x": 180,
+          "y": 560
+        },
+        "data": {
+          "serviceId": "user",
+          "label": "Alert emails",
+          "category": "Client / Ingress",
+          "health": "healthy",
+          "az": "Edge / Global",
+          "subnet": "global",
+          "replicas": 1,
+          "multiAz": false,
+          "width": 110,
+          "height": 94
+        },
+        "style": {
+          "width": 110,
+          "height": 94
+        },
+        "zIndex": 10
+      }
+    ],
+    "edges": [
+      {
+        "id": "e01-dev-github",
+        "source": "dev",
+        "target": "github",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "signalLabel": "git push"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e02-github-p-source",
+        "source": "github",
+        "target": "p-source",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e03-p-source-p-build",
+        "source": "p-source",
+        "target": "p-build",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e04-p-build-p-deploy",
+        "source": "p-build",
+        "target": "p-deploy",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e05-p-build-artifacts",
+        "source": "p-build",
+        "target": "artifacts",
+        "type": "custom",
+        "data": {
+          "protocol": "S3",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "top",
+        "targetHandle": "bottom",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e06-p-build-build",
+        "source": "p-build",
+        "target": "build",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "top",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e07-build-ecr",
+        "source": "build",
+        "target": "ecr",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "signalLabel": "push"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e08-p-deploy-menu",
+        "source": "p-deploy",
+        "target": "menu",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "signalLabel": "deploy"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e09-p-deploy-order",
+        "source": "p-deploy",
+        "target": "order",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "bottom",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e10-p-deploy-frontend",
+        "source": "p-deploy",
+        "target": "frontend",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event"
+        },
+        "sourceHandle": "bottom-left",
+        "targetHandle": "top",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e11-ecr-menu",
+        "source": "ecr",
+        "target": "menu",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "relationship": "dependency"
+        },
+        "sourceHandle": "top-right",
+        "targetHandle": "bottom-left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e12-ecr-order",
+        "source": "ecr",
+        "target": "order",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "relationship": "dependency"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e13-ssm-menu",
+        "source": "ssm",
+        "target": "menu",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "relationship": "dependency"
+        },
+        "sourceHandle": "left",
+        "targetHandle": "bottom-right",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e14-ssm-order",
+        "source": "ssm",
+        "target": "order",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "relationship": "dependency"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "bottom-right",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e15-scaling-menu",
+        "source": "scaling",
+        "target": "menu",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event",
+          "relationship": "manages"
+        },
+        "sourceHandle": "left",
+        "targetHandle": "right",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e16-scaling-order",
+        "source": "scaling",
+        "target": "order",
+        "type": "custom",
+        "data": {
+          "protocol": "Event",
+          "interactionType": "event",
+          "relationship": "manages"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "right",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e17-frontend-s3site",
+        "source": "frontend",
+        "target": "s3site",
+        "type": "custom",
+        "data": {
+          "protocol": "S3",
+          "interactionType": "asynchronous",
+          "signalLabel": "sync"
+        },
+        "sourceHandle": "right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e18-frontend-cf",
+        "source": "frontend",
+        "target": "cf",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e19-dev-cfn",
+        "source": "dev",
+        "target": "cfn",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "signalLabel": "deploy.sh"
+        },
+        "sourceHandle": "bottom-right",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e20-dev-code",
+        "source": "dev",
+        "target": "code",
+        "type": "custom",
+        "data": {
+          "protocol": "S3",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "left",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e21-cfn-code",
+        "source": "cfn",
+        "target": "code",
+        "type": "custom",
+        "data": {
+          "protocol": "S3",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "bottom",
+        "targetHandle": "top",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e22-cfn-budgets",
+        "source": "cfn",
+        "target": "budgets",
+        "type": "custom",
+        "data": {
+          "protocol": "HTTPS",
+          "interactionType": "synchronous",
+          "relationship": "manages"
+        },
+        "sourceHandle": "top",
+        "targetHandle": "bottom",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      },
+      {
+        "id": "e23-budgets-team",
+        "source": "budgets",
+        "target": "team",
+        "type": "custom",
+        "data": {
+          "protocol": "Message",
+          "interactionType": "asynchronous"
+        },
+        "sourceHandle": "left",
+        "targetHandle": "right",
+        "markerEnd": {
+          "type": "arrowclosed",
+          "width": 18,
+          "height": 18
+        }
+      }
+    ],
+    "scenario": {
+      "id": "default-scenario",
+      "name": "Campus Cafe: delivery (as built)",
+      "method": "POST",
+      "path": "/",
+      "startNodeId": "dev",
+      "trafficLevel": "normal"
+    },
+    "simulationResult": null,
+    "activeFailures": [],
+    "activeLabReference": null,
+    "activeChallengeId": null,
+    "challengeResult": null,
+    "appMode": "design",
+    "selectedNodeId": null,
+    "selectedEdgeId": null,
+    "activeStepIndex": null,
+    "playbackSpeed": 1,
+    "highlightTaskFlow": true,
+    "showNaclSideColumn": false,
+    "viewport": null
+  }
+}
